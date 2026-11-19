@@ -141,6 +141,9 @@ table.times tr.next td { color: var(--accent); }
   position: relative;
   padding-block: 48px 64px;
 }
+.sky-hero-section .wrap {
+  width: min(1470px, 100% - 32px);
+}
 .hero-intro {
   margin-bottom: 24px;
 }
@@ -153,11 +156,11 @@ table.times tr.next td { color: var(--accent); }
   font-size: 1.15rem;
 }
 
-/* Carte centrée aux proportions exactes de l'application Wal-Asr */
+/* Carte centrée aux proportions exactes de l'application Wal-Asr (1470 × 500 px) */
 .sky-banner-card {
   position: relative;
   width: 100%;
-  max-width: 1040px;
+  max-width: 1470px;
   margin-inline: auto;
   aspect-ratio: 1470 / 500;
   border-radius: 20px;
@@ -235,7 +238,7 @@ table.times tr.next td { color: var(--accent); }
 /* Panneau du simulateur : propre, aéré et moderne */
 .sky-simulator-panel {
   width: 100%;
-  max-width: 1040px;
+  max-width: 1470px;
   margin: 22px auto 0;
   background: var(--card);
   border: 1px solid var(--line);
