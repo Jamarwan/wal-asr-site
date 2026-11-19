@@ -1,0 +1,95 @@
+// Copie dans website/ les fichiers de l'application utilisés par le site.
+// Source de vérité unique : le dépôt de l'application (src/lib, assets, release-notes).
+//
+// Où est l'application ?
+//   1. WALASR_APP_PATH, si défini (dossier local du dépôt de l'application) ;
+//   2. le dossier parent, si le site vit dans le dépôt de l'application (website/) ;
+//   3. sinon, clone superficiel de WALASR_APP_REPO (défaut : Jamarwan/wal-asr) à WALASR_APP_REF (défaut : main).
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdirSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const site = resolve(here, '..');
+
+const looksLikeApp = (dir) => existsSync(join(dir, 'src/lib/adhan')) && existsSync(join(dir, 'release-notes'));
+
+function locateApp() {
+  const fromEnv = process.env.WALASR_APP_PATH;
+  if (fromEnv) {
+    const dir = resolve(fromEnv);
+    if (!looksLikeApp(dir)) throw new Error(`WALASR_APP_PATH ne contient pas l'application : ${dir}`);
+    return dir;
+  }
+  const parent = resolve(site, '..');
+  if (looksLikeApp(parent)) return parent;
+
+  const repo = process.env.WALASR_APP_REPO ?? 'https://github.com/Jamarwan/wal-asr.git';
+  const ref = process.env.WALASR_APP_REF ?? 'main';
+  const cache = join(site, '.cache/wal-asr');
+  rmSync(cache, { recursive: true, force: true });
+  mkdirSync(dirname(cache), { recursive: true });
+  console.log(`Clonage de ${repo} (${ref})…`);
+  // Clone léger : seuls les dossiers utiles sont récupérés (pas l'APK, l'audio ni android/).
+  const git = (args, cwd) => execFileSync('git', args, { stdio: 'inherit', cwd });
+  git(['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', ref, repo, cache]);
+  git(['sparse-checkout', 'set', '--no-cone', '/src/lib/', '/release-notes/', '/assets/*.png', '/assets/screenshots/', '/assets/badges/'], cache);
+  if (!looksLikeApp(cache)) throw new Error('Le dépôt cloné ne ressemble pas à Wal-Asr.');
+  return cache;
+}
+
+const repo = locateApp();
+
+const copy = (from, to) => {
+  const src = join(repo, from);
+  if (!existsSync(src)) throw new Error(`Fichier manquant : ${from}`);
+  const dst = join(site, to);
+  mkdirSync(dirname(dst), { recursive: true });
+  cpSync(src, dst, { recursive: true });
+};
+
+// 1. Code de calcul (TypeScript pur, sans dépendance React Native)
+rmSync(join(site, 'src/shared'), { recursive: true, force: true });
+copy('src/lib/adhan', 'src/shared/adhan');
+copy('src/lib/compass/qiblaMath.ts', 'src/shared/compass/qiblaMath.ts');
+for (const f of ['astronomyPhysics', 'timeZoneUtils', 'crescentVisibility', 'hijriUmmAlQura']) {
+  copy(`src/lib/${f}.ts`, `src/shared/${f}.ts`);
+}
+
+// 2. Marque
+rmSync(join(site, 'public/brand'), { recursive: true, force: true });
+for (const f of [
+  'walasr-logo-cream-header.png',
+  'walasr-logo-petrol-header.png',
+  'walasr-logo-gold-header.png',
+  'walasr_logo_ar_cream.png',
+  'walasr_logo_ar_petrol.png',
+  'walasr_logo_ar_gold.png',
+  '01_walasr.png',
+  'favicon.png',
+]) copy(`assets/${f}`, `public/brand/${f}`);
+for (const f of ['googleplay.png', 'appstore.png', 'github.png', 'obtainium.png', 'fdroid.png']) {
+  copy(`assets/badges/${f}`, `public/brand/badges/${f}`);
+}
+copy('assets/favicon.png', 'public/icon.png');
+
+// 3. Captures
+rmSync(join(site, 'public/shots'), { recursive: true, force: true });
+for (const l of ['fr', 'en', 'ar']) {
+  copy(`assets/screenshots/sc_${l}`, `public/shots/${l}/app`);
+  copy(`assets/screenshots/widgets/w_${l}`, `public/shots/${l}/widgets`);
+}
+copy('assets/screenshots/AOD', 'public/shots/aod');
+
+// 4. Notes de version -> JSON (lisible au build, sans dépendre du chemin du dépôt)
+const notesDir = join(repo, 'release-notes');
+const notes = readdirSync(notesDir)
+  .map((f) => /^RELEASE_NOTES_v(\d+\.\d+\.\d+)\.md$/.exec(f))
+  .filter(Boolean)
+  .map((m) => ({ version: m[1], body: readFileSync(join(notesDir, m[0]), 'utf8') }))
+  .sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }));
+mkdirSync(join(site, 'public/data'), { recursive: true });
+writeFileSync(join(site, 'public/data/releases.json'), JSON.stringify(notes));
+
+console.log(`sync OK — ${notes.length} notes de version`);
