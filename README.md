@@ -17,11 +17,10 @@ Ce dépôt est autonome. Le site réutilise le code et les images de l'applicati
 ## Développement
 
 ```powershell
-cd website
-npm install
-npm run dev        # http://localhost:3000
-npm run typecheck
-npm run build
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm typecheck
+pnpm build
 ```
 
 ## Déploiement Vercel
