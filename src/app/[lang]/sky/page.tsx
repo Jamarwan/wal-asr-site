@@ -4,6 +4,7 @@ import { getDict } from '@/i18n';
 import { resolveLocale, type PageProps } from '@/lib/locale';
 import { pageMeta } from '@/lib/seo';
 import SkyHero from '@/components/SkyHero';
+import SkyTimesPanel from '@/components/SkyTimesPanel';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const l = await resolveLocale(params);
@@ -21,6 +22,12 @@ export default async function Sky({ params }: PageProps) {
         <p className="lead">{s.lead}</p>
       </SkyHero>
       <section className="section">
+        <div className="wrap">
+          <SkyTimesPanel locale={l} />
+        </div>
+      </section>
+
+      <section className="section alt">
         <div className="wrap grid c2">
           {s.blocks.map((b) => (
             <article className="card gold" key={b.t}>

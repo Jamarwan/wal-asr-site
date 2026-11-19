@@ -165,7 +165,11 @@ table.times tr.next td { color: var(--accent); }
   aspect-ratio: 1470 / 675;
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.26), 0 0 0 1px rgba(229, 196, 120, 0.3);
+  /* Halo or Wal-Asr + ombre profonde */
+  box-shadow:
+    0 16px 44px rgba(0, 0, 0, 0.26),
+    0 0 0 1.5px #cfae68,
+    inset 0 0 0 1px rgba(248, 232, 172, 0.15);
   transition: background-color 0.8s ease;
 }
 .sky-banner-svg-wrapper {
@@ -241,12 +245,28 @@ table.times tr.next td { color: var(--accent); }
   max-width: 1080px;
   margin: 22px auto 0;
   background: var(--card);
-  border: 1px solid var(--line);
+  /* Bordure or Wal-Asr */
+  position: relative;
   border-radius: 20px;
+  isolation: isolate;
   padding: 26px 30px;
-  box-shadow: var(--shadow);
+  box-shadow: 0 4px 24px rgba(131, 94, 36, 0.14);
   display: flex;
   flex-direction: column;
+}
+.sky-simulator-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--gold-gradient);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .simulator-header {
@@ -266,17 +286,21 @@ table.times tr.next td { color: var(--accent); }
 .simulator-title h3 {
   margin: 0;
   font-size: 1.2rem;
-  color: var(--accent);
+  background: var(--gold-gradient-h);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 .badge-live {
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  padding: 3px 8px;
+  padding: 3px 10px;
   border-radius: 6px;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  color: var(--muted);
+  background: var(--accent);
+  color: #f2e7d2;
+  outline: 1px solid var(--gold-radiant);
+  letter-spacing: 0.05em;
 }
 .simulator-actions {
   display: flex;
@@ -488,4 +512,391 @@ table.times tr.next td { color: var(--accent); }
 .live-snap-btn {
   padding: 4px 12px;
   font-size: 0.8rem;
+}
+
+/* ─── Palette or Wal-Asr (7 stops identiques à WALASR_GOLD_PALETTE) ──────── */
+:root {
+  --gold-gradient: linear-gradient(135deg,
+    #835e24 0%,
+    #b18336 16%,
+    #cfae68 34%,
+    #f8e8ac 51%,
+    #d4b672 69%,
+    #bb8b39 84%,
+    #835e24 100%
+  );
+  --gold-gradient-h: linear-gradient(90deg,
+    #835e24 0%,
+    #b18336 16%,
+    #cfae68 34%,
+    #f8e8ac 51%,
+    #d4b672 69%,
+    #bb8b39 84%,
+    #835e24 100%
+  );
+  --gold-radiant: #cfae68;
+  --gold-warm: #b18336;
+  --gold-deep: #835e24;
+  --gold-specular: #f8e8ac;
+}
+
+/* Mixin réutilisable : bordure or Wal-Asr via pseudo ::before */
+.gold-border-card {
+  position: relative;
+  border-radius: 20px;
+  isolation: isolate;
+}
+.gold-border-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--gold-gradient);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ─── SkyTimesPanel ─────────────────────────────────────────────────────── */
+.sky-times-panel {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+/* Corps : empilement des 2 sections (Soleil puis Lune) */
+.sky-times-body {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Chaque section : titre + grilles empilées avec espace */
+.sky-times-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* En-tête de section (☀️ Soleil / 🌙 Lune) */
+.sky-times-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sky-times-section-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.sky-times-section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  background: var(--gold-gradient-h);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  white-space: nowrap;
+}
+.sky-times-section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, rgba(207,174,104,0.35), transparent);
+}
+
+/* En-tête section */
+.sky-times-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.sky-times-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+  background: var(--gold-gradient-h);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+@media (prefers-color-scheme: light) {
+  .sky-times-title {
+    background: var(--gold-gradient-h);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+.sky-times-date {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 0;
+  -webkit-text-fill-color: unset;
+  background: none;
+}
+
+/* Sélecteur de ville */
+.sky-times-city-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-end;
+}
+.sky-times-city-label {
+  font-size: 0.75rem;
+  color: var(--gold-warm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.sky-times-select {
+  /* bordure or */
+  position: relative;
+  background: var(--card);
+  border: none;
+  outline: 1.5px solid var(--gold-radiant);
+  border-radius: 12px;
+  padding: 8px 14px;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  min-width: 210px;
+  box-shadow: 0 0 0 1px rgba(207, 174, 104, 0.18);
+  transition: outline-color 0.2s, box-shadow 0.2s;
+}
+.sky-times-select:focus {
+  outline-color: var(--gold-specular);
+  box-shadow: 0 0 0 3px rgba(207, 174, 104, 0.22);
+}
+.sky-times-coords {
+  font-size: 0.72rem;
+  color: var(--muted);
+  opacity: 0.65;
+}
+
+/* Grille de cards astro — style Wal-Asr */
+.sky-times-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+/* Card individuelle — GoldBorderCard style */
+.sky-times-card {
+  position: relative;
+  border-radius: 18px;
+  isolation: isolate;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  transition: background 0.18s, transform 0.15s;
+}
+.sky-times-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--gold-gradient);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+.sky-times-card:hover {
+  transform: translateY(-1px);
+  background: var(--bg-2);
+}
+/* Cards "highlight" (lever/coucher du soleil) : halo or subtil */
+.sky-times-card--highlight {
+  background: color-mix(in srgb, var(--card) 94%, #cfae68 6%);
+  box-shadow: 0 2px 14px rgba(207, 174, 104, 0.12);
+}
+.sky-times-card--highlight::before {
+  padding: 2px; /* bordure légèrement plus épaisse */
+}
+.sky-times-card--highlight .sky-times-card-value {
+  background: var(--gold-gradient-h);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Contenu de la card */
+.sky-times-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.sky-times-card-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.sky-times-card-sub {
+  font-size: 0.72rem;
+  color: var(--gold-warm);
+  font-weight: 600;
+  opacity: 0.8;
+}
+.sky-times-card-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+/* Cards sans icône Lottie (crépuscules) */
+.sky-times-card--no-icon {
+  padding-inline-start: 22px;
+}
+
+/* ── Tableau des crépuscules (civil / nautique / astronomique) ── */
+.sky-times-twilight {
+  margin-top: 4px;
+  border-top: 1px solid rgba(207, 174, 104, 0.15);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.sky-times-twilight-header {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0 24px;
+  margin-bottom: 6px;
+  padding-inline: 4px;
+}
+.sky-times-twilight-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold-warm);
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.sky-times-twilight-col {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  min-width: 52px;
+  text-align: right;
+  opacity: 0.7;
+}
+.sky-times-twilight-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0 24px;
+  align-items: center;
+  padding: 7px 4px;
+  border-bottom: 1px solid rgba(150, 150, 150, 0.08);
+}
+.sky-times-twilight-row:last-child {
+  border-bottom: none;
+}
+.sky-times-twilight-label {
+  font-size: 0.85rem;
+  color: var(--fg);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sky-times-twilight-val {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  min-width: 52px;
+  text-align: right;
+}
+
+/* ── Badge durée du jour ── */
+.sky-times-daylength {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 94%, #cfae68 6%);
+  outline: 1.5px solid rgba(207, 174, 104, 0.25);
+}
+.sky-times-daylength-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.sky-times-daylength-value {
+  font-size: 1rem;
+  font-weight: 700;
+  background: var(--gold-gradient-h);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-variant-numeric: tabular-nums;
+}
+
+.sky-times-note {
+  margin-top: 14px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+  opacity: 0.6;
+}
+.sky-times-loading {
+  text-align: center;
+  color: var(--muted);
+  padding: 32px;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 640px) {
+  .sky-times-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .sky-times-card {
+    padding: 12px 12px;
+    gap: 10px;
+  }
+  .sky-times-card-value {
+    font-size: 1rem;
+  }
+  .sky-times-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sky-times-city-selector {
+    align-items: flex-start;
+    width: 100%;
+  }
+  .sky-times-select {
+    width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .sky-times-grid {
+    grid-template-columns: 1fr;
+  }
 }

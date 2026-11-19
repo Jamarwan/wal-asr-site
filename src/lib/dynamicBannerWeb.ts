@@ -634,3 +634,128 @@ export function computeDynamicBannerState(
         },
     };
 }
+
+// ─── Horaires astronomiques du jour ─────────────────────────────────────────
+
+export interface DayTimes {
+    /** Lever astronomique du soleil (heure locale ISO, null si circumpolaire) */
+    sunRise: Date | null;
+    /** Coucher du soleil */
+    sunSet: Date | null;
+    /** Aube civile (soleil à -6°) */
+    civilDawn: Date | null;
+    /** Crépuscule civil */
+    civilDusk: Date | null;
+    /** Aube nautique (soleil à -12°) */
+    nauticalDawn: Date | null;
+    /** Crépuscule nautique */
+    nauticalDusk: Date | null;
+    /** Aube astronomique (soleil à -18°) */
+    astronomicalDawn: Date | null;
+    /** Crépuscule astronomique */
+    astronomicalDusk: Date | null;
+    /** Zénith solaire */
+    solarNoon: Date | null;
+    /** Lever de lune */
+    moonRise: Date | null;
+    /** Coucher de lune */
+    moonSet: Date | null;
+    /** Zénith lunaire (transit méridien) */
+    moonTransit: Date | null;
+    /** Durée du jour en minutes */
+    dayLengthMin: number;
+}
+
+// +1 = lever (rise), -1 = coucher (set) — API astronomy-engine v2
+function trySearchRise(
+    body: Astronomy.Body,
+    direction: 1 | -1,
+    date: Date,
+    obs: Astronomy.Observer,
+): Date | null {
+    try {
+        const startOfDay = new Date(date);
+        startOfDay.setHours(0, 0, 0, 0);
+        const result = Astronomy.SearchRiseSet(body, obs, direction, startOfDay, 1, 0);
+        return result ? result.date : null;
+    } catch {
+        return null;
+    }
+}
+
+function trySearchHourAngle(
+    body: Astronomy.Body,
+    date: Date,
+    obs: Astronomy.Observer,
+): Date | null {
+    try {
+        const startOfDay = new Date(date);
+        startOfDay.setHours(0, 0, 0, 0);
+        const result = Astronomy.SearchHourAngle(body, obs, 0, startOfDay, 1);
+        return result ? result.time.date : null;
+    } catch {
+        return null;
+    }
+}
+
+function trySearchAltitude(
+    body: Astronomy.Body,
+    direction: 1 | -1,
+    date: Date,
+    obs: Astronomy.Observer,
+    altitudeDeg: number,
+): Date | null {
+    try {
+        const startOfDay = new Date(date);
+        startOfDay.setHours(0, 0, 0, 0);
+        const result = Astronomy.SearchAltitude(body, obs, direction, startOfDay, 1, altitudeDeg);
+        return result ? result.date : null;
+    } catch {
+        return null;
+    }
+}
+
+export function computeDayTimes(date: Date, lat: number, lon: number): DayTimes {
+    const obs = new Astronomy.Observer(lat, lon, 0);
+
+    const sunRise = trySearchRise(Astronomy.Body.Sun, +1, date, obs);
+    const sunSet = trySearchRise(Astronomy.Body.Sun, -1, date, obs);
+    const solarNoon = trySearchHourAngle(Astronomy.Body.Sun, date, obs);
+
+    // Aube/crépuscule civil : soleil à -6°
+    const civilDawn = trySearchAltitude(Astronomy.Body.Sun, +1, date, obs, -6);
+    const civilDusk = trySearchAltitude(Astronomy.Body.Sun, -1, date, obs, -6);
+
+    // Aube/crépuscule nautique : soleil à -12°
+    const nauticalDawn = trySearchAltitude(Astronomy.Body.Sun, +1, date, obs, -12);
+    const nauticalDusk = trySearchAltitude(Astronomy.Body.Sun, -1, date, obs, -12);
+
+    // Aube/crépuscule astronomique : soleil à -18°
+    const astronomicalDawn = trySearchAltitude(Astronomy.Body.Sun, +1, date, obs, -18);
+    const astronomicalDusk = trySearchAltitude(Astronomy.Body.Sun, -1, date, obs, -18);
+
+    const moonRise = trySearchRise(Astronomy.Body.Moon, +1, date, obs);
+    const moonSet = trySearchRise(Astronomy.Body.Moon, -1, date, obs);
+    const moonTransit = trySearchHourAngle(Astronomy.Body.Moon, date, obs);
+
+    const dayLengthMin =
+        sunRise && sunSet
+            ? Math.round((sunSet.getTime() - sunRise.getTime()) / 60000)
+            : 0;
+
+    return {
+        sunRise,
+        sunSet,
+        civilDawn,
+        civilDusk,
+        nauticalDawn,
+        nauticalDusk,
+        astronomicalDawn,
+        astronomicalDusk,
+        solarNoon,
+        moonRise,
+        moonSet,
+        moonTransit,
+        dayLengthMin,
+    };
+}
