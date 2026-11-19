@@ -81,6 +81,10 @@ export const fr = {
     ],
     gallery: 'Aperçus',
   },
+  weather: {
+    title: 'Météo dans Wal-Asr',
+    lead: 'Conditions actuelles, prévisions 24h et 7 jours, marées — les mêmes données que dans l\u2019application, directement dans votre navigateur.',
+  },
   sky: {
     title: 'Le ciel dans Wal-Asr',
     lead: 'Wal-Asr ne se contente pas d’afficher des heures : il montre le ciel tel qu’il est, et explique les calculs.',

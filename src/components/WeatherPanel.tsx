@@ -458,16 +458,13 @@ export function WeatherPanel({ locale }: WeatherPanelProps) {
 
   return (
     <div className={`weather-panel${isRTL ? ' rtl' : ''}`} dir={isRTL ? 'rtl' : 'ltr'}>
-      {/* ── En-tête : titre + sélecteur de ville ── */}
+      {/* ── En-tête : date + sélecteur de ville ── */}
       <div className="sky-times-header">
-        <div className="sky-times-title-row">
-          <h2 className="sky-times-title">{t.title}</h2>
-          <span className="sky-times-date">
-            {now.toLocaleDateString(locale === 'ar' ? 'ar-SA' : locale === 'en' ? 'en-US' : 'fr-FR', {
-              weekday: 'long', day: 'numeric', month: 'long',
-            })}
-          </span>
-        </div>
+        <span className="sky-times-date">
+          {now.toLocaleDateString(locale === 'ar' ? 'ar-SA' : locale === 'en' ? 'en-US' : 'fr-FR', {
+            weekday: 'long', day: 'numeric', month: 'long',
+          })}
+        </span>
         <div className="sky-times-city-selector">
           <label className="sky-times-city-label">{t.place}</label>
           <select

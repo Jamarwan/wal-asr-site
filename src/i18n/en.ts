@@ -83,6 +83,10 @@ export const en: Dict = {
     ],
     gallery: 'Screenshots',
   },
+  weather: {
+    title: 'Weather in Wal-Asr',
+    lead: 'Current conditions, 24-hour and 7-day forecasts, tides — the same data as in the app, directly in your browser.',
+  },
   sky: {
     title: 'The sky in Wal-Asr',
     lead: 'Wal-Asr does more than show times: it shows the sky as it really is, and explains the calculations.',
