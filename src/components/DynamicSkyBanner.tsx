@@ -292,7 +292,7 @@ export default function DynamicSkyBanner({
   // XML source du thème
   const lightXml = useMemo(() => getHomeBannerXml(bannerId), [bannerId]);
 
-  // Calcul exact au format natif Wal-Asr (0 0 1470 500)
+  // Calcul avec extension dynamique de la voûte céleste (ratio mobile 1470 × 675)
   const bannerState = useMemo(() => {
     return computeDynamicBannerState(
       lightXml,
@@ -301,8 +301,8 @@ export default function DynamicSkyBanner({
       activeLon,
       null,
       null,
-      0,
-      500
+      -175,
+      675
     );
   }, [lightXml, activeDate, activeLat, activeLon]);
 

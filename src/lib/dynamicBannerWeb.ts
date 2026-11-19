@@ -433,8 +433,8 @@ function recolor(
     weather: CurrentWeather | null,
     alt: number,
     bodiesSvg: string,
-    viewBoxY: number = 0,
-    viewBoxHeight: number = 500,
+    viewBoxY: number = -175,
+    viewBoxHeight: number = 675,
     lat: number = DEFAULT_LOCATION.lat
 ): string {
     const atmosphericSvg = buildAtmosphericSvgLayers(weather, alt, viewBoxY);
@@ -451,7 +451,7 @@ function recolor(
         atmosphericSvg;
 
     let out = xml.replace(SKY_RECT_RE, gradient);
-    out = out.replace(/viewBox="[^"]*"/, `viewBox="0 0 1470 500" preserveAspectRatio="xMidYMid meet" width="100%" height="100%"`);
+    out = out.replace(/viewBox="[^"]*"/, `viewBox="0 ${viewBoxY} 1470 ${viewBoxHeight}" preserveAspectRatio="xMidYMid meet" width="100%" height="100%"`);
     out = out.replace(/<clipPath\b[^>]*>[\s\S]*?<\/clipPath>/gi, '');
     out = out.replace(/\s*clip-path="[^"]*"/gi, '');
     out = placeMosque(out, lat, skyTopForViewBox(viewBoxY));
@@ -497,8 +497,8 @@ export function computeDynamicBannerState(
     lon?: number,
     weather?: CurrentWeather | null,
     testAltitude?: number | null,
-    viewBoxY: number = 0,
-    viewBoxHeight: number = 500
+    viewBoxY: number = -175,
+    viewBoxHeight: number = 675
 ) {
     let altitude: number;
     const effLat = lat !== undefined ? lat : DEFAULT_LOCATION.lat;
