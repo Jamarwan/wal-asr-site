@@ -9,7 +9,7 @@ export default function Header({ locale }: { locale: Locale }) {
   const dark = ar ? '/brand/walasr_logo_ar_cream.png' : '/brand/walasr-logo-cream-header.png';
   const light = ar ? '/brand/walasr_logo_ar_petrol.png' : '/brand/walasr-logo-petrol-header.png';
   const items = [
-    ['/features', d.nav.features], ['/sky', d.nav.sky], ['/widgets', d.nav.widgets],
+    ['/features', d.nav.features], ['/sky', d.nav.sky], ['/weather', d.nav.weather], ['/widgets', d.nav.widgets],
     ['/tools', d.nav.tools], ['/changelog', d.nav.changelog], ['/docs', d.nav.docs], ['/download', d.nav.download],
   ] as const;
   return (

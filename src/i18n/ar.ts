@@ -9,6 +9,7 @@ export const ar: Dict = {
   },
   nav: {
     home: 'الرئيسية', download: 'التنزيل', features: 'المزايا', sky: 'السماء',
+    weather: 'الطقس',
     widgets: 'الودجات والشاشة الدائمة', tools: 'أدوات الويب', changelog: 'الجديد', docs: 'المساعدة',
     community: 'المصدر المفتوح', privacy: 'الخصوصية', menu: 'القائمة', language: 'اللغة',
   },

@@ -9,6 +9,7 @@ export const en: Dict = {
   },
   nav: {
     home: 'Home', download: 'Download', features: 'Features', sky: 'The sky',
+    weather: 'Weather',
     widgets: 'Widgets & AOD', tools: 'Web tools', changelog: 'What’s new', docs: 'Help',
     community: 'Open source', privacy: 'Privacy', menu: 'Menu', language: 'Language',
   },

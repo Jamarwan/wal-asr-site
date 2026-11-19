@@ -7,6 +7,7 @@ export const fr = {
   },
   nav: {
     home: 'Accueil', download: 'Télécharger', features: 'Fonctionnalités', sky: 'Le ciel',
+    weather: 'Météo',
     widgets: 'Widgets & AOD', tools: 'Outils web', changelog: 'Nouveautés', docs: 'Aide',
     community: 'Open source', privacy: 'Confidentialité', menu: 'Menu', language: 'Langue',
   },
