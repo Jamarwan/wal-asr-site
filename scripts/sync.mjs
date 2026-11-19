@@ -34,7 +34,7 @@ function locateApp() {
   // Clone léger : seuls les dossiers utiles sont récupérés (pas l'APK, l'audio ni android/).
   const git = (args, cwd) => execFileSync('git', args, { stdio: 'inherit', cwd });
   git(['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', ref, repo, cache]);
-  git(['sparse-checkout', 'set', '--no-cone', '/src/lib/', '/release-notes/', '/assets/*.png', '/assets/screenshots/', '/assets/badges/'], cache);
+  git(['sparse-checkout', 'set', '--no-cone', '/src/lib/', '/src/assets/', '/release-notes/', '/assets/*.png', '/assets/screenshots/', '/assets/badges/'], cache);
   if (!looksLikeApp(cache)) throw new Error('Le dépôt cloné ne ressemble pas à Wal-Asr.');
   return cache;
 }
@@ -49,12 +49,32 @@ const copy = (from, to) => {
   cpSync(src, dst, { recursive: true });
 };
 
-// 1. Code de calcul (TypeScript pur, sans dépendance React Native)
+// 1. Code de calcul et astronomie (TypeScript pur, sans dépendance React Native)
 rmSync(join(site, 'src/shared'), { recursive: true, force: true });
 copy('src/lib/adhan', 'src/shared/adhan');
 copy('src/lib/compass/qiblaMath.ts', 'src/shared/compass/qiblaMath.ts');
-for (const f of ['astronomyPhysics', 'timeZoneUtils', 'crescentVisibility', 'hijriUmmAlQura']) {
+for (const f of [
+  'astronomyPhysics',
+  'timeZoneUtils',
+  'crescentVisibility',
+  'hijriUmmAlQura',
+  'skyBodies',
+  'moonDisplay',
+  'moonFrameMath',
+  'moonFrameData',
+  'celestialService',
+  'starSpectra',
+  'skyPath',
+  'defaultLocation',
+]) {
   copy(`src/lib/${f}.ts`, `src/shared/${f}.ts`);
+}
+copy('src/lib/i18n/translations.ts', 'src/shared/i18n/translations.ts');
+
+// 2. Modèles SVG de la bannière
+mkdirSync(join(site, 'src/shared/banners'), { recursive: true });
+for (const f of ['bannerBg1Svg', 'bannerSvg', 'bannerBg3Svg', 'bannerBg4Svg', 'bannersCatalog']) {
+  copy(`src/assets/${f}.ts`, `src/shared/banners/${f}.ts`);
 }
 
 // 2. Marque

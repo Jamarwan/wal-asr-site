@@ -135,3 +135,354 @@ table.times tr.next td { color: var(--accent); }
 .qr svg { width: 168px; height: 168px; }
 .skip { position: absolute; inset-inline-start: -999px; } .skip:focus { inset-inline-start: 8px; top: 8px; background: var(--card); padding: 8px 12px; z-index: 50; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* ── Dynamic Sky Banner : Format Carte Centrée (Ratio exact 1470 × 500) ── */
+.sky-hero-section {
+  position: relative;
+  padding-block: 48px 64px;
+}
+.hero-intro {
+  margin-bottom: 24px;
+}
+.hero-intro h1 {
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+}
+.hero-intro .lead {
+  max-width: 720px;
+  color: var(--muted);
+  font-size: 1.15rem;
+}
+
+/* Carte centrée aux proportions exactes de l'application Wal-Asr */
+.sky-banner-card {
+  position: relative;
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+  aspect-ratio: 1470 / 500;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.26), 0 0 0 1px rgba(229, 196, 120, 0.3);
+  transition: background-color 0.8s ease;
+}
+.sky-banner-svg-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.sky-banner-svg-wrapper svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Ruban télémétrique posé sur la carte */
+.sky-card-telemetry {
+  position: absolute;
+  bottom: 12px;
+  inset-inline: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+}
+.sky-telemetry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: rgba(14, 23, 36, 0.68);
+  border: 1px solid rgba(248, 232, 172, 0.35);
+  color: #f2e7d2;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+.sky-telemetry-pill strong {
+  font-weight: 700;
+  color: #f8e8ac;
+}
+.sky-telemetry-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(229, 196, 120, 0.22);
+  border: 1px solid rgba(248, 232, 172, 0.5);
+  color: #ffffff;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+.sky-telemetry-toggle-btn:hover, .sky-telemetry-toggle-btn.active {
+  background: #cfae68;
+  color: #1a1508;
+  border-color: #f8e8ac;
+  transform: translateY(-1px);
+}
+
+/* Panneau du simulateur : propre, aéré et moderne */
+.sky-simulator-panel {
+  width: 100%;
+  max-width: 1040px;
+  margin: 22px auto 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px 30px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.simulator-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.simulator-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.simulator-title h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+.badge-live {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.simulator-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.simulator-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  line-height: 1;
+  transition: all 0.15s ease;
+}
+.simulator-close-btn:hover {
+  background: var(--bg-2);
+  color: var(--fg);
+}
+
+/* Sections distinctes du simulateur avec séparateur élégant et marges généreuses */
+.sim-section {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.sim-section:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.sim-section + .sim-section {
+  margin-top: 22px;
+}
+
+.sim-section-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--fg);
+  display: block;
+  margin-bottom: 12px;
+}
+
+/* 1. Curseur de temps 24h */
+.sim-slider-section {
+  margin-top: 22px;
+}
+.sim-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sim-slider-section label {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--fg);
+  display: block;
+}
+.slider-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.sky-time-range {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin-block: 8px;
+}
+.time-markers {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.time-markers button {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+.time-markers button:hover {
+  color: var(--accent);
+  background: var(--bg-2);
+}
+
+/* 2. Choix du paysage (4 pilules horizontales aérées) */
+.theme-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+@media (max-width: 860px) {
+  .theme-pills-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .theme-pills-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.theme-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 46px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.theme-pill:hover {
+  border-color: var(--accent);
+}
+.theme-pill.active {
+  background: var(--gold);
+  color: #2b1d07;
+  border-color: transparent;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(131, 94, 36, 0.35);
+}
+
+/* 3. Lieu d'observation (contrôles horizontaux bien espacés) */
+.sim-location-header {
+  margin-bottom: 2px;
+}
+.sim-location-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .sim-location-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+}
+.city-select {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  background: var(--bg-2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding-inline: 14px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.city-select:focus {
+  border-color: var(--accent);
+}
+.locate-mini-btn {
+  height: 46px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+.locate-mini-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(229, 196, 120, 0.08);
+}
+.locate-mini-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.place-coords-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.live-snap-btn {
+  padding: 4px 12px;
+  font-size: 0.8rem;
+}

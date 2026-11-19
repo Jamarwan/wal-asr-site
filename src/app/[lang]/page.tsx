@@ -17,7 +17,7 @@ export default async function Home({ params }: PageProps) {
   const h = d.home;
   return (
     <>
-      <SkyHero>
+      <SkyHero locale={l}>
         <h1>Wal-Asr</h1>
         <p className="lead">{h.tagline}</p>
         <div className="hero-actions">

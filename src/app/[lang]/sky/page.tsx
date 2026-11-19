@@ -16,7 +16,7 @@ export default async function Sky({ params }: PageProps) {
   const s = d.sky;
   return (
     <>
-      <SkyHero>
+      <SkyHero locale={l}>
         <h1>{s.title}</h1>
         <p className="lead">{s.lead}</p>
       </SkyHero>
