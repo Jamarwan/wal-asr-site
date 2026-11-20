@@ -17,7 +17,7 @@ export default async function LangLayout({ children, params }: { children: React
   if (!isLocale(lang)) notFound();
   const d = getDict(lang);
   return (
-    <html lang={lang} dir={dirOf(lang)}>
+    <html lang={lang} dir={dirOf(lang)} data-scroll-behavior="smooth">
       <body>
         <a className="skip" href="#main">{d.nav.home}</a>
         <Header locale={lang} />

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { LOCALES, SITE_URL } from '@/i18n/config';
 
-const PATHS = ['', '/download', '/features', '/sky', '/widgets', '/tools', '/tools/prayer-times', '/tools/crescent', '/tools/hijri', '/changelog', '/docs', '/community', '/privacy'];
+const PATHS = ['', '/about', '/download', '/sky', '/weather', '/widgets', '/tools', '/tools/prayer-times', '/tools/crescent', '/tools/hijri', '/changelog', '/docs', '/community', '/privacy'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return PATHS.flatMap((p) =>

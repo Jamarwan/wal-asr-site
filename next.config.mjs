@@ -5,11 +5,21 @@ const nextConfig = {
   // Le site est un dépôt autonome : sa racine est ce dossier.
   turbopack: {
     root: import.meta.dirname,
-    // geomagnetism est utilisé dans l'app mobile uniquement — absent et inutile ici.
-    resolveAlias: { geomagnetism: { browser: './src/shared/geomagnetism-stub.js' } },
+    resolveAlias: {
+      'react-native': './src/stubs/react-native.ts',
+      'react-native-svg': './src/stubs/react-native-svg.ts',
+      '@react-native-async-storage/async-storage': './src/stubs/async-storage.ts',
+      geomagnetism: './src/stubs/empty.ts',
+    },
   },
   webpack(config) {
-    config.resolve.fallback = { ...config.resolve.fallback, geomagnetism: false };
+    config.resolve.fallback = {
+      ...config.resolve.fallback,
+      geomagnetism: false,
+      'react-native': false,
+      'react-native-svg': false,
+      '@react-native-async-storage/async-storage': false,
+    };
     return config;
   },
 };

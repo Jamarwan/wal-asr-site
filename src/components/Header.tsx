@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getDict } from '@/i18n';
 import type { Locale } from '@/i18n/config';
 import HeaderNav from './HeaderNav';
+import { getDashDict } from '@/i18n/dashboard';
 
 export default function Header({ locale }: { locale: Locale }) {
   const d = getDict(locale);
@@ -9,7 +10,7 @@ export default function Header({ locale }: { locale: Locale }) {
   const dark = ar ? '/brand/walasr_logo_ar_cream.png' : '/brand/walasr-logo-cream-header.png';
   const light = ar ? '/brand/walasr_logo_ar_petrol.png' : '/brand/walasr-logo-petrol-header.png';
   const items = [
-    ['/features', d.nav.features], ['/sky', d.nav.sky], ['/weather', d.nav.weather], ['/widgets', d.nav.widgets],
+    ['/about', getDashDict(locale).navAbout], ['/sky', d.nav.sky], ['/weather', d.nav.weather], ['/widgets', d.nav.widgets],
     ['/tools', d.nav.tools], ['/changelog', d.nav.changelog], ['/docs', d.nav.docs], ['/download', d.nav.download],
   ] as const;
   return (

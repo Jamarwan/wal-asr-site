@@ -24,6 +24,7 @@ function locateApp() {
   }
   const parent = resolve(site, '..');
   if (looksLikeApp(parent)) return parent;
+  if (looksLikeApp('c:/Users/AI_SSE/wal-asr')) return 'c:/Users/AI_SSE/wal-asr';
 
   const repo = process.env.WALASR_APP_REPO ?? 'https://github.com/Jamarwan/wal-asr.git';
   const ref = process.env.WALASR_APP_REF ?? 'main';
@@ -77,6 +78,10 @@ for (const f of ['bannerBg1Svg', 'bannerSvg', 'bannerBg3Svg', 'bannerBg4Svg', 'b
   copy(`src/assets/${f}.ts`, `src/shared/banners/${f}.ts`);
 }
 
+// Photos de la Lune (tableau de bord)
+rmSync(join(site, 'public/moon'), { recursive: true, force: true });
+copy('src/assets/moonPhases', 'public/moon');
+
 // 2. Marque
 rmSync(join(site, 'public/brand'), { recursive: true, force: true });
 for (const f of [
@@ -102,7 +107,11 @@ for (const l of ['fr', 'en', 'ar']) {
 }
 copy('assets/screenshots/AOD', 'public/shots/aod');
 
-// 4. Notes de version -> JSON (lisible au build, sans dépendre du chemin du dépôt)
+// 4. Lune
+rmSync(join(site, 'public/moon'), { recursive: true, force: true });
+copy('src/assets/moonPhases', 'public/moon');
+
+// 5. Notes de version -> JSON (lisible au build, sans dépendre du chemin du dépôt)
 const notesDir = join(repo, 'release-notes');
 const notes = readdirSync(notesDir)
   .map((f) => /^RELEASE_NOTES_v(\d+\.\d+\.\d+)\.md$/.exec(f))

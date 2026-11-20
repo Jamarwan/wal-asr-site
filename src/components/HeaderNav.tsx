@@ -23,8 +23,23 @@ export default function HeaderNav({ locale, items, menuLabel, langLabel }: {
         ))}
         <div className="lang" role="group" aria-label={langLabel}>
           {LOCALES.map((l) => (
-            <Link key={l} href={`/${l}${rest}`} hrefLang={l} lang={l} aria-current={l === locale ? 'true' : undefined}>
-              {LOCALE_LABEL[l]}
+            <Link
+              key={l}
+              href={`/${l}${rest}`}
+              hrefLang={l}
+              lang={l}
+              title={LOCALE_LABEL[l]}
+              aria-label={LOCALE_LABEL[l]}
+              aria-current={l === locale ? 'true' : undefined}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/flags/${l}.svg`}
+                alt={LOCALE_LABEL[l]}
+                width="22"
+                height="16"
+                className="flag-img"
+              />
             </Link>
           ))}
         </div>
