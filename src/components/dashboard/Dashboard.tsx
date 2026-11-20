@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Dict } from '@/i18n';
 import type { Locale } from '@/i18n/config';
@@ -15,12 +16,24 @@ import { fetchLiveWeather, type LiveWeather } from '@/lib/liveWeather';
 import { usePersistentState } from '@/lib/storage';
 import PlacePicker, { type Place } from '../PlacePicker';
 import DashboardBanner from './DashboardBanner';
+import SkyTimesPanel from '@/components/SkyTimesPanel';
+import WeatherCardBlock from '@/components/WeatherCardBlock';
+import { LottieIcon, type AstroLottieName } from '@/components/LottieIcon';
 import './dashboard.css';
 
 const DAKAR: Place = { name: 'Dakar', lat: 14.7167, lon: -17.4677, timeZone: 'Africa/Dakar' };
 type Unit = 'C' | 'F';
 
 const fmtTemp = (c: number, u: Unit) => `${Math.round(u === 'F' ? c * 9 / 5 + 32 : c)}°${u}`;
+
+const PRAYER_LOTTIES: Record<'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha', AstroLottieName> = {
+  fajr: 'sunrise',
+  sunrise: 'clear-day',
+  dhuhr: 'clear-day',
+  asr: 'clear-day',
+  maghrib: 'sunset',
+  isha: 'clear-night',
+};
 
 function moonPhase(fraction: number, waxing: boolean) {
   if (fraction < 0.02) return 'new' as const;
@@ -107,6 +120,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
   const remaining = schedule?.next ? formatCountdown(schedule.next.at.getTime() - now) : '--:--:--';
   const phase = sky ? moonPhase(sky.moon.fraction, sky.moon.isWaxing) : 'new';
   const cond = weather ? getWeatherConditionDesc(weather.conditionCode, locale, weather.isDay) : '';
+  const isDark = typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
 
   return (
     <div className="dash">
@@ -190,77 +204,94 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
         )}
       </section>
 
-      <div className="grid c2">
-        <section className="card">
-          <h3>{t.prayersTitle}</h3>
-          {schedule && (
-            <table className="times">
-              <tbody>
-                {(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((k) => (
-                  <tr key={k} className={schedule.next && schedule.next.at.getTime() === schedule.today.times[k].getTime() ? 'next' : undefined}>
-                    <td>{k === 'dhuhr' && schedule.today.isFriday ? t.jumuah : t.prayerNames[k]}</td>
-                    <td><span className="ltr">{clock(schedule.today.times[k])}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-          <p className="small muted" style={{ marginBottom: 0 }}>
-            {t.qibla} : <span className="ltr">{schedule ? num(schedule.today.qiblaDeg.toFixed(1), locale) : '—'}</span>{t.qiblaUnit}
-          </p>
-        </section>
-
-        <section className="card">
-          <h3>{t.weatherTitle}</h3>
-          {wState === 'loading' && !weather && <p className="muted">{t.weatherLoading}</p>}
-          {wState === 'error' && <p className="muted">{t.weatherUnavailable}</p>}
-          {weather && wState !== 'error' && (
-            <>
-              <p className="verdict" style={{ marginBottom: 4 }}>
-                <span className="ltr">{num(fmtTemp(weather.tempC, unit), locale)}</span>{' '}
-                <span className="muted" style={{ fontSize: '1rem', fontWeight: 400 }}>{cond}</span>
-              </p>
-              <dl className="kv">
-                <dt>{t.feelsLike}</dt><dd><span className="ltr">{num(fmtTemp(weather.feelsLikeC, unit), locale)}</span></dd>
-                <dt>{t.rain}</dt><dd><span className="ltr">{num(Math.round(weather.rainProbabilityPct), locale)}%</span></dd>
-                <dt>{t.humidity}</dt><dd><span className="ltr">{num(Math.round(weather.humidity), locale)}%</span></dd>
-                <dt>{t.wind}</dt><dd><span className="ltr">{num(Math.round(weather.windKph), locale)} {t.kmh}</span> {getWindDirectionLabel(weather.windDeg, 'short', locale)}</dd>
-                <dt>{t.pressure}</dt><dd><span className="ltr">{num(Math.round(weather.seaLevelPressureHpa), locale)} hPa</span></dd>
-                <dt>{t.visibility}</dt><dd><span className="ltr">{num((weather.visibilityM / 1000).toFixed(1), locale)} km</span></dd>
-              </dl>
-            </>
-          )}
-        </section>
-
-        <section className="card">
-          <h3>{t.skyTitle}</h3>
-          {sky && (
-            <div className="dash-sky">
-              <div className="dash-moon" aria-hidden>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/moon/moon.${String(sky.moon.frameNumber).padStart(4, '0')}.jpg`} alt="" width={96} height={96} style={{ transform: `rotate(${sky.moon.rotationDeg}deg)` }} />
+      <section className="card gold dash-ephem-card">
+        <div className="sky-times-section-header" style={{ marginBottom: 16 }}>
+          <h2 className="sky-times-title">{t.prayersTitle}</h2>
+          <span className="sky-times-section-line" aria-hidden />
+        </div>
+        <div className="dash-prayers-grid">
+          {(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((k) => {
+            const isNext = schedule?.next && schedule.next.at.getTime() === schedule.today.times[k].getTime();
+            const prayerName = k === 'dhuhr' && schedule?.today.isFriday ? t.jumuah : t.prayerNames[k];
+            return (
+              <div key={k} className={`sky-times-card sky-times-card--highlight${isNext ? ' is-next-prayer' : ''}`}>
+                <LottieIcon name={PRAYER_LOTTIES[k]} isDark={isDark} size={38} loop />
+                <div className="sky-times-card-info">
+                  <span className="sky-times-card-label" title={isNext ? `${prayerName} (${t.nextPrayer})` : prayerName}>
+                    {prayerName}
+                  </span>
+                  <span className="sky-times-card-value" suppressHydrationWarning>
+                    <span className="ltr">{schedule ? clock(schedule.today.times[k]) : '—'}</span>
+                  </span>
+                </div>
               </div>
-              <dl className="kv">
-                <dt>{t.moon}</dt><dd>{t.phases[phase]}</dd>
-                <dt>{t.illuminated}</dt><dd><span className="ltr">{num(Math.round(sky.moon.fraction * 100), locale)}%</span> · {sky.moon.isWaxing ? t.waxing : t.waning}</dd>
-                <dt>{t.sunrise}</dt><dd><span className="ltr">{clock(sky.sunrise)}</span></dd>
-                <dt>{t.sunset}</dt><dd><span className="ltr">{clock(sky.sunset)}</span></dd>
-                <dt>{t.moonrise}</dt><dd><span className="ltr">{clock(sky.moonrise)}</span></dd>
-                <dt>{t.moonset}</dt><dd><span className="ltr">{clock(sky.moonset)}</span></dd>
-              </dl>
-            </div>
-          )}
-        </section>
+            );
+          })}
+        </div>
+        <div className="sky-times-daylength" style={{ marginTop: 14 }}>
+          <span className="sky-times-daylength-label">{t.qibla}</span>
+          <span className="sky-times-daylength-value" suppressHydrationWarning>
+            <span className="ltr">{schedule ? num(schedule.today.qiblaDeg.toFixed(1), locale) : '—'}</span>{t.qiblaUnit}
+          </span>
+        </div>
+      </section>
 
-        <section className="card">
-          <h3>{t.dateTitle}</h3>
-          <dl className="kv">
-            <dt>{t.gregorian}</dt><dd>{dateLine}</dd>
-            <dt>{t.hijri}</dt><dd>{hijriLine}</dd>
-          </dl>
-          <p className="small muted" style={{ marginTop: 16, marginBottom: 0 }}>{t.soon}</p>
-        </section>
-      </div>
+      <section className="card gold dash-ephem-card">
+        <SkyTimesPanel
+          locale={locale}
+          lat={place.lat}
+          lon={place.lon}
+          cityName={place.name}
+          hideHeader={false}
+          hideCitySelector={true}
+          hideDate={true}
+        />
+      </section>
+
+      <section className="card gold dash-ephem-card">
+        <WeatherCardBlock
+          lat={place.lat}
+          lon={place.lon}
+          locale={locale}
+          cityName={place.name}
+          timeZone={place.timeZone}
+        />
+      </section>
+
+      <section className="card gold dash-ephem-card" style={{ marginTop: 24 }}>
+        <div className="sky-times-section-header" style={{ marginBottom: 16 }}>
+          <h2 className="sky-times-title">{d.tools.title}</h2>
+          <span className="sky-times-section-line" aria-hidden />
+        </div>
+        <p className="muted" style={{ marginTop: 0, marginBottom: 20 }}>{d.tools.lead}</p>
+        <div className="grid c3">
+          {[
+            { href: 'prayer-times', ...d.tools.prayer },
+            { href: 'crescent', ...d.tools.crescent },
+            { href: 'hijri', ...d.tools.hijri },
+          ].map((c) => (
+            <Link
+              key={c.href}
+              href={`/${locale}/tools/${c.href}`}
+              className="card gold"
+              style={{
+                textDecoration: 'none',
+                color: 'inherit',
+                display: 'flex',
+                flexDirection: 'column',
+                height: '100%',
+              }}
+            >
+              <h3 style={{ marginTop: 0 }}>{c.t}</h3>
+              <p className="muted" style={{ flex: 1, marginBottom: 20 }}>{c.d}</p>
+              <span className="btn btn-accent" style={{ alignSelf: 'flex-start', marginTop: 'auto' }}>
+                {d.tools.open}
+              </span>
+            </Link>
+          ))}
+        </div>
+        <p className="small muted" style={{ marginTop: 20, marginBottom: 0 }}>{d.tools.disclaimer}</p>
+      </section>
     </div>
   );
 }

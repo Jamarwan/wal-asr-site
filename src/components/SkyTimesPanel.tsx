@@ -4,6 +4,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { computeDayTimes } from '@/lib/dynamicBannerWeb';
 import { POPULAR_CITIES, type CityPreset, type SupportedLocale } from '@/components/DynamicSkyBanner';
 import { LottieIcon, type AstroLottieName } from '@/components/LottieIcon';
+import { getMoonView, type MoonView } from '@/shared/moonDisplay';
+import { num } from '@/i18n/config';
 
 // ─── i18n ────────────────────────────────────────────────────────────────────
 
@@ -30,6 +32,18 @@ interface SkyTimesTrans {
   loading: string;
   dawn: string;
   dusk: string;
+  phases: {
+    new: string;
+    waxingCrescent: string;
+    firstQuarter: string;
+    waxingGibbous: string;
+    full: string;
+    waningGibbous: string;
+    lastQuarter: string;
+    waningCrescent: string;
+  };
+  waxing: string;
+  waning: string;
 }
 
 const I18N: Record<SupportedLocale, SkyTimesTrans> = {
@@ -56,6 +70,18 @@ const I18N: Record<SupportedLocale, SkyTimesTrans> = {
     place: 'Lieu :',
     na: '--:--',
     loading: 'Calcul…',
+    phases: {
+      new: 'Nouvelle Lune',
+      waxingCrescent: 'Premier croissant',
+      firstQuarter: 'Premier quartier',
+      waxingGibbous: 'Gibbeuse croissante',
+      full: 'Pleine Lune',
+      waningGibbous: 'Gibbeuse décroissante',
+      lastQuarter: 'Dernier quartier',
+      waningCrescent: 'Dernier croissant',
+    },
+    waxing: 'croissante',
+    waning: 'décroissante',
   },
   en: {
     title: 'Daily Ephemeris',
@@ -80,6 +106,18 @@ const I18N: Record<SupportedLocale, SkyTimesTrans> = {
     place: 'Location:',
     na: '--:--',
     loading: 'Computing…',
+    phases: {
+      new: 'New Moon',
+      waxingCrescent: 'Waxing Crescent',
+      firstQuarter: 'First Quarter',
+      waxingGibbous: 'Waxing Gibbous',
+      full: 'Full Moon',
+      waningGibbous: 'Waning Gibbous',
+      lastQuarter: 'Last Quarter',
+      waningCrescent: 'Waning Crescent',
+    },
+    waxing: 'waxing',
+    waning: 'waning',
   },
   ar: {
     title: 'مواقيت الفلك',
@@ -104,8 +142,28 @@ const I18N: Record<SupportedLocale, SkyTimesTrans> = {
     place: 'الموقع:',
     na: '--:--',
     loading: 'جارٍ الحساب…',
+    phases: {
+      new: 'محاق',
+      waxingCrescent: 'هلال متزايد',
+      firstQuarter: 'تربيع أول',
+      waxingGibbous: 'أحدب متزايد',
+      full: 'بدر',
+      waningGibbous: 'أحدب متناقص',
+      lastQuarter: 'تربيع ثاني',
+      waningCrescent: 'هلال متناقص',
+    },
+    waxing: 'متزايد',
+    waning: 'متناقص',
   },
 };
+
+function getMoonPhaseKey(fraction: number, waxing: boolean): keyof SkyTimesTrans['phases'] {
+  if (fraction < 0.02) return 'new';
+  if (fraction > 0.98) return 'full';
+  if (fraction >= 0.45 && fraction <= 0.55) return waxing ? 'firstQuarter' : 'lastQuarter';
+  if (fraction < 0.5) return waxing ? 'waxingCrescent' : 'waningCrescent';
+  return waxing ? 'waxingGibbous' : 'waningGibbous';
+}
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -194,11 +252,11 @@ function DayLengthBadge({ value, label }: { value: string; label: string }) {
 }
 
 /** Section (Soleil ou Lune) avec titre */
-function AstroSection({ icon, title, children }: { icon: string; title: string; children: React.ReactNode }) {
+function AstroSection({ icon, title, children }: { icon?: string; title: string; children: React.ReactNode }) {
   return (
     <div className="sky-times-section">
       <div className="sky-times-section-header">
-        <span className="sky-times-section-icon">{icon}</span>
+        {icon && <span className="sky-times-section-icon">{icon}</span>}
         <span className="sky-times-section-title">{title}</span>
         <span className="sky-times-section-line" aria-hidden />
       </div>
@@ -211,9 +269,23 @@ function AstroSection({ icon, title, children }: { icon: string; title: string; 
 
 interface SkyTimesPanelProps {
   locale: SupportedLocale;
+  lat?: number;
+  lon?: number;
+  cityName?: string;
+  hideHeader?: boolean;
+  hideCitySelector?: boolean;
+  hideDate?: boolean;
 }
 
-export default function SkyTimesPanel({ locale }: SkyTimesPanelProps) {
+export default function SkyTimesPanel({
+  locale,
+  lat,
+  lon,
+  cityName: propCityName,
+  hideHeader = false,
+  hideCitySelector = false,
+  hideDate = false,
+}: SkyTimesPanelProps) {
   const t = I18N[locale];
   const isRTL = locale === 'ar';
   const [mounted, setMounted] = useState(false);
@@ -230,11 +302,20 @@ export default function SkyTimesPanel({ locale }: SkyTimesPanelProps) {
     return () => clearInterval(timer);
   }, []);
 
+  const effectiveLat = lat !== undefined ? lat : city.lat;
+  const effectiveLon = lon !== undefined ? lon : city.lon;
+
   const times = useMemo(() => {
     if (!mounted) return null;
-    try { return computeDayTimes(now, city.lat, city.lon); }
+    try { return computeDayTimes(now, effectiveLat, effectiveLon); }
     catch { return null; }
-  }, [mounted, now, city]);
+  }, [mounted, now, effectiveLat, effectiveLon]);
+
+  const moonView = useMemo(() => {
+    if (!mounted) return null;
+    try { return getMoonView(now, effectiveLat, effectiveLon); }
+    catch { return null; }
+  }, [mounted, now, effectiveLat, effectiveLon]);
 
   const dateLabel = useMemo(() => {
     if (!mounted) return t.today;
@@ -245,7 +326,8 @@ export default function SkyTimesPanel({ locale }: SkyTimesPanelProps) {
   }, [mounted, now, locale, t.today]);
 
   const cityName =
-    locale === 'ar' ? city.nameAr : locale === 'en' ? city.nameEn : city.nameFr;
+    propCityName ??
+    (locale === 'ar' ? city.nameAr : locale === 'en' ? city.nameEn : city.nameFr);
 
   const fmt = (d: Date | null) => fmtTime(d, locale, t.na);
 
@@ -270,37 +352,44 @@ export default function SkyTimesPanel({ locale }: SkyTimesPanelProps) {
     { id: 'moonset',     lottie: 'moonset',     label: t.moonSet,     value: fmt(times.moonSet),     highlight: true },
   ] : [];
 
+  const moonPhaseKey = moonView ? getMoonPhaseKey(moonView.fraction, moonView.isWaxing) : 'new';
+  const moonPhaseName = t.phases[moonPhaseKey];
+
   return (
     <section className="sky-times-panel" dir={isRTL ? 'rtl' : 'ltr'} suppressHydrationWarning>
 
       {/* En-tête */}
-      <div className="sky-times-header">
-        <div>
-          <h2 className="sky-times-title">{t.title}</h2>
-          <p className="sky-times-date" suppressHydrationWarning>{dateLabel}</p>
+      {!hideHeader && (
+        <div className="sky-times-header">
+          <div>
+            <h2 className="sky-times-title">{t.title}</h2>
+            {!hideDate && <p className="sky-times-date" suppressHydrationWarning>{dateLabel}</p>}
+          </div>
+          {!hideCitySelector && (
+            <div className="sky-times-city-selector">
+              <label className="sky-times-city-label" htmlFor="sky-times-city">{t.place}</label>
+              <select
+                id="sky-times-city"
+                className="sky-times-select"
+                value={city.nameFr}
+                onChange={(e) => {
+                  const found = POPULAR_CITIES.find((c) => c.nameFr === e.target.value);
+                  if (found) setCity(found);
+                }}
+              >
+                {POPULAR_CITIES.map((c) => {
+                  const name = locale === 'ar' ? c.nameAr : locale === 'en' ? c.nameEn : c.nameFr;
+                  return <option key={c.nameFr} value={c.nameFr}>{name}</option>;
+                })}
+              </select>
+              <span className="sky-times-coords" suppressHydrationWarning>
+                {effectiveLat >= 0 ? `${effectiveLat.toFixed(1)}°N` : `${(-effectiveLat).toFixed(1)}°S`},{' '}
+                {effectiveLon >= 0 ? `${effectiveLon.toFixed(1)}°E` : `${(-effectiveLon).toFixed(1)}°W`}
+              </span>
+            </div>
+          )}
         </div>
-        <div className="sky-times-city-selector">
-          <label className="sky-times-city-label" htmlFor="sky-times-city">{t.place}</label>
-          <select
-            id="sky-times-city"
-            className="sky-times-select"
-            value={city.nameFr}
-            onChange={(e) => {
-              const found = POPULAR_CITIES.find((c) => c.nameFr === e.target.value);
-              if (found) setCity(found);
-            }}
-          >
-            {POPULAR_CITIES.map((c) => {
-              const name = locale === 'ar' ? c.nameAr : locale === 'en' ? c.nameEn : c.nameFr;
-              return <option key={c.nameFr} value={c.nameFr}>{name}</option>;
-            })}
-          </select>
-          <span className="sky-times-coords" suppressHydrationWarning>
-            {city.lat >= 0 ? `${city.lat.toFixed(1)}°N` : `${(-city.lat).toFixed(1)}°S`},{' '}
-            {city.lon >= 0 ? `${city.lon.toFixed(1)}°E` : `${(-city.lon).toFixed(1)}°W`}
-          </span>
-        </div>
-      </div>
+      )}
 
       {/* Corps */}
       {!mounted ? (
@@ -308,8 +397,8 @@ export default function SkyTimesPanel({ locale }: SkyTimesPanelProps) {
       ) : (
         <div className="sky-times-body" suppressHydrationWarning>
 
-          {/* ☀️ Soleil */}
-          <AstroSection icon="☀️" title={t.sunSection}>
+          {/* Soleil */}
+          <AstroSection title={t.sunSection}>
             <MainCards cards={sunCards} isDark={isDark} />
             <TwilightTable rows={twilightRows} t={t} />
             {times && (
@@ -320,15 +409,54 @@ export default function SkyTimesPanel({ locale }: SkyTimesPanelProps) {
             )}
           </AstroSection>
 
-          {/* 🌙 Lune */}
-          <AstroSection icon="🌙" title={t.moonSection}>
-            <MainCards cards={moonCards} isDark={isDark} />
+          {/* Lune */}
+          <AstroSection title={t.moonSection}>
+            <div className="sky-times-grid sky-times-grid--main">
+              {moonCards.map((card) => (
+                <div key={card.id} className="sky-times-card sky-times-card--highlight">
+                  <LottieIcon name={card.lottie} isDark={isDark} size={48} loop />
+                  <div className="sky-times-card-info">
+                    <span className="sky-times-card-label">{card.label}</span>
+                    <span className="sky-times-card-value" suppressHydrationWarning>{card.value}</span>
+                  </div>
+                </div>
+              ))}
+              {moonView && (
+                <div key="moonphase" className="sky-times-card sky-times-card--highlight">
+                  <div style={{ width: 48, height: 48, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#000', boxShadow: '0 0 10px rgba(255,255,255,0.15)' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/moon/moon.${String(moonView.frameNumber).padStart(4, '0')}.jpg`}
+                      alt={moonPhaseName}
+                      width={48}
+                      height={48}
+                      style={{
+                        transform: `rotate(${moonView.rotationDeg}deg)`,
+                        display: 'block',
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                      }}
+                    />
+                  </div>
+                  <div className="sky-times-card-info">
+                    <span className="sky-times-card-label">{moonPhaseName}</span>
+                    <span className="sky-times-card-value" suppressHydrationWarning>
+                      {num(Math.round(moonView.fraction * 100), locale)}%
+                      <span className="sky-times-card-sub" style={{ marginInlineStart: 6, fontWeight: 500 }}>
+                        {moonView.isWaxing ? t.waxing : t.waning}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
           </AstroSection>
 
         </div>
       )}
 
-      <p className="sky-times-note" suppressHydrationWarning>{cityName}</p>
+      {!hideHeader && !hideCitySelector && <p className="sky-times-note" suppressHydrationWarning>{cityName}</p>}
     </section>
   );
 }

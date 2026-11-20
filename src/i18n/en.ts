@@ -80,6 +80,11 @@ export const en: Dict = {
       { t: 'Zakat al-Maal', d: 'Calculator with gold and silver prices and exchange rates fetched online.' },
       { t: 'Reminders and screen saver', d: 'Prayer notifications, an always-on display (AOD) and eight native Android widgets.' },
       { t: 'Personalisation', d: 'French, English and Arabic (with right-to-left layout), burgundy, coffee and celestial themes, and a dark mode.' },
+      { t: 'A logo that adapts', d: 'The logo switches between its cream version (dark sky) and petrol blue (light or overcast sky) according to the real contrast with the background.' },
+      { t: 'A physically consistent banner', d: 'The sky colour depends on the real height of the Sun: deep blue at midday, pale tones at sunrise, pink and peach at dusk, full night below −18°. Clouds, rain and dust change these tones.' },
+      { t: 'Sun, Moon and stars', d: 'The Sun and the Moon are placed at their computed position, with the correct Moon illumination and cloud cover that veils the bodies realistically.' },
+      { t: 'Models spelled out', d: 'Bennett (1982) refraction, Kasten–Young (1989) air mass, WGS 84 geodesy for the Qibla. Astronomy–Fiqh views set the chosen method, the astronomical parameters and the resulting times side by side.' },
+      { t: 'A crescent in detail', d: 'For Hilal sighting, reports expose conjunction, age, altitude, elongation, sunset lag and the criteria applied, rather than a simple yes or no.' },
     ],
     gallery: 'Screenshots',
   },
@@ -90,13 +95,7 @@ export const en: Dict = {
   sky: {
     title: 'The sky in Wal-Asr',
     lead: 'Wal-Asr does more than show times: it shows the sky as it really is, and explains the calculations.',
-    blocks: [
-      { t: 'A physically consistent banner', d: 'The sky colour depends on the real height of the Sun: deep blue at midday, pale tones at sunrise, pink and peach at dusk, full night below −18°. Clouds, rain and dust change these tones.' },
-      { t: 'Sun, Moon and stars', d: 'The Sun and the Moon are placed at their computed position, with the correct Moon illumination and cloud cover that veils the bodies realistically.' },
-      { t: 'A logo that adapts', d: 'The logo switches between its cream version (dark sky) and petrol blue (light or overcast sky) according to the real contrast with the background.' },
-      { t: 'Models spelled out', d: 'Bennett (1982) refraction, Kasten–Young (1989) air mass, WGS 84 geodesy for the Qibla. Astronomy–Fiqh views set the chosen method, the astronomical parameters and the resulting times side by side.' },
-      { t: 'A crescent in detail', d: 'For Hilal sighting, reports expose conjunction, age, altitude, elongation, sunset lag and the criteria applied, rather than a simple yes or no.' },
-    ],
+    blocks: [],
   },
   widgets: {
     title: 'Widgets and always-on display',

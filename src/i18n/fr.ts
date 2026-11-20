@@ -78,6 +78,11 @@ export const fr = {
       { t: 'Zakat al-Maal', d: 'Calculateur avec cours de l’or et de l’argent et taux de change récupérés en ligne.' },
       { t: 'Rappels et écran de veille', d: 'Notifications de prière, affichage permanent (AOD) et huit widgets Android natifs.' },
       { t: 'Personnalisation', d: 'Français, anglais et arabe (avec mise en page de droite à gauche), thèmes bordeaux, café, céleste et mode sombre.' },
+      { t: 'Un logo qui s’adapte', d: 'Le logo bascule entre sa version crème (ciel sombre) et bleu pétrole (ciel clair ou couvert) selon le contraste réel avec le fond.' },
+      { t: 'Une bannière physiquement cohérente', d: 'La couleur du ciel dépend de la hauteur réelle du Soleil : bleu franc en plein jour, teintes claires au lever, rose et pêche au crépuscule, nuit profonde sous −18°. Les nuages, la pluie et la poussière modifient ces teintes.' },
+      { t: 'Soleil, Lune et étoiles', d: 'Le Soleil et la Lune sont placés à leur position calculée, avec le bon éclairement de la Lune et une couverture nuageuse qui voile les astres de façon réaliste.' },
+      { t: 'Des modèles explicités', d: 'Réfraction de Bennett (1982), masse d’air de Kasten–Young (1989), géodésie WGS 84 pour la Qibla. Les vues Astronomie–Fiqh mettent en regard la méthode choisie, les paramètres astronomiques et les horaires obtenus.' },
+      { t: 'Un croissant décomposé', d: 'Pour l’observation du Hilal, les rapports exposent conjonction, âge, hauteur, élongation, décalage des couchers et les critères appliqués, au lieu d’un simple oui ou non.' },
     ],
     gallery: 'Aperçus',
   },
@@ -88,13 +93,7 @@ export const fr = {
   sky: {
     title: 'Le ciel dans Wal-Asr',
     lead: 'Wal-Asr ne se contente pas d’afficher des heures : il montre le ciel tel qu’il est, et explique les calculs.',
-    blocks: [
-      { t: 'Une bannière physiquement cohérente', d: 'La couleur du ciel dépend de la hauteur réelle du Soleil : bleu franc en plein jour, teintes claires au lever, rose et pêche au crépuscule, nuit profonde sous −18°. Les nuages, la pluie et la poussière modifient ces teintes.' },
-      { t: 'Soleil, Lune et étoiles', d: 'Le Soleil et la Lune sont placés à leur position calculée, avec le bon éclairement de la Lune et une couverture nuageuse qui voile les astres de façon réaliste.' },
-      { t: 'Un logo qui s’adapte', d: 'Le logo bascule entre sa version crème (ciel sombre) et bleu pétrole (ciel clair ou couvert) selon le contraste réel avec le fond.' },
-      { t: 'Des modèles explicités', d: 'Réfraction de Bennett (1982), masse d’air de Kasten–Young (1989), géodésie WGS 84 pour la Qibla. Les vues Astronomie–Fiqh mettent en regard la méthode choisie, les paramètres astronomiques et les horaires obtenus.' },
-      { t: 'Un croissant décomposé', d: 'Pour l’observation du Hilal, les rapports exposent conjonction, âge, hauteur, élongation, décalage des couchers et les critères appliqués, au lieu d’un simple oui ou non.' },
-    ],
+    blocks: [],
   },
   widgets: {
     title: 'Widgets et affichage permanent',

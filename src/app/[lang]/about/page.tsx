@@ -72,21 +72,6 @@ export default async function About({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap grid c2">
-          <div>
-            <h2>{h.skyTitle}</h2>
-            <p className="lead">{h.skyText}</p>
-            <Link className="btn btn-accent" href={`/${l}/sky`}>{h.skyCta}</Link>
-          </div>
-          <div>
-            <h2>{h.toolsTitle}</h2>
-            <p className="lead">{h.toolsText}</p>
-            <Link className="btn btn-accent" href={`/${l}/tools`}>{d.nav.tools}</Link>
-          </div>
-        </div>
-      </section>
-
       <section className="section alt">
         <div className="wrap grid c2">
           <div>

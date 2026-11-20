@@ -10,3 +10,46 @@
 .dash-moon { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; background: #000; flex: 0 0 auto; box-shadow: 0 0 24px rgba(255, 255, 255, .12); }
 .dash-moon img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .dash-skeleton { aspect-ratio: 1470 / 675; max-width: 1080px; margin-inline: auto; width: 100%; border-radius: 20px; background: linear-gradient(#1a4f8c, #4a97d0 60%, #fce4a0); }
+.dash-ephem-card { padding: 24px; }
+.dash-ephem-card .sky-times-panel { max-width: 100%; margin: 0; }
+.dash-prayers-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.dash-prayers-grid .sky-times-card {
+  padding: 12px 10px;
+  gap: 8px;
+  min-width: 0;
+  border-radius: 14px;
+}
+.dash-prayers-grid .sky-times-card-label {
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dash-prayers-grid .sky-times-card-value {
+  font-size: 1.05rem;
+}
+@media (max-width: 860px) {
+  .dash-prayers-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .dash-prayers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.sky-times-card.is-next-prayer {
+  background: color-mix(in srgb, var(--card) 88%, #cfae68 12%);
+  box-shadow: 0 0 16px rgba(207, 174, 104, 0.28);
+}
+.sky-times-card.is-next-prayer::before {
+  padding: 2px;
+  background: var(--gold);
+}
+.sky-times-card.is-next-prayer .sky-times-card-value {
+  color: var(--accent);
+}
