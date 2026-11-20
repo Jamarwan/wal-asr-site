@@ -9,7 +9,7 @@ import { getHomeBannerXml, type HomeBannerKey } from '@/shared/banners/bannersCa
  * et par la météo réelle.
  */
 export default function DashboardBanner({
-  now, lat, lon, weather, bannerId = 'bg-4', children,
+  now, lat, lon, weather, bannerId = 'bg-1', children,
 }: {
   now: Date; lat: number; lon: number; weather: (CurrentWeather & { humidity?: number }) | null; bannerId?: HomeBannerKey; children?: React.ReactNode;
 }) {

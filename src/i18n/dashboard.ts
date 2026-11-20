@@ -3,7 +3,7 @@ import type { Locale } from './config';
 export interface DashDict {
   navAbout: string;
   placeLabel: string; change: string; settings: string; close: string;
-  unit: string; method: string; madhab: string; madhabShafi: string; madhabHanafi: string;
+  unit: string; method: string; madhab: string; madhabShafi: string; madhabHanafi: string; landscape: string;
   nextPrayer: string; in: string; elapsed: string;
   prayersTitle: string; qibla: string; qiblaUnit: string; jumuah: string;
   weatherTitle: string; feelsLike: string; humidity: string; wind: string; pressure: string; rain: string; visibility: string; clouds: string;
@@ -19,7 +19,7 @@ export interface DashDict {
 const fr: DashDict = {
   navAbout: 'Présentation',
   placeLabel: 'Lieu', change: 'Changer', settings: 'Réglages', close: 'Fermer',
-  unit: 'Température', method: 'Méthode de calcul', madhab: 'Asr', madhabShafi: 'Standard (Chafi’i, Maliki, Hanbali)', madhabHanafi: 'Hanafite',
+  unit: 'Température', method: 'Méthode de calcul', madhab: 'Asr', madhabShafi: 'Standard (Chafi’i, Maliki, Hanbali)', madhabHanafi: 'Hanafite', landscape: 'Paysage',
   nextPrayer: 'Prochaine prière', in: 'à', elapsed: 'écoulé',
   prayersTitle: 'Horaires de prière', qibla: 'Qibla', qiblaUnit: '° depuis le nord vrai', jumuah: 'Joumou’a',
   weatherTitle: 'Météo', feelsLike: 'Ressenti', humidity: 'Humidité', wind: 'Vent', pressure: 'Pression', rain: 'Probabilité de pluie', visibility: 'Visibilité', clouds: 'Nuages',
@@ -35,7 +35,7 @@ const fr: DashDict = {
 const en: DashDict = {
   navAbout: 'About',
   placeLabel: 'Place', change: 'Change', settings: 'Settings', close: 'Close',
-  unit: 'Temperature', method: 'Calculation method', madhab: 'Asr', madhabShafi: 'Standard (Shafi’i, Maliki, Hanbali)', madhabHanafi: 'Hanafi',
+  unit: 'Temperature', method: 'Calculation method', madhab: 'Asr', madhabShafi: 'Standard (Shafi’i, Maliki, Hanbali)', madhabHanafi: 'Hanafi', landscape: 'Landscape',
   nextPrayer: 'Next prayer', in: 'at', elapsed: 'elapsed',
   prayersTitle: 'Prayer times', qibla: 'Qibla', qiblaUnit: '° from true north', jumuah: 'Jumu’ah',
   weatherTitle: 'Weather', feelsLike: 'Feels like', humidity: 'Humidity', wind: 'Wind', pressure: 'Pressure', rain: 'Chance of rain', visibility: 'Visibility', clouds: 'Clouds',
@@ -51,7 +51,7 @@ const en: DashDict = {
 const ar: DashDict = {
   navAbout: 'تعريف',
   placeLabel: 'المكان', change: 'تغيير', settings: 'الإعدادات', close: 'إغلاق',
-  unit: 'درجة الحرارة', method: 'طريقة الحساب', madhab: 'العصر', madhabShafi: 'القياسي (الشافعي والمالكي والحنبلي)', madhabHanafi: 'الحنفي',
+  unit: 'درجة الحرارة', method: 'طريقة الحساب', madhab: 'العصر', madhabShafi: 'القياسي (الشافعي والمالكي والحنبلي)', madhabHanafi: 'الحنفي', landscape: 'المشهد',
   nextPrayer: 'الصلاة القادمة', in: 'عند', elapsed: 'مضى',
   prayersTitle: 'مواقيت الصلاة', qibla: 'القبلة', qiblaUnit: '° من الشمال الحقيقي', jumuah: 'الجمعة',
   weatherTitle: 'الطقس', feelsLike: 'المحسوسة', humidity: 'الرطوبة', wind: 'الرياح', pressure: 'الضغط', rain: 'احتمال المطر', visibility: 'مدى الرؤية', clouds: 'الغيوم',

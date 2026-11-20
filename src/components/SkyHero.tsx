@@ -5,7 +5,7 @@ import DynamicSkyBanner, { type DynamicSkyBannerProps } from './DynamicSkyBanner
 
 export default function SkyHero({
   children,
-  defaultBannerId = 'bg-4',
+  defaultBannerId = 'bg-1',
   showControls = true,
   className = '',
   locale,

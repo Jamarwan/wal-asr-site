@@ -207,7 +207,7 @@ function getMoonPhaseInfo(
 
 export default function DynamicSkyBanner({
   children,
-  defaultBannerId = 'bg-4',
+  defaultBannerId = 'bg-1',
   showControls = true,
   initialExpanded = false,
   className = '',

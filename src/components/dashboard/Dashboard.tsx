@@ -14,6 +14,7 @@ import { buildSchedule, formatCountdown } from '@/lib/schedule';
 import { placeSunMoon } from '@/lib/astro';
 import { fetchLiveWeather, type LiveWeather } from '@/lib/liveWeather';
 import { usePersistentState } from '@/lib/storage';
+import { HOME_BANNERS, type HomeBannerKey } from '@/shared/banners/bannersCatalog';
 import PlacePicker, { type Place } from '../PlacePicker';
 import DashboardBanner from './DashboardBanner';
 import SkyTimesPanel from '@/components/SkyTimesPanel';
@@ -50,6 +51,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
   const [method, setMethod] = usePersistentState<MethodKey>('walasr.web.method', 'MuslimWorldLeague');
   const [madhab, setMadhab] = usePersistentState<'shafi' | 'hanafi'>('walasr.web.madhab', 'shafi');
   const [unit, setUnit] = usePersistentState<Unit>('walasr.web.unit', 'C');
+  const [bannerId, setBannerId] = usePersistentState<HomeBannerKey>('walasr.web.bannerId', 'bg-1');
   const [now, setNow] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
   const [weather, setWeather] = useState<LiveWeather | null>(null);
@@ -124,7 +126,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
 
   return (
     <div className="dash">
-      <DashboardBanner now={skyNow} lat={place.lat} lon={place.lon} weather={weather}>
+      <DashboardBanner now={skyNow} lat={place.lat} lon={place.lon} weather={weather} bannerId={bannerId}>
         {sky && (
           <span className="sky-telemetry-pill" suppressHydrationWarning>
             <span>{sky.alt > 8 ? '☀️' : sky.alt > 0 ? '🌅' : sky.alt > -6 ? '🌆' : sky.alt > -12 ? '🌌' : '🌙'}</span>
@@ -183,6 +185,24 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
                 <option value="F">°F</option>
               </select>
             </label>
+          </div>
+          <div style={{ marginTop: 16 }}>
+            <span className="small muted" style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>{t.landscape} :</span>
+            <div className="theme-pills-grid">
+              {HOME_BANNERS.map((b) => {
+                const title = locale === 'ar' ? b.titleAr : locale === 'en' ? b.titleEn : b.titleFr;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    className={`theme-pill ${bannerId === b.id ? 'active' : ''}`}
+                    onClick={() => setBannerId(b.id)}
+                  >
+                    {title}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
