@@ -12,6 +12,7 @@ import {
   type HomeBannerKey,
 } from '@/shared/banners/bannersCatalog';
 import { getMoonView } from '@/shared/moonDisplay';
+import { getAstronomicalHijriDate } from '@/shared/hijriUmmAlQura';
 
 export type SupportedLocale = 'fr' | 'en' | 'ar';
 
@@ -54,6 +55,7 @@ interface BannerTranslations {
   dusk: string;
   night: string;
   landscape: string;
+  placeLabel: string;
   observationPlace: string;
   myLocation: string;
   locating: string;
@@ -87,6 +89,7 @@ const I18N_BANNER: Record<SupportedLocale, BannerTranslations> = {
     dusk: '21h (Crépuscule)',
     night: '00h (Nuit)',
     landscape: 'Paysage :',
+    placeLabel: 'Lieu',
     observationPlace: 'Lieu d’observation :',
     myLocation: '📍 Ma position',
     locating: 'Localisation…',
@@ -118,6 +121,7 @@ const I18N_BANNER: Record<SupportedLocale, BannerTranslations> = {
     dusk: '21h (Dusk)',
     night: '00h (Night)',
     landscape: 'Landscape:',
+    placeLabel: 'Place',
     observationPlace: 'Observation place:',
     myLocation: '📍 My location',
     locating: 'Locating…',
@@ -149,6 +153,7 @@ const I18N_BANNER: Record<SupportedLocale, BannerTranslations> = {
     dusk: '21:00 (الشفق)',
     night: '00:00 (الليل)',
     landscape: 'المشهد :',
+    placeLabel: 'المكان',
     observationPlace: 'مكان الرصد:',
     myLocation: '📍 موقعي الحالي',
     locating: 'جارٍ التحديد…',
@@ -344,6 +349,13 @@ export default function DynamicSkyBanner({
         ? city.nameEn
         : city.nameFr;
 
+  const loc = locale === 'ar' ? 'ar-u-nu-arab' : locale;
+  const dateLine = mounted
+    ? new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(activeDate)
+    : '';
+  const hijri = mounted ? getAstronomicalHijriDate(activeDate) : null;
+  const hijriLine = hijri ? (locale === 'ar' ? hijri.formattedAr : locale === 'en' ? hijri.formattedEn : hijri.formattedFr) : '';
+
   return (
     <section className={`sky-hero-section ${className}`}>
       <div className="wrap">
@@ -372,55 +384,25 @@ export default function DynamicSkyBanner({
             suppressHydrationWarning
             dangerouslySetInnerHTML={{ __html: cleanXml }}
           />
-
-          {/* Barre de badges télémétriques discrets sur la carte */}
-          <div className="sky-card-telemetry">
-            {/* Badge Altitude Soleil : uniquement icône + valeur numérique, sans libellé */}
-            <span
-              className="sky-telemetry-pill"
-              title={bannerState.altitude >= 0 ? `+${bannerState.altitude.toFixed(1)}°` : `${bannerState.altitude.toFixed(1)}°`}
-              suppressHydrationWarning
-            >
-              <span>{altIcon}</span>
-              <strong suppressHydrationWarning>
-                {bannerState.altitude >= 0
-                  ? `+${bannerState.altitude.toFixed(1)}°`
-                  : `${bannerState.altitude.toFixed(1)}°`}
-              </strong>
-            </span>
-
-            {moonInfo && (
-              <span
-                className="sky-telemetry-pill"
-                title={`${moonInfo.name}: ${(moon!.fraction * 100).toFixed(0)}%`}
-                suppressHydrationWarning
-              >
-                <span>{moonInfo.icon}</span>
-                <span suppressHydrationWarning>{moonInfo.name}</span>
-                <strong suppressHydrationWarning>{Math.round(moon!.fraction * 100)}%</strong>
-              </span>
-            )}
-
-            <span className="sky-telemetry-pill city-pill" suppressHydrationWarning>
-              <span>📍</span>
-              <span suppressHydrationWarning>{displayCityName}</span>
-              <small suppressHydrationWarning>({currentDisplayTime})</small>
-            </span>
-
-            {showControls && (
-              <button
-                type="button"
-                className={`sky-telemetry-toggle-btn ${isExpanded ? 'active' : ''}`}
-                onClick={() => setIsExpanded(!isExpanded)}
-                aria-expanded={isExpanded}
-                aria-label={isExpanded ? t.toggleHide : t.toggleSimulate}
-              >
-                <span>✦</span>
-                <span>{isExpanded ? t.toggleHide : t.toggleSimulate}</span>
-              </button>
-            )}
-          </div>
         </div>
+
+        {/* Ligne d'informations sous la bannière avec le CTA Simuler le ciel */}
+        {showControls && (
+          <div className="dash-bar" style={{ marginTop: 14 }}>
+            <span style={{ fontSize: '0.98rem', color: 'var(--fg)' }}>
+              {t.placeLabel} : <strong style={{ color: 'var(--accent)', fontWeight: 600 }}>{displayCityName}</strong>{dateLine ? ` · ${dateLine}` : ''}{hijriLine ? ' · ' : ''}{hijriLine && <span style={{ color: '#f3e1b6', fontWeight: 600 }}>{hijriLine}</span>}
+            </span>
+            <button
+              type="button"
+              className="btn btn-ghost dash-btn"
+              onClick={() => setIsExpanded(!isExpanded)}
+              aria-expanded={isExpanded}
+            >
+              <span aria-hidden="true">✦</span>
+              <span>{isExpanded ? t.toggleHide : t.toggleSimulate}</span>
+            </button>
+          </div>
+        )}
 
         {/* Panneau du simulateur interactif : placé PROPREMENT EN DESSOUS de la carte */}
         {showControls && isExpanded && (

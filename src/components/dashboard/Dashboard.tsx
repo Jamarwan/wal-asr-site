@@ -126,35 +126,12 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
 
   return (
     <div className="dash">
-      <DashboardBanner now={skyNow} lat={place.lat} lon={place.lon} weather={weather} bannerId={bannerId}>
-        {sky && (
-          <span className="sky-telemetry-pill" suppressHydrationWarning>
-            <span>{sky.alt > 8 ? '☀️' : sky.alt > 0 ? '🌅' : sky.alt > -6 ? '🌆' : sky.alt > -12 ? '🌌' : '🌙'}</span>
-            <strong>{sky.alt >= 0 ? '+' : ''}{sky.alt.toFixed(1)}°</strong>
-          </span>
-        )}
-        {weather && wState !== 'error' && (
-          <span className="sky-telemetry-pill" suppressHydrationWarning>
-            <strong className="ltr">{fmtTemp(weather.tempC, unit)}</strong>
-            <span>{cond}</span>
-          </span>
-        )}
-        {sky && (
-          <span className="sky-telemetry-pill" suppressHydrationWarning>
-            <span>{PHASE_ICON[phase]}</span>
-            <span>{t.phases[phase]}</span>
-            <strong>{Math.round(sky.moon.fraction * 100)}%</strong>
-          </span>
-        )}
-        <span className="sky-telemetry-pill city-pill" suppressHydrationWarning>
-          <span>📍</span>
-          <span>{place.name}</span>
-          <small>({formatClock(new Date(now), place.timeZone, locale)})</small>
-        </span>
-      </DashboardBanner>
+      <DashboardBanner now={skyNow} lat={place.lat} lon={place.lon} weather={weather} bannerId={bannerId} />
 
       <div className="dash-bar">
-        <span className="small muted">{t.placeLabel} : <strong>{place.name}</strong> · {dateLine} · {hijriLine}</span>
+        <span style={{ fontSize: '0.98rem', color: 'var(--fg)' }}>
+          {t.placeLabel} : <strong style={{ color: 'var(--accent)', fontWeight: 600 }}>{place.name}</strong> · {dateLine} · <span style={{ color: '#f3e1b6', fontWeight: 600 }}>{hijriLine}</span>
+        </span>
         <button className="btn btn-ghost dash-btn" type="button" onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
           {editing ? t.close : `${t.change} · ${t.settings}`}
         </button>

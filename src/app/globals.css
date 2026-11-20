@@ -1422,6 +1422,7 @@ table.times tr.next td { color: var(--accent); }
 .banner-bottom strong { font-size: 1.25rem; }
 .banner-bottom span { font-size: .9rem; }
 .dash-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dash-btn { padding: 6px 14px; font-size: .9rem; color: var(--accent); }
 .small-btn { padding: 6px 14px; font-size: .9rem; color: var(--accent); }
 .hero-card { text-align: center; display: grid; gap: 6px; justify-items: center; }
 .hero-name { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0; }
