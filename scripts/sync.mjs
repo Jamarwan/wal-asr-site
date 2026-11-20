@@ -16,6 +16,10 @@ const site = resolve(here, '..');
 const looksLikeApp = (dir) => existsSync(join(dir, 'src/lib/adhan')) && existsSync(join(dir, 'release-notes'));
 
 function locateApp() {
+  if (process.env.VERCEL || process.env.CI) {
+    console.log('Environnement CI/Vercel détecté — synchronisation ignorée (utilisation des fichiers commités).');
+    return null;
+  }
   const fromEnv = process.env.WALASR_APP_PATH;
   if (fromEnv) {
     const dir = resolve(fromEnv);
@@ -26,6 +30,12 @@ function locateApp() {
   if (looksLikeApp(parent)) return parent;
   if (looksLikeApp('c:/Users/AI_SSE/wal-asr')) return 'c:/Users/AI_SSE/wal-asr';
 
+  // Si on est sur Vercel/CI ou si les fichiers partagés sont déjà dans le dépôt, pas besoin de cloner
+  if (process.env.VERCEL || process.env.CI || existsSync(join(site, 'src/shared/adhan'))) {
+    console.log('Environnement CI/Vercel ou fichiers partagés déjà présents — synchronisation ignorée.');
+    return null;
+  }
+
   const repo = process.env.WALASR_APP_REPO ?? 'https://github.com/Jamarwan/wal-asr.git';
   const ref = process.env.WALASR_APP_REF ?? 'main';
   const cache = join(site, '.cache/wal-asr');
@@ -34,13 +44,24 @@ function locateApp() {
   console.log(`Clonage de ${repo} (${ref})…`);
   // Clone léger : seuls les dossiers utiles sont récupérés (pas l'APK, l'audio ni android/).
   const git = (args, cwd) => execFileSync('git', args, { stdio: 'inherit', cwd });
-  git(['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', ref, repo, cache]);
-  git(['sparse-checkout', 'set', '--no-cone', '/src/lib/', '/src/assets/', '/release-notes/', '/assets/*.png', '/assets/*.svg', '/assets/screenshots/', '/assets/badges/'], cache);
-  if (!looksLikeApp(cache)) throw new Error('Le dépôt cloné ne ressemble pas à Wal-Asr.');
-  return cache;
+  try {
+    git(['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', ref, repo, cache]);
+    git(['sparse-checkout', 'set', '--no-cone', '/src/lib/', '/src/assets/', '/release-notes/', '/assets/*.png', '/assets/*.svg', '/assets/screenshots/', '/assets/badges/'], cache);
+    if (!looksLikeApp(cache)) throw new Error('Le dépôt cloné ne ressemble pas à Wal-Asr.');
+    return cache;
+  } catch (err) {
+    if (existsSync(join(site, 'src/shared/adhan'))) {
+      console.warn('Impossible de cloner l’application, utilisation des fichiers partagés du dépôt.');
+      return null;
+    }
+    throw err;
+  }
 }
 
 const repo = locateApp();
+if (!repo) {
+  process.exit(0);
+}
 
 const copy = (from, to) => {
   const src = join(repo, from);
