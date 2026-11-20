@@ -5,7 +5,7 @@ import { APK_URL, REPO_URL } from '@/i18n/config';
 import { resolveLocale, type PageProps } from '@/lib/locale';
 import { pageMeta } from '@/lib/seo';
 import SkyHero from '@/components/SkyHero';
-import { AppGallery } from '@/components/Shots';
+import { Shot, AppGallery, WidgetGallery } from '@/components/Shots';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   return pageMeta(await resolveLocale(params), '/about');
@@ -16,6 +16,8 @@ export default async function About({ params }: PageProps) {
   const d = getDict(l);
   const h = d.home;
   const f = d.features;
+  const w = d.widgets;
+  const aod = l === 'fr' ? '/shots/aod/aod_1.png' : `/shots/aod/aod_1_${l}.png`;
   return (
     <>
       <SkyHero locale={l}>
@@ -47,6 +49,26 @@ export default async function About({ params }: PageProps) {
         <div className="wrap">
           <h2>{d.features.gallery}</h2>
           <AppGallery locale={l} alt={d.features.gallery} />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <h2>{w.widgetsTitle}</h2>
+          <p className="lead">{w.widgetsText}</p>
+          <WidgetGallery locale={l} alt={w.widgetsTitle} />
+        </div>
+      </section>
+
+      <section className="section alt">
+        <div className="wrap grid c2" style={{ alignItems: 'center' }}>
+          <div>
+            <h2>{w.aodTitle}</h2>
+            <p className="lead">{w.aodText}</p>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <Shot src={aod} alt={w.aodTitle} />
+          </div>
         </div>
       </section>
 
