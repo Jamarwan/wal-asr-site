@@ -29,8 +29,8 @@ export default async function Download({ params }: PageProps) {
         <div className="wrap">
           <h1>{d.title}</h1>
           <p className="lead">{d.lead}</p>
-          <div className="grid c2" style={{ marginTop: 28, alignItems: 'start' }}>
-            <div className="card gold">
+          <div className="grid c2" style={{ marginTop: 28, alignItems: 'stretch' }}>
+            <div className="card gold" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
               <p className="small muted" style={{ marginBottom: 4 }}>{d.latest}</p>
               <h2 style={{ marginBottom: 4 }}>
                 <span className="ltr">v{num(rel.version, 'fr')}</span>
@@ -51,7 +51,7 @@ export default async function Download({ params }: PageProps) {
                 </>
               )}
             </div>
-            <div className="card" style={{ textAlign: 'center' }}>
+            <div className="card" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
               <div className="qr" dangerouslySetInnerHTML={{ __html: qr }} role="img" aria-label="QR code" />
               <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>{d.qr}</p>
             </div>
