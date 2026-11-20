@@ -8,8 +8,12 @@ export default function Footer({ locale }: { locale: Locale }) {
     <footer className="footer">
       <div className="wrap">
         <div>
-          <strong>Wal-Asr</strong>
-          <p className="small muted">{d.footer.rights}</p>
+          <Link href={`/${locale}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/walasr-emblem.svg" alt="" width={32} height={32} style={{ height: 32, width: 32, flexShrink: 0 }} />
+            <strong style={{ fontSize: '1.2rem' }}>Wal-Asr</strong>
+          </Link>
+          <p className="small muted" style={{ marginTop: 6 }}>{d.footer.rights}</p>
         </div>
         <nav aria-label="Footer">
           <Link href={`/${locale}/download`}>{d.nav.download}</Link>

@@ -7,7 +7,8 @@ next-env.d.ts
 # Générés par scripts/sync.mjs (source de vérité : ../src et ../assets)
 src/shared/
 public/shots/
-public/brand/
+public/brand/*
+!public/brand/walasr-emblem.svg
 public/data/
 public/icon.png
 .cache/

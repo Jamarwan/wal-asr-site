@@ -77,14 +77,17 @@ export default async function Download({ params }: PageProps) {
         <div className="wrap">
           <h2>{d.storesTitle}</h2>
           <p className="lead">{d.storesText}</p>
-          <div className="hero-actions" aria-label={d.storeNote}>
-            <span aria-disabled="true" style={{ opacity: 0.55, position: 'relative' }}>
-              <Image src="/brand/badges/googleplay.png" alt={`Google Play – ${d.soon}`} width={200} height={60} />
+          <div className="hero-actions" aria-label={d.storeNote} style={{ alignItems: 'center' }}>
+            <span aria-disabled="true" style={{ opacity: 0.55, display: 'inline-flex' }}>
+              <Image src="/brand/badges/googleplay.png" alt={`Google Play – ${d.soon}`} width={180} height={54} style={{ height: 44, width: 'auto' }} />
             </span>
-            <span aria-disabled="true" style={{ opacity: 0.55, position: 'relative' }}>
-              <Image src="/brand/badges/appstore.png" alt={`App Store – ${d.soon}`} width={180} height={60} />
+            <span aria-disabled="true" style={{ opacity: 0.55, display: 'inline-flex' }}>
+              <Image src="/brand/badges/appstore.png" alt={`App Store – ${d.soon}`} width={160} height={54} style={{ height: 44, width: 'auto' }} />
             </span>
-            <span className="badge">{d.soon}</span>
+            <span className="badge">
+              <span aria-hidden="true">⏳</span>
+              <span>{d.soon}</span>
+            </span>
           </div>
           <p className="small muted" style={{ marginTop: 12 }}>{d.android} · {d.ios}</p>
           <p style={{ marginTop: 24 }}><Link href={`/${l}/changelog`}>{getDict(l).nav.changelog} →</Link></p>

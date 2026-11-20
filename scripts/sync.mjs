@@ -35,7 +35,7 @@ function locateApp() {
   // Clone léger : seuls les dossiers utiles sont récupérés (pas l'APK, l'audio ni android/).
   const git = (args, cwd) => execFileSync('git', args, { stdio: 'inherit', cwd });
   git(['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', ref, repo, cache]);
-  git(['sparse-checkout', 'set', '--no-cone', '/src/lib/', '/src/assets/', '/release-notes/', '/assets/*.png', '/assets/screenshots/', '/assets/badges/'], cache);
+  git(['sparse-checkout', 'set', '--no-cone', '/src/lib/', '/src/assets/', '/release-notes/', '/assets/*.png', '/assets/*.svg', '/assets/screenshots/', '/assets/badges/'], cache);
   if (!looksLikeApp(cache)) throw new Error('Le dépôt cloné ne ressemble pas à Wal-Asr.');
   return cache;
 }
@@ -94,6 +94,12 @@ for (const f of [
   '01_walasr.png',
   'favicon.png',
 ]) copy(`assets/${f}`, `public/brand/${f}`);
+const emblemSrc = join(repo, 'assets/01_walasr_foreground_inlined.svg');
+if (existsSync(emblemSrc)) {
+  const emblemSvg = readFileSync(emblemSrc, 'utf8')
+    .replace('viewBox="0 0 1024 1024"', 'viewBox="197 197 630 630"');
+  writeFileSync(join(site, 'public/brand/walasr-emblem.svg'), emblemSvg);
+}
 for (const f of ['googleplay.png', 'appstore.png', 'github.png', 'obtainium.png', 'fdroid.png']) {
   copy(`assets/badges/${f}`, `public/brand/badges/${f}`);
 }

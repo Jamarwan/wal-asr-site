@@ -18,6 +18,8 @@ export default function Header({ locale }: { locale: Locale }) {
       <div className="wrap">
         <Link className="brand" href={`/${locale}`} aria-label="Wal-Asr">
           {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="brand-emblem" src="/brand/walasr-emblem.svg" alt="" width={48} height={48} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="logo-light" src={light} alt="Wal-Asr" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="logo-dark" src={dark} alt="" aria-hidden />
