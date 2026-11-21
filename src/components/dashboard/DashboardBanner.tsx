@@ -1,6 +1,7 @@
 'use client';
 import { useMemo } from 'react';
-import { computeDynamicBannerState, type CurrentWeather } from '@/lib/dynamicBannerWeb';
+import { computeDynamicBannerState } from '@/shared/DynamicBanner';
+import type { CurrentWeather } from '@/shared/weatherService';
 import { getHomeBannerXml, type HomeBannerKey } from '@/shared/banners/bannersCatalog';
 
 /**
@@ -11,16 +12,12 @@ import { getHomeBannerXml, type HomeBannerKey } from '@/shared/banners/bannersCa
 export default function DashboardBanner({
   now, lat, lon, weather, bannerId = 'bg-1', children,
 }: {
-  now: Date; lat: number; lon: number; weather: (CurrentWeather & { humidity?: number }) | null; bannerId?: HomeBannerKey; children?: React.ReactNode;
+  now: Date; lat: number; lon: number; weather: CurrentWeather | null; bannerId?: HomeBannerKey; children?: React.ReactNode;
 }) {
   const lightXml = useMemo(() => getHomeBannerXml(bannerId), [bannerId]);
-  const engineWeather = useMemo<CurrentWeather | null>(
-    () => (weather ? { ...weather, relativeHumidityPct: weather.relativeHumidityPct ?? weather.humidity } : null),
-    [weather],
-  );
   const state = useMemo(
-    () => computeDynamicBannerState(lightXml, now, lat, lon, engineWeather, null, -175, 675),
-    [lightXml, now, lat, lon, engineWeather],
+    () => computeDynamicBannerState(lightXml, now, lat, lon, weather, null, null, null, -175, 675),
+    [lightXml, now, lat, lon, weather],
   );
   const cleanXml = useMemo(() => state.xml.replace(/<\?xml[\s\S]*?\?>/gi, '').trim(), [state.xml]);
   const t = state.cycleTheme;

@@ -1101,8 +1101,8 @@ table.times tr.next td { color: var(--accent); }
 }
 
 .weather-thermal-sub {
-  font-size: 0.72rem;
-  color: var(--emerald, #34d399);
+  font-size: 0.82rem;
+  line-height: 1.2;
 }
 
 /* ── Métriques rapides ───────────────────────────────────────────────────── */
@@ -1114,7 +1114,13 @@ table.times tr.next td { color: var(--accent); }
 
 @media (min-width: 580px) {
   .weather-metrics {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 860px) {
+  .weather-metrics {
+    grid-template-columns: repeat(6, 1fr);
   }
 }
 
@@ -1328,67 +1334,328 @@ table.times tr.next td { color: var(--accent); }
   text-align: right;
 }
 
-/* ── Marées ──────────────────────────────────────────────────────────────── */
-.weather-tides-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-@media (min-width: 580px) {
-  .weather-tides-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.weather-tide-card {
-  position: relative;
-  background: var(--card, #1C1E22);
-  border-radius: 16px;
-  padding: 14px 12px;
+/* ── Marées (Falak inspired - Wal-Asr) ────────────────────────────────────────── */
+.tides-container {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  position: relative;
+  background: var(--card, #141f2d);
+  border-radius: 18px;
+  padding: 16px 18px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.tides-header-btn {
+  display: flex;
   align-items: center;
-  gap: 4px;
-  text-align: center;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: inherit;
+  color: inherit;
+}
+
+.tides-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tides-icon-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(15, 77, 68, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-warm, #cfae68);
+  flex-shrink: 0;
+}
+
+.tides-header-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--gold-warm, #f2e7d2);
+}
+
+.tides-header-meta {
+  font-size: 0.9rem;
+  color: var(--text-muted, #94a3b8);
+  font-weight: 500;
+}
+
+.tides-chevron {
+  color: var(--text-muted, #94a3b8);
+  transition: transform 0.2s ease;
+}
+
+.tides-chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+/* Corps des marées */
+.tides-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/* Ligne des badges et indice */
+.tides-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tides-badge-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+}
+
+.tides-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+.tides-badge-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.tides-badge-state.rising {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+}
+
+.tides-badge-state.falling {
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+}
+
+.tides-coef-box {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--text-muted, #94a3b8);
+}
+
+[dir="rtl"] .tides-coef-box {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.tides-coef-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fbbf24;
+}
+
+/* Jauge horizontale */
+.tides-bar-track {
+  width: 100%;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 999px;
   overflow: hidden;
 }
 
-.weather-tide-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  padding: 1.5px;
-  background: var(--gold-gradient, linear-gradient(135deg, #835e24, #cfae68, #835e24));
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+.tides-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
 }
 
-[data-theme='light'] .weather-tide-card {
-  background: var(--card, #F3EFEA);
+/* Bannière Prochaine marée */
+.tides-next-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(212, 175, 55, 0.22);
 }
 
-.tide-icon { font-size: 1.4rem; }
-
-.tide-label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted, #9ca3af);
+.tides-next-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 800;
+  flex-shrink: 0;
 }
 
-.tide-time {
-  font-size: 1.1rem;
+.tides-next-icon.high {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+.tides-next-icon.low {
+  background: rgba(56, 189, 248, 0.2);
+  color: #0284c7;
+}
+
+.tides-next-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tides-next-title {
+  font-size: 0.88rem;
   font-weight: 700;
-  color: var(--gold-warm, #cfae68);
+  color: var(--text-primary, #f2e7d2);
 }
 
-.tide-height {
+.tides-next-title strong {
+  font-weight: 800;
+  color: var(--text-primary, #f2e7d2);
+}
+
+.tides-next-countdown {
   font-size: 0.8rem;
-  color: var(--cyan, #67e8f9);
+  font-weight: 700;
+  color: #10b981;
+}
+
+/* Grille 2 colonnes */
+.tides-cols-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 520px) {
+  .tides-cols-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tides-col-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tides-col-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-primary, #f2e7d2);
+  margin-bottom: 2px;
+}
+
+.tides-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tides-time-row:last-child {
+  border-bottom: none;
+}
+
+.tides-day-tag {
+  font-size: 0.82rem;
+  color: var(--text-muted, #94a3b8);
+  font-weight: 600;
+}
+
+.tides-time-pill {
+  font-size: 0.88rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary, #f2e7d2);
+}
+
+.tides-time-pill.is-next-high {
+  border: 1px solid #10b981;
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+.tides-time-pill.is-next-low {
+  border: 1px solid #0284c7;
+  background: rgba(2, 132, 199, 0.2);
+  color: #38bdf8;
+}
+
+/* Prochaine vive-eau */
+.tides-next-spring-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  font-size: 0.82rem;
+  flex-wrap: wrap;
+}
+
+.tides-next-spring-label {
+  color: var(--text-muted, #94a3b8);
+  font-weight: 600;
+}
+
+.tides-next-spring-value {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+/* Note d'honnêteté astronomique */
+.tides-honesty-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--text-muted, #94a3b8);
+  font-style: italic;
 }
 
 /* ── RTL ─────────────────────────────────────────────────────────────────── */

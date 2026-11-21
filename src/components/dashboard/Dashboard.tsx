@@ -13,6 +13,7 @@ import { METHOD_KEYS, formatClock, todayIso, type MethodKey } from '@/lib/prayer
 import { buildSchedule, formatCountdown } from '@/lib/schedule';
 import { placeSunMoon } from '@/lib/astro';
 import { fetchLiveWeather, type LiveWeather } from '@/lib/liveWeather';
+import { fetchCurrentWeather, type CurrentWeather } from '@/shared/weatherService';
 import { usePersistentState } from '@/lib/storage';
 import { HOME_BANNERS, type HomeBannerKey } from '@/shared/banners/bannersCatalog';
 import PlacePicker, { type Place } from '../PlacePicker';
@@ -55,6 +56,8 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
   const [now, setNow] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
   const [weather, setWeather] = useState<LiveWeather | null>(null);
+  // Météo du moteur de bannière : même fonction de récupération que l'application (mêmes données, mêmes règles).
+  const [bannerWeather, setBannerWeather] = useState<CurrentWeather | null>(null);
   const [wState, setWState] = useState<'loading' | 'ok' | 'error'>('loading');
   const [editing, setEditing] = useState(false);
 
@@ -81,6 +84,19 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
     const id = setInterval(loadWeather, 15 * 60_000);
     return () => clearInterval(id);
   }, [loadWeather]);
+
+  useEffect(() => {
+    let dead = false;
+    const load = () => {
+      fetchCurrentWeather(place.lat, place.lon, place.name)
+        .then((w) => { if (!dead) setBannerWeather(w.isSimulated ? null : w); })
+        .catch(() => { if (!dead) setBannerWeather(null); });
+    };
+    setBannerWeather(null);
+    load();
+    const id = setInterval(load, 15 * 60_000);
+    return () => { dead = true; clearInterval(id); };
+  }, [place.lat, place.lon, place.name]);
 
   const skyNow = useMemo(() => new Date(), [tick, place.lat, place.lon]); // eslint-disable-line react-hooks/exhaustive-deps
   const sky = useMemo(() => {
@@ -126,7 +142,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
 
   return (
     <div className="dash">
-      <DashboardBanner now={skyNow} lat={place.lat} lon={place.lon} weather={weather} bannerId={bannerId} />
+      <DashboardBanner now={skyNow} lat={place.lat} lon={place.lon} weather={bannerWeather} bannerId={bannerId} />
 
       <div className="dash-bar">
         <span style={{ fontSize: '0.98rem', color: 'var(--fg)' }}>

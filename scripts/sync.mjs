@@ -88,8 +88,20 @@ for (const f of [
   'starSpectra',
   'skyPath',
   'defaultLocation',
+  'weatherService',
+  'ephemeris',
+  'tidesService',
 ]) {
   copy(`src/lib/${f}.ts`, `src/shared/${f}.ts`);
+}
+// Moteur de bannière de l'application (lui-même, sans copie allégée) : composant RN importé via les stubs src/stubs.
+{
+  const src = join(repo, 'src/components/DynamicBanner.tsx');
+  if (existsSync(src)) {
+    const dst = join(site, 'src/shared/DynamicBanner.tsx');
+    mkdirSync(dirname(dst), { recursive: true });
+    writeFileSync(dst, readFileSync(src, 'utf8').replaceAll('"../lib/', '"./'));
+  }
 }
 copy('src/lib/i18n/translations.ts', 'src/shared/i18n/translations.ts');
 

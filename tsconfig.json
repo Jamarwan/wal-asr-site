@@ -15,7 +15,13 @@
     "incremental": true,
     "plugins": [{ "name": "next" }],
     "baseUrl": ".",
-    "paths": { "@/*": ["./src/*"], "@shared/*": ["./src/shared/*"] }
+    "paths": {
+      "@/*": ["./src/*"],
+      "@shared/*": ["./src/shared/*"],
+      "react-native": ["./src/stubs/react-native.ts"],
+      "react-native-svg": ["./src/stubs/react-native-svg.ts"],
+      "@react-native-async-storage/async-storage": ["./src/stubs/async-storage.ts"]
+    }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
   "exclude": ["node_modules"]
