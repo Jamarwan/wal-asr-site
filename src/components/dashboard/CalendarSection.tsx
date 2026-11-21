@@ -6,6 +6,7 @@ import type { Locale } from '@/i18n/config';
 import { formatHijriUmmAlQura, getHijriYearOverview, YEAR_ANCHORS } from '@/shared/hijri';
 import { getTranslation, toArabicDigits } from '@/shared/i18n/translations';
 import { getLocationCalendarDate, getLocationDateParts } from '@/shared/timeZoneUtils';
+import CalendarDateJump from './CalendarDateJump';
 import './calendar.css';
 
 const L = {
@@ -67,6 +68,7 @@ export default function CalendarSection({ locale, now, timeZone }: { locale: Loc
   // null = « aujourd'hui » : la sélection suit le jour du lieu (passage de minuit compris), comme dans l'application.
   const [picked, setPicked] = useState<Ymd | null>(null);
   const [mode, setMode] = useState<'month' | 'year'>('month');
+  const [jump, setJump] = useState(false);
   const sel: Ymd = picked ?? { y: today.year, m: today.month, d: today.day };
   const isToday = sel.y === today.year && sel.m === today.month && sel.d === today.day;
 
@@ -134,24 +136,24 @@ export default function CalendarSection({ locale, now, timeZone }: { locale: Loc
         </div>
         <div className="cal-nav">
           {!isToday && <button type="button" className="cal-chip cal-btn" onClick={() => setPicked(null)}>{t.todayLabel}</button>}
-          <input
-            type="date"
-            className="cal-chip cal-date"
-            aria-label={s.goto}
-            title={s.goto}
-            min="1900-01-01"
-            max="2100-12-31"
-            value={`${String(sel.y).padStart(4, '0')}-${String(sel.m).padStart(2, '0')}-${String(sel.d).padStart(2, '0')}`}
-            onChange={(e) => {
-              const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.target.value);
-              if (m) pick(+m[1], +m[2], +m[3]);
-            }}
-          />
+          <button type="button" className={`cal-chip cal-btn${jump ? ' is-on' : ''}`} aria-expanded={jump} onClick={() => setJump((v) => !v)}>📅 {s.goto}</button>
           <span className="cal-chip">{s.step}</span>
           <button type="button" className="cal-chip cal-btn" aria-label={s.prev} onClick={() => pick(sel.y, sel.m, sel.d - 1)}>{ar ? '›' : '‹'}</button>
           <button type="button" className="cal-chip cal-btn" aria-label={s.next} onClick={() => pick(sel.y, sel.m, sel.d + 1)}>{ar ? '‹' : '›'}</button>
         </div>
       </div>
+
+      {jump && (
+        <CalendarDateJump
+          key={`${sel.y}-${sel.m}-${sel.d}`}
+          locale={locale}
+          timeZone={timeZone}
+          gregorian={{ y: sel.y, m: sel.m, d: sel.d }}
+          hijri={{ y: hijri.year, m: hijri.monthIndex, d: hijri.day }}
+          onPick={pick}
+          onClose={() => setJump(false)}
+        />
+      )}
 
       <div className="cal-dual">
         <div className="cal-block">

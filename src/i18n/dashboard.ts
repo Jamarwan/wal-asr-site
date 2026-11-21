@@ -2,6 +2,7 @@ import type { Locale } from './config';
 
 export interface DashDict {
   navAbout: string;
+  autoNote: string;
   placeLabel: string; change: string; settings: string; close: string;
   unit: string; method: string; madhab: string; madhabShafi: string; madhabHanafi: string; landscape: string;
   nextPrayer: string; in: string; elapsed: string;
@@ -18,6 +19,7 @@ export interface DashDict {
 
 const fr: DashDict = {
   navAbout: 'Présentation',
+  autoNote: 'Réglé automatiquement pour ce lieu :',
   placeLabel: 'Lieu', change: 'Changer', settings: 'Réglages', close: 'Fermer',
   unit: 'Température', method: 'Méthode de calcul', madhab: 'Asr', madhabShafi: 'Standard (Chafi’i, Maliki, Hanbali)', madhabHanafi: 'Hanafite', landscape: 'Paysage',
   nextPrayer: 'Prochaine prière', in: 'à', elapsed: 'écoulé',
@@ -34,6 +36,7 @@ const fr: DashDict = {
 
 const en: DashDict = {
   navAbout: 'About',
+  autoNote: 'Set automatically for this place:',
   placeLabel: 'Place', change: 'Change', settings: 'Settings', close: 'Close',
   unit: 'Temperature', method: 'Calculation method', madhab: 'Asr', madhabShafi: 'Standard (Shafi’i, Maliki, Hanbali)', madhabHanafi: 'Hanafi', landscape: 'Landscape',
   nextPrayer: 'Next prayer', in: 'at', elapsed: 'elapsed',
@@ -50,6 +53,7 @@ const en: DashDict = {
 
 const ar: DashDict = {
   navAbout: 'تعريف',
+  autoNote: 'تم الضبط تلقائياً لهذا المكان:',
   placeLabel: 'المكان', change: 'تغيير', settings: 'الإعدادات', close: 'إغلاق',
   unit: 'درجة الحرارة', method: 'طريقة الحساب', madhab: 'العصر', madhabShafi: 'القياسي (الشافعي والمالكي والحنبلي)', madhabHanafi: 'الحنفي', landscape: 'المشهد',
   nextPrayer: 'الصلاة القادمة', in: 'عند', elapsed: 'مضى',

@@ -1,10 +1,10 @@
-// Copie dans website/ les fichiers de l'application utilisés par le site.
-// Source de vérité unique : le dépôt de l'application (src/lib, assets, release-notes).
+﻿// Copie dans website/ les fichiers de l'application utilisÃ©s par le site.
+// Source de vÃ©ritÃ© unique : le dÃ©pÃ´t de l'application (src/lib, assets, release-notes).
 //
-// Où est l'application ?
-//   1. WALASR_APP_PATH, si défini (dossier local du dépôt de l'application) ;
-//   2. le dossier parent, si le site vit dans le dépôt de l'application (website/) ;
-//   3. sinon, clone superficiel de WALASR_APP_REPO (défaut : Jamarwan/wal-asr) à WALASR_APP_REF (défaut : main).
+// OÃ¹ est l'application ?
+//   1. WALASR_APP_PATH, si dÃ©fini (dossier local du dÃ©pÃ´t de l'application) ;
+//   2. le dossier parent, si le site vit dans le dÃ©pÃ´t de l'application (website/) ;
+//   3. sinon, clone superficiel de WALASR_APP_REPO (dÃ©faut : Jamarwan/wal-asr) Ã  WALASR_APP_REF (dÃ©faut : main).
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -17,7 +17,7 @@ const looksLikeApp = (dir) => existsSync(join(dir, 'src/lib/adhan')) && existsSy
 
 function locateApp() {
   if (process.env.VERCEL || process.env.CI) {
-    console.log('Environnement CI/Vercel détecté — synchronisation ignorée (utilisation des fichiers commités).');
+    console.log('Environnement CI/Vercel dÃ©tectÃ© â€” synchronisation ignorÃ©e (utilisation des fichiers commitÃ©s).');
     return null;
   }
   const fromEnv = process.env.WALASR_APP_PATH;
@@ -30,9 +30,9 @@ function locateApp() {
   if (looksLikeApp(parent)) return parent;
   if (looksLikeApp('c:/Users/AI_SSE/wal-asr')) return 'c:/Users/AI_SSE/wal-asr';
 
-  // Si on est sur Vercel/CI ou si les fichiers partagés sont déjà dans le dépôt, pas besoin de cloner
+  // Si on est sur Vercel/CI ou si les fichiers partagÃ©s sont dÃ©jÃ  dans le dÃ©pÃ´t, pas besoin de cloner
   if (process.env.VERCEL || process.env.CI || existsSync(join(site, 'src/shared/adhan'))) {
-    console.log('Environnement CI/Vercel ou fichiers partagés déjà présents — synchronisation ignorée.');
+    console.log('Environnement CI/Vercel ou fichiers partagÃ©s dÃ©jÃ  prÃ©sents â€” synchronisation ignorÃ©e.');
     return null;
   }
 
@@ -41,17 +41,17 @@ function locateApp() {
   const cache = join(site, '.cache/wal-asr');
   rmSync(cache, { recursive: true, force: true });
   mkdirSync(dirname(cache), { recursive: true });
-  console.log(`Clonage de ${repo} (${ref})…`);
-  // Clone léger : seuls les dossiers utiles sont récupérés (pas l'APK, l'audio ni android/).
+  console.log(`Clonage de ${repo} (${ref})â€¦`);
+  // Clone lÃ©ger : seuls les dossiers utiles sont rÃ©cupÃ©rÃ©s (pas l'APK, l'audio ni android/).
   const git = (args, cwd) => execFileSync('git', args, { stdio: 'inherit', cwd });
   try {
     git(['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', ref, repo, cache]);
     git(['sparse-checkout', 'set', '--no-cone', '/src/lib/', '/src/assets/', '/release-notes/', '/assets/*.png', '/assets/*.svg', '/assets/screenshots/', '/assets/badges/'], cache);
-    if (!looksLikeApp(cache)) throw new Error('Le dépôt cloné ne ressemble pas à Wal-Asr.');
+    if (!looksLikeApp(cache)) throw new Error('Le dÃ©pÃ´t clonÃ© ne ressemble pas Ã  Wal-Asr.');
     return cache;
   } catch (err) {
     if (existsSync(join(site, 'src/shared/adhan'))) {
-      console.warn('Impossible de cloner l’application, utilisation des fichiers partagés du dépôt.');
+      console.warn('Impossible de cloner lâ€™application, utilisation des fichiers partagÃ©s du dÃ©pÃ´t.');
       return null;
     }
     throw err;
@@ -71,7 +71,7 @@ const copy = (from, to) => {
   cpSync(src, dst, { recursive: true });
 };
 
-// 1. Code de calcul et astronomie (TypeScript pur, sans dépendance React Native)
+// 1. Code de calcul et astronomie (TypeScript pur, sans dÃ©pendance React Native)
 rmSync(join(site, 'src/shared'), { recursive: true, force: true });
 copy('src/lib/adhan', 'src/shared/adhan');
 copy('src/lib/compass/qiblaMath.ts', 'src/shared/compass/qiblaMath.ts');
@@ -81,6 +81,7 @@ for (const f of [
   'crescentVisibility',
   'hijriUmmAlQura',
   'hijri',
+  'prayerProfile',
   'skyBodies',
   'moonDisplay',
   'moonFrameMath',
@@ -96,7 +97,7 @@ for (const f of [
 ]) {
   copy(`src/lib/${f}.ts`, `src/shared/${f}.ts`);
 }
-// Moteur de bannière de l'application (lui-même, sans copie allégée) : composant RN importé via les stubs src/stubs.
+// Moteur de banniÃ¨re de l'application (lui-mÃªme, sans copie allÃ©gÃ©e) : composant RN importÃ© via les stubs src/stubs.
 {
   const src = join(repo, 'src/components/DynamicBanner.tsx');
   if (existsSync(src)) {
@@ -107,20 +108,20 @@ for (const f of [
 }
 copy('src/lib/i18n/translations.ts', 'src/shared/i18n/translations.ts');
 
-// Adaptation propre au site : le disque solaire doit être pleinement visible quand son centre est sur l'horizon
-// (repères « Lever » / « Coucher » du simulateur). L'app l'estompe à 29 % à 0° ; le site l'affiche à ~91 %.
-// La règle de l'app (smoothstep jusqu'à 0,4°) n'est PAS modifiée dans le dépôt de l'app.
+// Adaptation propre au site : le disque solaire doit Ãªtre pleinement visible quand son centre est sur l'horizon
+// (repÃ¨res Â« Lever Â» / Â« Coucher Â» du simulateur). L'app l'estompe Ã  29 % Ã  0Â° ; le site l'affiche Ã  ~91 %.
+// La rÃ¨gle de l'app (smoothstep jusqu'Ã  0,4Â°) n'est PAS modifiÃ©e dans le dÃ©pÃ´t de l'app.
 {
   const f = join(site, 'src/shared/skyBodies.ts');
   const before = 'const sunFade = smoothstep(BANNER_DAY_ALTITUDE, 0.4, opt.sunAlt);';
   const after = 'const sunFade = smoothstep(BANNER_DAY_ALTITUDE, 0.05, opt.sunAlt); // adaptation site (voir scripts/sync.mjs)';
   const txt = readFileSync(f, 'utf8');
-  if (txt.includes(after)) { /* déjà adapté */ }
+  if (txt.includes(after)) { /* dÃ©jÃ  adaptÃ© */ }
   else if (txt.includes(before)) writeFileSync(f, txt.replace(before, after));
-  else throw new Error('sync : règle sunFade introuvable dans skyBodies.ts (le moteur de l\'app a changé) — adapter scripts/sync.mjs');
+  else throw new Error('sync : rÃ¨gle sunFade introuvable dans skyBodies.ts (le moteur de l\'app a changÃ©) â€” adapter scripts/sync.mjs');
 }
 
-// 2. Modèles SVG de la bannière
+// 2. ModÃ¨les SVG de la banniÃ¨re
 mkdirSync(join(site, 'src/shared/banners'), { recursive: true });
 for (const f of ['bannerBg1Svg', 'bannerSvg', 'bannerBg3Svg', 'bannerBg4Svg', 'bannersCatalog']) {
   copy(`src/assets/${f}.ts`, `src/shared/banners/${f}.ts`);
@@ -165,7 +166,7 @@ copy('assets/screenshots/AOD', 'public/shots/aod');
 rmSync(join(site, 'public/moon'), { recursive: true, force: true });
 copy('src/assets/moonPhases', 'public/moon');
 
-// 5. Notes de version -> JSON (lisible au build, sans dépendre du chemin du dépôt)
+// 5. Notes de version -> JSON (lisible au build, sans dÃ©pendre du chemin du dÃ©pÃ´t)
 const notesDir = join(repo, 'release-notes');
 const notes = readdirSync(notesDir)
   .map((f) => /^RELEASE_NOTES_v(\d+\.\d+\.\d+)\.md$/.exec(f))
@@ -175,4 +176,4 @@ const notes = readdirSync(notesDir)
 mkdirSync(join(site, 'public/data'), { recursive: true });
 writeFileSync(join(site, 'public/data/releases.json'), JSON.stringify(notes));
 
-console.log(`sync OK — ${notes.length} notes de version`);
+console.log(`sync OK â€” ${notes.length} notes de version`);

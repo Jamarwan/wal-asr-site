@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 
-export interface Place { name: string; lat: number; lon: number; timeZone: string }
+export interface Place { name: string; lat: number; lon: number; timeZone: string; country?: string; countryCode?: string }
 
 interface Labels { city: string; placeholder: string; search: string; myLocation: string; locating: string; geoDenied: string; searching: string; noResult: string }
 
@@ -20,7 +20,7 @@ export default function PlacePicker({ lang, labels, onPick }: { lang: string; la
       const j = await (await fetch(url)).json();
       const res: Place[] = (j.results ?? []).map((r: any) => ({
         name: [r.name, r.admin1, r.country].filter(Boolean).join(', '),
-        lat: r.latitude, lon: r.longitude, timeZone: r.timezone ?? 'UTC',
+        lat: r.latitude, lon: r.longitude, timeZone: r.timezone ?? 'UTC', country: r.country, countryCode: r.country_code,
       }));
       setList(res);
       setMsg(res.length ? '' : labels.noResult);
@@ -33,10 +33,19 @@ export default function PlacePicker({ lang, labels, onPick }: { lang: string; la
     if (!navigator.geolocation) { setMsg(labels.geoDenied); return; }
     setMsg(labels.locating);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
+      async (pos) => {
         setMsg('');
         setList([]);
-        onPick({ name: labels.myLocation, lat: pos.coords.latitude, lon: pos.coords.longitude, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+        const { latitude: lat, longitude: lon } = pos.coords;
+        // Pays du lieu (pour régler automatiquement la méthode de calcul) : géocodage inverse sans clé.
+        let countryCode: string | undefined;
+        let country: string | undefined;
+        try {
+          const g = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)).json();
+          countryCode = g.countryCode || undefined;
+          country = g.countryName || undefined;
+        } catch { /* sans pays : la méthode reste inchangée */ }
+        onPick({ name: labels.myLocation, lat, lon, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, country, countryCode });
       },
       () => setMsg(labels.geoDenied),
       { timeout: 10000 },

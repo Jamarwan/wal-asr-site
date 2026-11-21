@@ -8,6 +8,7 @@ import { getDashDict } from '@/i18n/dashboard';
 import { getSunAltitude } from '@/shared/DynamicBanner';
 import { getMoonView } from '@/shared/moonDisplay';
 import { getAstronomicalHijriDate } from '@/shared/hijriUmmAlQura';
+import { getAutomatedPrayerProfile } from '@/shared/prayerProfile';
 import { getWeatherConditionDesc, getWindDirectionLabel } from '@/shared/i18n/translations';
 import { METHOD_KEYS, formatClock, todayIso, type MethodKey } from '@/lib/prayer';
 import { buildSchedule, formatCountdown } from '@/lib/schedule';
@@ -61,6 +62,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
   const [bannerWeather, setBannerWeather] = useState<CurrentWeather | null>(null);
   const [wState, setWState] = useState<'loading' | 'ok' | 'error'>('loading');
   const [editing, setEditing] = useState(false);
+  const [autoNote, setAutoNote] = useState('');
 
   // 1 s pour le compte à rebours ; 30 s pour le ciel (le moteur de bannière est coûteux).
   useEffect(() => {
@@ -69,6 +71,15 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
     const m = setInterval(() => setTick((x) => x + 1), 30_000);
     return () => { clearInterval(s); clearInterval(m); };
   }, []);
+
+  // Choisir un lieu règle automatiquement la méthode de calcul et l'Asr, comme dans l'application (modifiables ensuite).
+  const applyProfile = (p: Place) => {
+    if (!p.country && !p.countryCode) { setAutoNote(''); return; }
+    const prof = getAutomatedPrayerProfile(p.country, p.countryCode, p.lat, p.lon);
+    if ((METHOD_KEYS as readonly string[]).includes(prof.method)) setMethod(prof.method as MethodKey);
+    setMadhab(prof.madhab);
+    setAutoNote(locale === 'ar' ? prof.reasonAr : locale === 'en' ? prof.reasonEn : prof.reasonFr);
+  };
 
   const loadWeather = useCallback(async () => {
     try {
@@ -189,7 +200,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
         <section className="card" aria-label={t.settings}>
           <PlacePicker
             lang={locale}
-            onPick={(p) => { setPlace(p); setWeather(null); }}
+            onPick={(p) => { setPlace(p); setWeather(null); applyProfile(p); }}
             labels={{ city: d.prayer.city, placeholder: d.prayer.cityPlaceholder, search: d.prayer.search, myLocation: d.prayer.myLocation, locating: d.prayer.locating, geoDenied: d.prayer.geoDenied, searching: d.prayer.searching, noResult: d.prayer.noResult }}
           />
           <div className="form" style={{ marginTop: 16 }}>
@@ -211,6 +222,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
               </select>
             </label>
           </div>
+          {autoNote && <p className="small muted" style={{ margin: '10px 0 0' }}>{t.autoNote} {autoNote}</p>}
           <div style={{ marginTop: 16 }}>
             <span className="small muted" style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>{t.landscape} :</span>
             <div className="theme-pills-grid">
