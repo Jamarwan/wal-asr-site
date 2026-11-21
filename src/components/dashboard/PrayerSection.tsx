@@ -104,7 +104,7 @@ export default function PrayerSection({
 
   const year = useMemo(() => {
     if (mode !== 'year') return [];
-    return cal.months.map((name, i) => {
+    return (cal.months as readonly string[]).map((name, i) => {
       const first = row({ y: cur.y, m: i + 1, d: 1 });
       const last = row({ y: cur.y, m: i + 1, d: new Date(Date.UTC(cur.y, i + 1, 0)).getUTCDate() });
       const mid = row({ y: cur.y, m: i + 1, d: 15 });
@@ -151,7 +151,7 @@ export default function PrayerSection({
             <tr>
               <th className="pt-col-date">{t.tableDateCol}</th>
               <th className="pt-col-hijri">{t.tableHijriCol}</th>
-              {s.names.map((n) => <th key={n}>{n}</th>)}
+              {(s.names as readonly string[]).map((n) => <th key={n}>{n}</th>)}
             </tr>
           </thead>
           <tbody>
