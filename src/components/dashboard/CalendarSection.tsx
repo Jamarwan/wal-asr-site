@@ -16,7 +16,7 @@ const L = {
     hijriDays: ['Al-Ahad', 'Al-Ithnayn', 'Ath-Thoulatha', "Al-Arba'a", 'Al-Khamis', "Al-Joumou'a", 'As-Sabt'],
     months: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
     monthsShort: ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'],
-    week: 'Semaine', step: '±1j', prev: 'Jour précédent', next: 'Jour suivant',
+    week: 'Semaine', goto: 'Aller à une date', step: '±1j', prev: 'Jour précédent', next: 'Jour suivant',
     monthTitle: 'CONCORDANCE MOIS PAR MOIS', yearTitle: 'CONCORDANCE ANNÉE PAR ANNÉE', monthsBtn: 'Mois', yearsBtn: 'Années', d: 'j', days: 'jours',
   },
   en: {
@@ -26,7 +26,7 @@ const L = {
     hijriDays: ['Al-Ahad', 'Al-Ithnayn', 'Ath-Thulatha', "Al-Arba'a", 'Al-Khamis', "Al-Jumu'ah", 'As-Sabt'],
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    week: 'Week', step: '±1d', prev: 'Previous day', next: 'Next day',
+    week: 'Week', goto: 'Go to a date', step: '±1d', prev: 'Previous day', next: 'Next day',
     monthTitle: 'MONTH-BY-MONTH CONCORDANCE', yearTitle: 'YEAR-BY-YEAR CONCORDANCE', monthsBtn: 'Months', yearsBtn: 'Years', d: 'd', days: 'days',
   },
   ar: {
@@ -36,7 +36,7 @@ const L = {
     hijriDays: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
     months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
     monthsShort: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
-    week: 'الأسبوع', step: '±يوم', prev: 'اليوم السابق', next: 'اليوم التالي',
+    week: 'الأسبوع', goto: 'الانتقال إلى تاريخ', step: '±يوم', prev: 'اليوم السابق', next: 'اليوم التالي',
     monthTitle: 'التوافق شهراً بشهر', yearTitle: 'التوافق سنة بسنة', monthsBtn: 'أشهر', yearsBtn: 'سنوات', d: 'ج', days: 'يوماً',
   },
 } as const;
@@ -134,6 +134,19 @@ export default function CalendarSection({ locale, now, timeZone }: { locale: Loc
         </div>
         <div className="cal-nav">
           {!isToday && <button type="button" className="cal-chip cal-btn" onClick={() => setPicked(null)}>{t.todayLabel}</button>}
+          <input
+            type="date"
+            className="cal-chip cal-date"
+            aria-label={s.goto}
+            title={s.goto}
+            min="1900-01-01"
+            max="2100-12-31"
+            value={`${String(sel.y).padStart(4, '0')}-${String(sel.m).padStart(2, '0')}-${String(sel.d).padStart(2, '0')}`}
+            onChange={(e) => {
+              const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.target.value);
+              if (m) pick(+m[1], +m[2], +m[3]);
+            }}
+          />
           <span className="cal-chip">{s.step}</span>
           <button type="button" className="cal-chip cal-btn" aria-label={s.prev} onClick={() => pick(sel.y, sel.m, sel.d - 1)}>{ar ? '›' : '‹'}</button>
           <button type="button" className="cal-chip cal-btn" aria-label={s.next} onClick={() => pick(sel.y, sel.m, sel.d + 1)}>{ar ? '‹' : '›'}</button>

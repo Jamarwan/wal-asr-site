@@ -39,3 +39,5 @@
 .cal-pill-top small { color: var(--muted); font-size: .75rem; }
 .cal-pill-sub { color: var(--muted); font-size: .8rem; white-space: nowrap; }
 @media (max-width: 480px) { .cal-day { padding-inline: 0; } .cal-day-name { font-size: .66rem; } }
+.cal-date { color-scheme: dark; cursor: pointer; font-weight: 600; letter-spacing: 0; }
+@media (prefers-color-scheme: light) { .cal-date { color-scheme: light; } }
