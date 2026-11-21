@@ -80,6 +80,7 @@ for (const f of [
   'timeZoneUtils',
   'crescentVisibility',
   'hijriUmmAlQura',
+  'hijri',
   'skyBodies',
   'moonDisplay',
   'moonFrameMath',
@@ -105,6 +106,19 @@ for (const f of [
   }
 }
 copy('src/lib/i18n/translations.ts', 'src/shared/i18n/translations.ts');
+
+// Adaptation propre au site : le disque solaire doit être pleinement visible quand son centre est sur l'horizon
+// (repères « Lever » / « Coucher » du simulateur). L'app l'estompe à 29 % à 0° ; le site l'affiche à ~91 %.
+// La règle de l'app (smoothstep jusqu'à 0,4°) n'est PAS modifiée dans le dépôt de l'app.
+{
+  const f = join(site, 'src/shared/skyBodies.ts');
+  const before = 'const sunFade = smoothstep(BANNER_DAY_ALTITUDE, 0.4, opt.sunAlt);';
+  const after = 'const sunFade = smoothstep(BANNER_DAY_ALTITUDE, 0.05, opt.sunAlt); // adaptation site (voir scripts/sync.mjs)';
+  const txt = readFileSync(f, 'utf8');
+  if (txt.includes(after)) { /* déjà adapté */ }
+  else if (txt.includes(before)) writeFileSync(f, txt.replace(before, after));
+  else throw new Error('sync : règle sunFade introuvable dans skyBodies.ts (le moteur de l\'app a changé) — adapter scripts/sync.mjs');
+}
 
 // 2. Modèles SVG de la bannière
 mkdirSync(join(site, 'src/shared/banners'), { recursive: true });

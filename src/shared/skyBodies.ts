@@ -879,7 +879,7 @@ export function buildSkyBodiesSvg(b: SkyBodies, opt: SkyBodiesRenderOptions): st
     const isTotality = b.solarEclipse?.isTotality || (isEclipsingSun && distToSunPx <= rMoon - rSun);
 
     // Seuil partagé avec le passage jour/crépuscule, calculé sur la même altitude apparente.
-    const sunFade = smoothstep(BANNER_DAY_ALTITUDE, 0.4, opt.sunAlt);
+    const sunFade = smoothstep(BANNER_DAY_ALTITUDE, 0.05, opt.sunAlt); // adaptation site (voir scripts/sync.mjs)
     if (sunFade > 0.005) {
         const warm = clamp(opt.warmth, 0, 1);
         const core = lerpHex('#fffdf2', '#ff9a3c', warm);

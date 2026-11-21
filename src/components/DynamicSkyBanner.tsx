@@ -323,7 +323,14 @@ export default function DynamicSkyBanner({
     return h * 60 + m;
   }, []);
 
+  // Jour civil du LIEU : les calculs du jour (lever, zénith, coucher, repères) ne sont refaits qu'au changement de jour,
+  // et non à chaque seconde du direct.
+  const dayKey = mounted
+    ? (() => { const p = getLocationDateParts(realTime, placeTz); return `${p.year}-${p.month}-${p.day}`; })()
+    : '';
+
   // Source de vérité unique pour les calculs astronomiques : wal-asr
+  /* eslint-disable react-hooks/exhaustive-deps */
   const sunAstro = useMemo(() => {
     if (!mounted) return null;
     const day = getLocationDateParts(realTime, placeTz);
@@ -334,7 +341,7 @@ export default function DynamicSkyBanner({
     } catch {
       return null;
     }
-  }, [mounted, realTime, placeTz, activeLat, activeLon]);
+  }, [mounted, dayKey, placeTz, activeLat, activeLon]);
 
   // Alignement physique de la bannière : repères où le centre du disque solaire atteint alt = 0°
   // pour que le soleil soit exactement sur l'horizon au lever et au coucher.
@@ -372,7 +379,8 @@ export default function DynamicSkyBanner({
     } catch {
       return null;
     }
-  }, [mounted, sunAstro, realTime, placeTz, activeLat, activeLon]);
+  }, [mounted, sunAstro, dayKey, placeTz, activeLat, activeLon]);
+  /* eslint-enable react-hooks/exhaustive-deps */
 
   // Calcul de la date active (en direct ou synchronisée avec le simulateur 24h)
   const activeDate = useMemo(() => {

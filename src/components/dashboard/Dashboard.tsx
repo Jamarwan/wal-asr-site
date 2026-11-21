@@ -18,6 +18,7 @@ import { usePersistentState } from '@/lib/storage';
 import { HOME_BANNERS, type HomeBannerKey } from '@/shared/banners/bannersCatalog';
 import PlacePicker, { type Place } from '../PlacePicker';
 import DashboardBanner from './DashboardBanner';
+import CalendarSection from './CalendarSection';
 import SkyTimesPanel from '@/components/SkyTimesPanel';
 import WeatherCardBlock from '@/components/WeatherCardBlock';
 import { LottieIcon, type AstroLottieName } from '@/components/LottieIcon';
@@ -250,6 +251,10 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
       </section>
 
       <section className="card gold dash-ephem-card">
+        <CalendarSection locale={locale} now={skyNow} timeZone={place.timeZone} />
+      </section>
+
+      <section className="card gold dash-ephem-card">
         <SkyTimesPanel
           locale={locale}
           lat={place.lat}
@@ -278,11 +283,10 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
           <span className="sky-times-section-line" aria-hidden />
         </div>
         <p className="muted" style={{ marginTop: 0, marginBottom: 20 }}>{d.tools.lead}</p>
-        <div className="grid c3">
+        <div className="grid c2">
           {[
             { href: 'prayer-times', ...d.tools.prayer },
             { href: 'crescent', ...d.tools.crescent },
-            { href: 'hijri', ...d.tools.hijri },
           ].map((c) => (
             <Link
               key={c.href}
