@@ -4,7 +4,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { WeatherLottieIcon } from '@/components/WeatherLottieIcon';
 import type { SupportedLocale } from '@/components/DynamicSkyBanner';
 import { calculateTides, type TidesData } from '@/shared/tidesService';
-import { getTranslation, toArabicDigits } from '@/shared/i18n/translations';
+import { getTranslation, toArabicDigits, getWeatherConditionDesc } from '@/shared/i18n/translations';
+import { fetchCurrentWeather } from '@/shared/weatherService';
 
 interface WeatherData {
   tempC: number;
@@ -305,29 +306,6 @@ function ThermometerIcon({ size = 14 }: { size?: number }) {
   );
 }
 
-function wmoToOwm(wmo: number, isDay: boolean, cc?: number): { code: number; desc: string } {
-  const c = cc ?? -1;
-  if (wmo === 0) {
-    if (c >= 12 && c <= 28) return { code: 801, desc: isDay ? 'Peu nuageux' : 'Peu nuageux' };
-    if (c > 28 && c <= 50) return { code: 802, desc: isDay ? 'Éclaircies' : 'Partiellement nuageux' };
-    if (c > 50) return { code: 803, desc: 'Très nuageux' };
-    return { code: 800, desc: isDay ? 'Ensoleillé' : 'Ciel dégagé' };
-  }
-  if (wmo === 1) return { code: 801, desc: 'Peu nuageux' };
-  if (wmo === 2) return { code: 802, desc: isDay ? 'Éclaircies' : 'Partiellement nuageux' };
-  if (wmo === 3) return { code: 804, desc: 'Couvert' };
-  if (wmo === 45 || wmo === 48) return { code: 741, desc: 'Brouillard' };
-  if (wmo >= 51 && wmo <= 55) return { code: 300, desc: 'Pluie fine' };
-  if (wmo === 56 || wmo === 57) return { code: 511, desc: 'Pluie fine verglaçante' };
-  if (wmo >= 61 && wmo <= 65) return { code: 500, desc: 'Pluie' };
-  if (wmo === 66 || wmo === 67) return { code: 511, desc: 'Pluie verglaçante' };
-  if ((wmo >= 71 && wmo <= 77) || wmo === 85 || wmo === 86) return { code: 600, desc: 'Neige' };
-  if (wmo === 80 || wmo === 81) return { code: 521, desc: 'Averses' };
-  if (wmo === 82) return { code: 502, desc: 'Forte pluie' };
-  if (wmo >= 95) return { code: 200, desc: 'Orage' };
-  return { code: 800, desc: isDay ? 'Ensoleillé' : 'Ciel dégagé' };
-}
-
 function getWindDir(deg: number): string {
   const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
   return dirs[Math.round(deg / 45) % 8] ?? 'N';
@@ -394,60 +372,32 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone 
     setLoading(true);
     setError(false);
 
-    const url = new URL('https://api.open-meteo.com/v1/forecast');
-    url.searchParams.set('latitude', lat.toFixed(4));
-    url.searchParams.set('longitude', lon.toFixed(4));
-    url.searchParams.set('current', [
-      'temperature_2m', 'apparent_temperature', 'relative_humidity_2m',
-      'weather_code', 'cloud_cover', 'wind_speed_10m', 'wind_direction_10m',
-      'surface_pressure', 'visibility', 'is_day', 'dew_point_2m', 'precipitation',
-      'soil_temperature_0cm',
-    ].join(','));
-    url.searchParams.set('daily', [
-      'temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max',
-    ].join(','));
-    url.searchParams.set('timezone', 'auto');
-    url.searchParams.set('forecast_days', '1');
-    url.searchParams.set('wind_speed_unit', 'kmh');
-
-    fetch(url.toString())
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
+    // Même récupération et mêmes règles que l'application (code météo, nuages, poussière, pluie…).
+    fetchCurrentWeather(lat, lon, cityName ?? '')
+      .then((w) => {
         if (cancelled) return;
-        const cur = data.current ?? {};
-        const isDay = cur.is_day === 1;
-        const cloudCover = cur.cloud_cover ?? -1;
-        const { code, desc } = wmoToOwm(cur.weather_code ?? 0, isDay, cloudCover);
-        const daily = data.daily ?? {};
-        const precipProb = daily.precipitation_probability_max?.[0] !== undefined
-          ? Math.round(daily.precipitation_probability_max[0])
-          : 0;
-        const precipMm = cur.precipitation !== undefined ? Number(cur.precipitation.toFixed(1)) : 0;
-        const soilTemp = cur.soil_temperature_0cm !== undefined ? Math.round(cur.soil_temperature_0cm) : undefined;
-
+        if (w.isSimulated) { setError(true); return; }
+        const today = w.daily?.[0];
         setWeather({
-          tempC: Math.round(cur.temperature_2m ?? 0),
-          feelsLikeC: Math.round(cur.apparent_temperature ?? cur.temperature_2m ?? 0),
-          description: desc,
-          conditionCode: code,
-          humidity: Math.round(cur.relative_humidity_2m ?? 0),
-          windKph: Math.round(cur.wind_speed_10m ?? 0),
-          windDirDeg: Math.round(cur.wind_direction_10m ?? 0),
-          pressureHpa: Math.round(cur.surface_pressure ?? 1013),
-          visibilityM: Math.round(cur.visibility ?? 10000),
-          cloudCoverPct: Math.round(cur.cloud_cover ?? 0),
-          dewPointC: Math.round(cur.dew_point_2m ?? 0),
-          soilTemp0cmC: soilTemp,
-          precipitationProbabilityPct: precipProb,
-          precipitationMm: precipMm,
-          isDay,
-          minTempC: daily.temperature_2m_min?.[0] !== undefined ? Math.round(daily.temperature_2m_min[0]) : undefined,
-          maxTempC: daily.temperature_2m_max?.[0] !== undefined ? Math.round(daily.temperature_2m_max[0]) : undefined,
-          timezone: data.timezone,
-          utcOffsetSeconds: data.utc_offset_seconds,
+          tempC: Math.round(w.tempC),
+          feelsLikeC: Math.round(w.feelsLikeC),
+          description: getWeatherConditionDesc(w.conditionCode, locale, w.isDay),
+          conditionCode: w.conditionCode,
+          humidity: Math.round(w.humidity),
+          windKph: Math.round(w.windKph),
+          windDirDeg: Math.round(w.windDirectionDeg),
+          pressureHpa: Math.round(w.seaLevelPressureHpa ?? w.surfacePressureHpa),
+          visibilityM: Math.round(w.visibilityM),
+          cloudCoverPct: Math.round(w.cloudCoverPct),
+          dewPointC: Math.round(w.dewPointC ?? w.tempC),
+          soilTemp0cmC: w.soilTemp0cmC !== undefined ? Math.round(w.soilTemp0cmC) : undefined,
+          precipitationProbabilityPct: Math.round(today?.precipitationProbabilityPct ?? w.precipitationProbabilityPct ?? 0),
+          precipitationMm: Number((w.precipitationRateMmH ?? 0).toFixed(1)),
+          isDay: w.isDay,
+          minTempC: today ? Math.round(today.minTempC) : undefined,
+          maxTempC: today ? Math.round(today.maxTempC) : undefined,
+          timezone: w.timezone,
+          utcOffsetSeconds: w.utcOffsetSeconds,
         });
       })
       .catch(() => {
@@ -458,7 +408,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone 
       });
 
     return () => { cancelled = true; };
-  }, [lat, lon]);
+  }, [lat, lon, locale, cityName]);
 
   if (loading && !weather) {
     return (

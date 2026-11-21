@@ -90,6 +90,7 @@ for (const f of [
   'defaultLocation',
   'weatherService',
   'ephemeris',
+  'astronomyMetrics',
   'tidesService',
 ]) {
   copy(`src/lib/${f}.ts`, `src/shared/${f}.ts`);

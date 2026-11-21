@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { computeDayTimes } from '@/lib/dynamicBannerWeb';
+import { calculateEphemeris } from '@/shared/ephemeris';
+import { getMoonAstronomicalData } from '@/shared/astronomyMetrics';
+import { utcOffsetSecondsAt } from '@/shared/timeZoneUtils';
 import { POPULAR_CITIES, type CityPreset, type SupportedLocale } from '@/components/DynamicSkyBanner';
 import { LottieIcon, type AstroLottieName } from '@/components/LottieIcon';
 import { getMoonView, type MoonView } from '@/shared/moonDisplay';
@@ -167,12 +169,10 @@ function getMoonPhaseKey(fraction: number, waxing: boolean): keyof SkyTimesTrans
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function fmtTime(d: Date | null, locale: SupportedLocale, na: string): string {
-  if (!d) return na;
-  return d.toLocaleTimeString(
-    locale === 'ar' ? 'ar' : locale === 'en' ? 'en' : 'fr',
-    { hour: '2-digit', minute: '2-digit' },
-  );
+/** Les heures arrivent déjà formatées « HH:MM » dans le fuseau du lieu (moteur de l'application). */
+function fmtTime(v: string | null, locale: SupportedLocale, na: string): string {
+  if (!v || v.includes('-')) return na;
+  return locale === 'ar' ? num(v, 'ar') : v;
 }
 
 function fmtDayLength(min: number, t: SkyTimesTrans): string {
@@ -275,6 +275,8 @@ interface SkyTimesPanelProps {
   hideHeader?: boolean;
   hideCitySelector?: boolean;
   hideDate?: boolean;
+  /** Fuseau IANA du lieu ; sans lui, celui du navigateur. */
+  timeZone?: string;
 }
 
 export default function SkyTimesPanel({
@@ -285,6 +287,7 @@ export default function SkyTimesPanel({
   hideHeader = false,
   hideCitySelector = false,
   hideDate = false,
+  timeZone,
 }: SkyTimesPanelProps) {
   const t = I18N[locale];
   const isRTL = locale === 'ar';
@@ -305,11 +308,24 @@ export default function SkyTimesPanel({
   const effectiveLat = lat !== undefined ? lat : city.lat;
   const effectiveLon = lon !== undefined ? lon : city.lon;
 
+  // Mêmes calculs que l'application (calculateEphemeris / getMoonAstronomicalData), dans le fuseau du lieu.
   const times = useMemo(() => {
     if (!mounted) return null;
-    try { return computeDayTimes(now, effectiveLat, effectiveLon); }
-    catch { return null; }
-  }, [mounted, now, effectiveLat, effectiveLon]);
+    try {
+      const tz = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const offMin = utcOffsetSecondsAt(tz, now.getTime(), -now.getTimezoneOffset() * 60) / 60;
+      const e = calculateEphemeris(effectiveLat, effectiveLon, now, undefined, offMin, locale, tz);
+      const m = getMoonAstronomicalData(effectiveLat, effectiveLon, now, offMin);
+      return {
+        sunRise: e.sunriseTime, sunSet: e.sunsetTime, solarNoon: e.solarNoonTime,
+        civilDawn: e.civilDawn, civilDusk: e.civilDusk,
+        nauticalDawn: e.nauticalDawn, nauticalDusk: e.nauticalDusk,
+        astronomicalDawn: e.astronomicalDawn, astronomicalDusk: e.astronomicalDusk,
+        moonRise: e.moonriseTime, moonSet: e.moonsetTime, moonTransit: m.transitStr,
+        dayLengthMin: e.dayLengthMinutes ?? 0,
+      };
+    } catch { return null; }
+  }, [mounted, now, effectiveLat, effectiveLon, timeZone, locale]);
 
   const moonView = useMemo(() => {
     if (!mounted) return null;
@@ -329,7 +345,7 @@ export default function SkyTimesPanel({
     propCityName ??
     (locale === 'ar' ? city.nameAr : locale === 'en' ? city.nameEn : city.nameFr);
 
-  const fmt = (d: Date | null) => fmtTime(d, locale, t.na);
+  const fmt = (d: string | null) => fmtTime(d, locale, t.na);
 
   // ── ☀️ 3 cartes principales Soleil ──────────────────────────────────────
   const sunCards: AstroCard[] = times ? [

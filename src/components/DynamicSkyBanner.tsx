@@ -2,10 +2,12 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
-import {
-  computeDynamicBannerState,
-  type CurrentWeather,
-} from '@/lib/dynamicBannerWeb';
+import * as Astronomy from 'astronomy-engine';
+import { computeDynamicBannerState, getSunAltitude } from '@/shared/DynamicBanner';
+import { getApparentAltitude } from '@/shared/astronomyPhysics';
+import { fetchCurrentWeather, resolveHourlyWmo, type CurrentWeather } from '@/shared/weatherService';
+import { wmoToOwm } from '@/lib/liveWeather';
+import { getLocationDateParts, wallTimeToInstant } from '@/shared/timeZoneUtils';
 import {
   HOME_BANNERS,
   getHomeBannerXml,
@@ -22,20 +24,22 @@ export interface CityPreset {
   nameAr: string;
   lat: number;
   lon: number;
+  /** Fuseau IANA du lieu */
+  timeZone: string;
 }
 
 export const POPULAR_CITIES: CityPreset[] = [
-  { nameFr: 'Dakar', nameEn: 'Dakar', nameAr: 'دكار', lat: 14.7167, lon: -17.4677 },
-  { nameFr: 'La Mecque (Makkah)', nameEn: 'Makkah', nameAr: 'مكة المكرمة', lat: 21.4225, lon: 39.8262 },
-  { nameFr: 'Médine (Madinah)', nameEn: 'Madinah', nameAr: 'المدينة المنورة', lat: 24.4672, lon: 39.6111 },
-  { nameFr: 'Casablanca', nameEn: 'Casablanca', nameAr: 'الدار البيضاء', lat: 33.5731, lon: -7.5898 },
-  { nameFr: 'Le Caire', nameEn: 'Cairo', nameAr: 'القاهرة', lat: 30.0444, lon: 31.2357 },
-  { nameFr: 'Paris', nameEn: 'Paris', nameAr: 'باريس', lat: 48.8566, lon: 2.3522 },
-  { nameFr: 'Istanbul', nameEn: 'Istanbul', nameAr: 'إسطنبول', lat: 41.0082, lon: 28.9784 },
-  { nameFr: 'Alger', nameEn: 'Algiers', nameAr: 'الجزائر', lat: 36.7538, lon: 3.0588 },
-  { nameFr: 'Tunis', nameEn: 'Tunis', nameAr: 'تونس', lat: 36.8065, lon: 10.1815 },
-  { nameFr: 'Dubaï', nameEn: 'Dubai', nameAr: 'دبي', lat: 25.2048, lon: 55.2708 },
-  { nameFr: 'Jakarta', nameEn: 'Jakarta', nameAr: 'جاكرتا', lat: -6.2088, lon: 106.8456 },
+  { nameFr: 'Dakar', nameEn: 'Dakar', nameAr: 'دكار', lat: 14.7167, lon: -17.4677, timeZone: 'Africa/Dakar' },
+  { nameFr: 'La Mecque (Makkah)', nameEn: 'Makkah', nameAr: 'مكة المكرمة', lat: 21.4225, lon: 39.8262, timeZone: 'Asia/Riyadh' },
+  { nameFr: 'Médine (Madinah)', nameEn: 'Madinah', nameAr: 'المدينة المنورة', lat: 24.4672, lon: 39.6111, timeZone: 'Asia/Riyadh' },
+  { nameFr: 'Casablanca', nameEn: 'Casablanca', nameAr: 'الدار البيضاء', lat: 33.5731, lon: -7.5898, timeZone: 'Africa/Casablanca' },
+  { nameFr: 'Le Caire', nameEn: 'Cairo', nameAr: 'القاهرة', lat: 30.0444, lon: 31.2357, timeZone: 'Africa/Cairo' },
+  { nameFr: 'Paris', nameEn: 'Paris', nameAr: 'باريس', lat: 48.8566, lon: 2.3522, timeZone: 'Europe/Paris' },
+  { nameFr: 'Istanbul', nameEn: 'Istanbul', nameAr: 'إسطنبول', lat: 41.0082, lon: 28.9784, timeZone: 'Europe/Istanbul' },
+  { nameFr: 'Alger', nameEn: 'Algiers', nameAr: 'الجزائر', lat: 36.7538, lon: 3.0588, timeZone: 'Africa/Algiers' },
+  { nameFr: 'Tunis', nameEn: 'Tunis', nameAr: 'تونس', lat: 36.8065, lon: 10.1815, timeZone: 'Africa/Tunis' },
+  { nameFr: 'Dubaï', nameEn: 'Dubai', nameAr: 'دبي', lat: 25.2048, lon: 55.2708, timeZone: 'Asia/Dubai' },
+  { nameFr: 'Jakarta', nameEn: 'Jakarta', nameAr: 'جاكرتا', lat: -6.2088, lon: 106.8456, timeZone: 'Asia/Jakarta' },
 ];
 
 interface BannerTranslations {
@@ -246,20 +250,8 @@ export default function DynamicSkyBanner({
     setMounted(true);
     const now = new Date();
     setRealTime(now);
-    setSimMinutes(now.getHours() * 60 + now.getMinutes());
   }, []);
 
-  // Tick chaque seconde
-  useEffect(() => {
-    if (!mounted || isSimulating) return;
-    const tick = () => {
-      const now = new Date();
-      setRealTime(now);
-      setSimMinutes(now.getHours() * 60 + now.getMinutes());
-    };
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, [mounted, isSimulating]);
 
   // Coordonnées actives
   const activeLat = customCoord ? customCoord.lat : city.lat;
@@ -284,18 +276,104 @@ export default function DynamicSkyBanner({
     );
   }, []);
 
+  // Météo réelle du lieu (même récupération que l'application), rafraîchie toutes les 15 minutes
+  const [liveWeather, setLiveWeather] = useState<CurrentWeather | null>(null);
+  useEffect(() => {
+    let dead = false;
+    const load = () => {
+      fetchCurrentWeather(activeLat, activeLon, '')
+        .then((w) => { if (!dead) setLiveWeather(w.isSimulated ? null : w); })
+        .catch(() => { if (!dead) setLiveWeather(null); });
+    };
+    setLiveWeather(null);
+    load();
+    const id = setInterval(load, 15 * 60_000);
+    return () => { dead = true; clearInterval(id); };
+  }, [activeLat, activeLon]);
+
+  // Fuseau du lieu affiché : celui de la ville choisie, sinon celui renvoyé par la météo, sinon celui du navigateur
+  const browserTz = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
+  const placeTz = customCoord ? (liveWeather?.timezone ?? browserTz) : city.timeZone;
+  const minutesOfDayAt = useCallback((d: Date) => {
+    const p = getLocationDateParts(d, placeTz);
+    return p.hour * 60 + p.minute;
+  }, [placeTz]);
+
+  // Tick chaque seconde
+  useEffect(() => {
+    if (!mounted || isSimulating) return;
+    const tick = () => {
+      const now = new Date();
+      setRealTime(now);
+      setSimMinutes(minutesOfDayAt(now));
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [mounted, isSimulating, minutesOfDayAt]);
+
   // Calcul de la date active
   const activeDate = useMemo(() => {
     if (!isSimulating) return realTime;
-    const d = new Date(realTime);
-    const h = Math.floor(simMinutes / 60);
-    const m = Math.floor(simMinutes % 60);
-    d.setHours(h, m, 0, 0);
-    return d;
-  }, [isSimulating, realTime, simMinutes]);
+    // Jour civil du LIEU (pas celui du navigateur) + heure choisie au curseur, en heure du lieu
+    const day = getLocationDateParts(realTime, placeTz);
+    return wallTimeToInstant(day.year, day.month, day.day, Math.floor(simMinutes / 60), Math.floor(simMinutes % 60), placeTz);
+  }, [isSimulating, realTime, simMinutes, placeTz]);
 
   // XML source du thème
   const lightXml = useMemo(() => getHomeBannerXml(bannerId), [bannerId]);
+
+  // Prévisions horaires (hier à demain) : servent à caler la météo sur l'heure choisie au curseur du simulateur.
+  type HourlySeries = Record<string, Array<number | null>> & { time: number[] };
+  const [hourlySeries, setHourlySeries] = useState<HourlySeries | null>(null);
+  useEffect(() => {
+    if (!isSimulating) return; // inutile en temps réel : la météo courante suffit
+    let dead = false;
+    const fields = 'weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,precipitation,snowfall,precipitation_probability,temperature_2m,relative_humidity_2m,wind_speed_10m,surface_pressure';
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${activeLat}&longitude=${activeLon}&hourly=${fields}&timezone=auto&timeformat=unixtime&past_days=1&forecast_days=2`;
+    fetch(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (!dead) setHourlySeries(j?.hourly?.time ? (j.hourly as HourlySeries) : null); })
+      .catch(() => { if (!dead) setHourlySeries(null); });
+    return () => { dead = true; };
+  }, [isSimulating, activeLat, activeLon]);
+
+  // Météo de l'heure simulée : la météo réelle du lieu, remplacée par les valeurs prévues/observées de ce créneau horaire
+  const bannerWeather = useMemo<CurrentWeather | null>(() => {
+    if (!liveWeather) return null;
+    if (!isSimulating || !hourlySeries) return liveWeather;
+    const ms = activeDate.getTime();
+    const idx = hourlySeries.time.findIndex((t) => t * 1000 <= ms && ms < t * 1000 + 3600_000);
+    if (idx < 0) return liveWeather;
+    const v = (k: string): number | null => {
+      const x = hourlySeries[k]?.[idx];
+      return typeof x === 'number' && Number.isFinite(x) ? x : null;
+    };
+    const cloud = v('cloud_cover');
+    const precip = v('precipitation') ?? 0;
+    const wmo = resolveHourlyWmo({
+      rawHourlyWmo: v('weather_code') ?? 0,
+      precipMm: precip,
+      snowCm: v('snowfall') ?? 0,
+      cloudCoverPct: cloud,
+      popPct: v('precipitation_probability'),
+    });
+    return {
+      ...liveWeather,
+      conditionCode: wmoToOwm(wmo),
+      tempC: v('temperature_2m') ?? liveWeather.tempC,
+      humidity: v('relative_humidity_2m') ?? liveWeather.humidity,
+      windKph: v('wind_speed_10m') ?? liveWeather.windKph,
+      surfacePressureHpa: v('surface_pressure') ?? liveWeather.surfacePressureHpa,
+      visibilityM: v('visibility') ?? liveWeather.visibilityM,
+      cloudCoverPct: cloud ?? liveWeather.cloudCoverPct,
+      cloudCoverLowPct: v('cloud_cover_low') ?? liveWeather.cloudCoverLowPct,
+      cloudCoverMidPct: v('cloud_cover_mid') ?? liveWeather.cloudCoverMidPct,
+      cloudCoverHighPct: v('cloud_cover_high') ?? liveWeather.cloudCoverHighPct,
+      precipitationRateMmH: precip,
+      precipitationProbabilityPct: v('precipitation_probability') ?? liveWeather.precipitationProbabilityPct,
+    };
+  }, [liveWeather, isSimulating, hourlySeries, activeDate]);
 
   // Calcul avec extension dynamique de la voûte céleste (ratio mobile 1470 × 675)
   const bannerState = useMemo(() => {
@@ -304,12 +382,14 @@ export default function DynamicSkyBanner({
       activeDate,
       activeLat,
       activeLon,
+      bannerWeather,
+      null,
       null,
       null,
       -175,
       675
     );
-  }, [lightXml, activeDate, activeLat, activeLon]);
+  }, [lightXml, activeDate, activeLat, activeLon, bannerWeather]);
 
   // Données de la Lune
   const moon = useMemo(() => {
@@ -320,11 +400,120 @@ export default function DynamicSkyBanner({
     }
   }, [activeDate, activeLat, activeLon]);
 
-  const altIcon = getAltitudeIcon(bannerState.altitude);
+  const altitude = useMemo(
+    () => getSunAltitude(activeDate, activeLat, activeLon),
+    [activeDate, activeLat, activeLon]
+  );
+  const altIcon = getAltitudeIcon(altitude);
   const moonInfo = moon ? getMoonPhaseInfo(moon.fraction, moon.isWaxing, t.moonPhases) : null;
+
+  // Calcul direct de l'altitude apparente du centre du soleil vue par l'observateur
+  // (exactement la même formule et source que computeSkyBodies dans skyBodies.ts).
+  // Lorsque cette altitude vaut 0°, le centre du disque solaire est PILE sur l'horizon (y = 375.15).
+  const getBannerSunApparentAlt = useCallback((date: Date, lat: number, lon: number): number => {
+    try {
+      const obs = new Astronomy.Observer(lat, lon, 0);
+      const eq = Astronomy.Equator(Astronomy.Body.Sun, date, obs, true, true);
+      return Astronomy.Horizon(date, obs, eq.ra, eq.dec, 'normal').altitude;
+    } catch {
+      return -30;
+    }
+  }, []);
+
+  // Graduation synchronisée avec la bannière :
+  // Le Lever et le Coucher sont déterminés à l'instant où le centre du disque solaire
+  // est exactement à l'horizon (altitude apparente = 0° dans la bannière).
+  const solarMarkers = useMemo(() => {
+    if (!mounted) return null;
+    const day = getLocationDateParts(realTime, placeTz);
+    const { year, month, day: d } = day;
+
+    try {
+      const obs = new Astronomy.Observer(activeLat, activeLon, 0);
+      const noonApprox = wallTimeToInstant(year, month, d, 12, 0, placeTz);
+      const transit = Astronomy.SearchHourAngle(Astronomy.Body.Sun, obs, 0, noonApprox);
+      const noonMs = transit.time.date.getTime();
+      const noonMin = minutesOfDayAt(transit.time.date);
+
+      // Lever : instant où le centre du disque solaire atteint exactement l'horizon (0°)
+      let lo = noonMs - 12 * 3600000, hi = noonMs;
+      for (let i = 0; i < 35; i++) {
+        const mid = (lo + hi) / 2;
+        const alt = getBannerSunApparentAlt(new Date(mid), activeLat, activeLon);
+        if (alt < 0) lo = mid; else hi = mid;
+      }
+      const riseDate = new Date((lo + hi) / 2);
+      const riseMin = minutesOfDayAt(riseDate);
+
+      // Coucher : instant où le centre du disque solaire atteint exactement l'horizon (0°)
+      lo = noonMs; hi = noonMs + 12 * 3600000;
+      for (let i = 0; i < 35; i++) {
+        const mid = (lo + hi) / 2;
+        const alt = getBannerSunApparentAlt(new Date(mid), activeLat, activeLon);
+        if (alt > 0) lo = mid; else hi = mid;
+      }
+      const setDate = new Date((lo + hi) / 2);
+      const setMin = minutesOfDayAt(setDate);
+
+      // Aube : crépuscule civil du matin (-6° apparent)
+      lo = noonMs - 12 * 3600000; hi = riseDate.getTime();
+      for (let i = 0; i < 35; i++) {
+        const mid = (lo + hi) / 2;
+        const alt = getBannerSunApparentAlt(new Date(mid), activeLat, activeLon);
+        if (alt < -6) lo = mid; else hi = mid;
+      }
+      const dawnDate = new Date((lo + hi) / 2);
+      const dawnMin = minutesOfDayAt(dawnDate);
+
+      // Crépuscule : crépuscule civil du soir (-6° apparent)
+      lo = setDate.getTime(); hi = noonMs + 12 * 3600000;
+      for (let i = 0; i < 35; i++) {
+        const mid = (lo + hi) / 2;
+        const alt = getBannerSunApparentAlt(new Date(mid), activeLat, activeLon);
+        if (alt > -6) lo = mid; else hi = mid;
+      }
+      const duskDate = new Date((lo + hi) / 2);
+      const duskMin = minutesOfDayAt(duskDate);
+
+      const fmt = (m: number) =>
+        `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+
+      return { dawnMin, riseMin, noonMin, setMin, duskMin, fmt };
+    } catch {
+      return null;
+    }
+  }, [mounted, realTime, placeTz, activeLat, activeLon, minutesOfDayAt, getBannerSunApparentAlt]);
+
+  // Graduation dynamique 24h synchronisée : [label, labelShort, minutes, isTop]
+  // Alternance sur deux rangées (haut/bas) pour supprimer tout chevauchement.
+  const timeMarkers: Array<{ label: string; labelShort: string; minutes: number; isTop: boolean }> = useMemo(() => {
+    const lbl = (key: 'dawn' | 'rise' | 'noon' | 'set' | 'dusk' | 'night', fr: string, en: string, ar: string) =>
+      locale === 'ar' ? ar : locale === 'en' ? en : fr;
+    const fallback = [
+      { label: `00:00 (${lbl('night', 'Nuit', 'Night', 'الليل')})`, labelShort: `00:00 ${lbl('night', 'Nuit', 'Night', 'الليل')}`, minutes: 0, isTop: true },
+      { label: `05:00 (${lbl('dawn', 'Aube', 'Dawn', 'الفجر')})`, labelShort: `05:00 ${lbl('dawn', 'Aube', 'Dawn', 'الفجر')}`, minutes: 5 * 60, isTop: false },
+      { label: `07:00 (${lbl('rise', 'Lever', 'Sunrise', 'الشروق')})`, labelShort: `07:00 ${lbl('rise', 'Lever', 'Sunrise', 'الشروق')}`, minutes: 7 * 60, isTop: true },
+      { label: `13:00 (${lbl('noon', 'Zénith', 'Noon', 'الزوال')})`, labelShort: `13:00 ${lbl('noon', 'Zénith', 'Noon', 'الزوال')}`, minutes: 13 * 60, isTop: false },
+      { label: `19:00 (${lbl('set', 'Coucher', 'Sunset', 'الغروب')})`, labelShort: `19:00 ${lbl('set', 'Coucher', 'Sunset', 'الغروب')}`, minutes: 19 * 60, isTop: true },
+      { label: `21:00 (${lbl('dusk', 'Crépuscule', 'Dusk', 'الشفق')})`, labelShort: `21:00 ${lbl('dusk', 'Crépuscule', 'Dusk', 'الشفق')}`, minutes: 21 * 60, isTop: false },
+      { label: `24:00 (${lbl('night', 'Nuit', 'Night', 'الليل')})`, labelShort: `24:00 ${lbl('night', 'Nuit', 'Night', 'الليل')}`, minutes: 1440, isTop: true },
+    ];
+    if (!solarMarkers) return fallback;
+    const { dawnMin, riseMin, noonMin, setMin, duskMin, fmt } = solarMarkers;
+    return [
+      { label: `00:00 (${lbl('night', 'Nuit', 'Night', 'الليل')})`, labelShort: `00:00 ${lbl('night', 'Nuit', 'Night', 'الليل')}`, minutes: 0, isTop: true },
+      { label: `${fmt(dawnMin)} (${lbl('dawn', 'Aube', 'Dawn', 'الفجر')})`, labelShort: `${fmt(dawnMin)} ${lbl('dawn', 'Aube', 'Dawn', 'الفجر')}`, minutes: dawnMin, isTop: false },
+      { label: `${fmt(riseMin)} (${lbl('rise', 'Lever', 'Sunrise', 'الشروق')})`, labelShort: `${fmt(riseMin)} ${lbl('rise', 'Lever', 'Sunrise', 'الشروق')}`, minutes: riseMin, isTop: true },
+      { label: `${fmt(noonMin)} (${lbl('noon', 'Zénith', 'Noon', 'الزوال')})`, labelShort: `${fmt(noonMin)} ${lbl('noon', 'Zénith', 'Noon', 'الزوال')}`, minutes: noonMin, isTop: false },
+      { label: `${fmt(setMin)} (${lbl('set', 'Coucher', 'Sunset', 'الغروب')})`, labelShort: `${fmt(setMin)} ${lbl('set', 'Coucher', 'Sunset', 'الغروب')}`, minutes: setMin, isTop: true },
+      { label: `${fmt(duskMin)} (${lbl('dusk', 'Crépuscule', 'Dusk', 'الشفق')})`, labelShort: `${fmt(duskMin)} ${lbl('dusk', 'Crépuscule', 'Dusk', 'الشفق')}`, minutes: duskMin, isTop: false },
+      { label: `24:00 (${lbl('night', 'Nuit', 'Night', 'الليل')})`, labelShort: `24:00 ${lbl('night', 'Nuit', 'Night', 'الليل')}`, minutes: 1440, isTop: true },
+    ];
+  }, [solarMarkers, locale]);
 
   // Formatage heure
   const formatTimeStr = (totalMin: number) => {
+    if (totalMin >= 1440) return '24:00';
     const h = Math.floor(totalMin / 60);
     const m = Math.floor(totalMin % 60);
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
@@ -334,7 +523,7 @@ export default function DynamicSkyBanner({
     ? '--:--'
     : isSimulating
       ? formatTimeStr(simMinutes)
-      : realTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      : realTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: placeTz });
 
   const cleanXml = useMemo(() => {
     return bannerState.xml.replace(/<\?xml[\s\S]*?\?>/gi, '').trim();
@@ -351,7 +540,7 @@ export default function DynamicSkyBanner({
 
   const loc = locale === 'ar' ? 'ar-u-nu-arab' : locale;
   const dateLine = mounted
-    ? new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(activeDate)
+    ? new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: placeTz }).format(activeDate)
     : '';
   const hijri = mounted ? getAstronomicalHijriDate(activeDate) : null;
   const hijriLine = hijri ? (locale === 'ar' ? hijri.formattedAr : locale === 'en' ? hijri.formattedEn : hijri.formattedFr) : '';
@@ -422,7 +611,7 @@ export default function DynamicSkyBanner({
                       setIsSimulating(false);
                       const now = new Date();
                       setRealTime(now);
-                      setSimMinutes(now.getHours() * 60 + now.getMinutes());
+                      setSimMinutes(minutesOfDayAt(now));
                     }}
                   >
                     {t.backToLive}
@@ -451,8 +640,8 @@ export default function DynamicSkyBanner({
                 id="sim-time-slider"
                 type="range"
                 min="0"
-                max="1439"
-                step="5"
+                max="1440"
+                step="1"
                 value={simMinutes}
                 onChange={(e) => {
                   setIsSimulating(true);
@@ -461,12 +650,24 @@ export default function DynamicSkyBanner({
                 className="sky-time-range"
               />
               <div className="time-markers">
-                <button type="button" onClick={() => { setIsSimulating(true); setSimMinutes(5 * 60); }}>{t.dawn}</button>
-                <button type="button" onClick={() => { setIsSimulating(true); setSimMinutes(7 * 60); }}>{t.sunrise}</button>
-                <button type="button" onClick={() => { setIsSimulating(true); setSimMinutes(13 * 60); }}>{t.noon}</button>
-                <button type="button" onClick={() => { setIsSimulating(true); setSimMinutes(19 * 60); }}>{t.sunset}</button>
-                <button type="button" onClick={() => { setIsSimulating(true); setSimMinutes(21 * 60); }}>{t.dusk}</button>
-                <button type="button" onClick={() => { setIsSimulating(true); setSimMinutes(0); }}>{t.night}</button>
+                {timeMarkers.map((m) => {
+                  const pct = (m.minutes / 1440) * 100;
+                  // Éviter le débordement aux extrémités (0% et 100%)
+                  const translateX = pct <= 1 ? '0%' : pct >= 99 ? '-100%' : '-50%';
+                  return (
+                    <button
+                      key={m.minutes}
+                      type="button"
+                      className={`time-marker-btn ${m.isTop ? 'row-top' : 'row-bottom'}`}
+                      style={{ left: `${pct}%`, transform: `translateX(${translateX})` }}
+                      onClick={() => { setIsSimulating(true); setSimMinutes(m.minutes); }}
+                      title={m.label}
+                    >
+                      <span className="time-marker-tick" />
+                      <span className="time-marker-label">{m.labelShort}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

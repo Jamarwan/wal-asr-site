@@ -5,7 +5,7 @@ import type { Dict } from '@/i18n';
 import type { Locale } from '@/i18n/config';
 import { num } from '@/i18n/config';
 import { getDashDict } from '@/i18n/dashboard';
-import { getSunAltitude } from '@/lib/dynamicBannerWeb';
+import { getSunAltitude } from '@/shared/DynamicBanner';
 import { getMoonView } from '@/shared/moonDisplay';
 import { getAstronomicalHijriDate } from '@/shared/hijriUmmAlQura';
 import { getWeatherConditionDesc, getWindDirectionLabel } from '@/shared/i18n/translations';
@@ -258,6 +258,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
           hideHeader={false}
           hideCitySelector={true}
           hideDate={true}
+          timeZone={place.timeZone}
         />
       </section>
 
