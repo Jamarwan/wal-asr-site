@@ -15,6 +15,7 @@ import {
 } from '@/shared/banners/bannersCatalog';
 import { getMoonView } from '@/shared/moonDisplay';
 import { getAstronomicalHijriDate } from '@/shared/hijriUmmAlQura';
+import { getSunAstronomicalData } from '@/shared/astronomyMetrics';
 
 export type SupportedLocale = 'fr' | 'en' | 'ar';
 
@@ -86,12 +87,12 @@ const I18N_BANNER: Record<SupportedLocale, BannerTranslations> = {
     closeSim: 'Fermer',
     timeOfDay: 'Heure de la journée :',
     sliderHint: 'Glissez pour observer l’aube, le plein jour, le coucher et les étoiles',
-    dawn: '05h (Aube)',
-    sunrise: '07h (Lever)',
-    noon: '13h (Zénith)',
-    sunset: '19h (Coucher)',
-    dusk: '21h (Crépuscule)',
-    night: '00h (Nuit)',
+    dawn: 'Aube',
+    sunrise: 'Lever',
+    noon: 'Zénith',
+    sunset: 'Coucher',
+    dusk: 'Crépuscule',
+    night: 'Nuit',
     landscape: 'Paysage :',
     placeLabel: 'Lieu',
     observationPlace: 'Lieu d’observation :',
@@ -118,12 +119,12 @@ const I18N_BANNER: Record<SupportedLocale, BannerTranslations> = {
     closeSim: 'Close',
     timeOfDay: 'Time of day:',
     sliderHint: 'Slide to observe dawn, daylight, sunset and stars',
-    dawn: '05h (Dawn)',
-    sunrise: '07h (Sunrise)',
-    noon: '13h (Noon)',
-    sunset: '19h (Sunset)',
-    dusk: '21h (Dusk)',
-    night: '00h (Night)',
+    dawn: 'Dawn',
+    sunrise: 'Sunrise',
+    noon: 'Noon',
+    sunset: 'Sunset',
+    dusk: 'Dusk',
+    night: 'Night',
     landscape: 'Landscape:',
     placeLabel: 'Place',
     observationPlace: 'Observation place:',
@@ -150,12 +151,12 @@ const I18N_BANNER: Record<SupportedLocale, BannerTranslations> = {
     closeSim: 'إغلاق',
     timeOfDay: 'الوقت من اليوم:',
     sliderHint: 'حرّك الشريط لمشاهدة الفجر والشروق والزوال والغروب والنجوم',
-    dawn: '05:00 (الفجر)',
-    sunrise: '07:00 (الشروق)',
-    noon: '13:00 (الظهر)',
-    sunset: '19:00 (الغروب)',
-    dusk: '21:00 (الشفق)',
-    night: '00:00 (الليل)',
+    dawn: 'الفجر',
+    sunrise: 'الشروق',
+    noon: 'الزوال',
+    sunset: 'الغروب',
+    dusk: 'الشفق',
+    night: 'الليل',
     landscape: 'المشهد :',
     placeLabel: 'المكان',
     observationPlace: 'مكان الرصد:',
@@ -312,13 +313,114 @@ export default function DynamicSkyBanner({
     return () => clearInterval(timer);
   }, [mounted, isSimulating, minutesOfDayAt]);
 
-  // Calcul de la date active
+  // Conversion d'une chaîne "HH:MM" en minutes de la journée
+  const parseHM = useCallback((timeStr: string | undefined): number | null => {
+    if (!timeStr || !timeStr.includes(':')) return null;
+    const parts = timeStr.split(':');
+    const h = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    if (isNaN(h) || isNaN(m)) return null;
+    return h * 60 + m;
+  }, []);
+
+  // Source de vérité unique pour les calculs astronomiques : wal-asr
+  const sunAstro = useMemo(() => {
+    if (!mounted) return null;
+    const day = getLocationDateParts(realTime, placeTz);
+    // Midi local comme ancre pour les calculs éphémérides du jour
+    const anchorDate = wallTimeToInstant(day.year, day.month, day.day, 12, 0, placeTz);
+    try {
+      return getSunAstronomicalData(activeLat, activeLon, anchorDate, undefined, placeTz);
+    } catch {
+      return null;
+    }
+  }, [mounted, realTime, placeTz, activeLat, activeLon]);
+
+  // Alignement physique de la bannière : repères où le centre du disque solaire atteint alt = 0°
+  // pour que le soleil soit exactement sur l'horizon au lever et au coucher.
+  const visualAlignment = useMemo(() => {
+    if (!mounted || !sunAstro) return null;
+    const day = getLocationDateParts(realTime, placeTz);
+    const noonApprox = wallTimeToInstant(day.year, day.month, day.day, 12, 0, placeTz);
+
+    try {
+      const obs = new Astronomy.Observer(activeLat, activeLon, 0);
+      const transit = Astronomy.SearchHourAngle(Astronomy.Body.Sun, obs, 0, noonApprox);
+      const noonMs = transit ? transit.time.date.getTime() : noonApprox.getTime();
+
+      // Lever : instant précis où le centre du soleil atteint 0° (sur l'horizon)
+      let lo = noonMs - 12 * 3600000, hi = noonMs;
+      for (let i = 0; i < 35; i++) {
+        const mid = (lo + hi) / 2;
+        const eq = Astronomy.Equator(Astronomy.Body.Sun, new Date(mid), obs, true, true);
+        const alt = Astronomy.Horizon(new Date(mid), obs, eq.ra, eq.dec, 'normal').altitude;
+        if (alt < 0) lo = mid; else hi = mid;
+      }
+      const riseMs0 = (lo + hi) / 2;
+
+      // Coucher : instant précis où le centre du soleil atteint 0° (sur l'horizon)
+      lo = noonMs; hi = noonMs + 12 * 3600000;
+      for (let i = 0; i < 35; i++) {
+        const mid = (lo + hi) / 2;
+        const eq = Astronomy.Equator(Astronomy.Body.Sun, new Date(mid), obs, true, true);
+        const alt = Astronomy.Horizon(new Date(mid), obs, eq.ra, eq.dec, 'normal').altitude;
+        if (alt > 0) lo = mid; else hi = mid;
+      }
+      const setMs0 = (lo + hi) / 2;
+
+      return { noonMs, riseMs0, setMs0 };
+    } catch {
+      return null;
+    }
+  }, [mounted, sunAstro, realTime, placeTz, activeLat, activeLon]);
+
+  // Calcul de la date active (en direct ou synchronisée avec le simulateur 24h)
   const activeDate = useMemo(() => {
     if (!isSimulating) return realTime;
-    // Jour civil du LIEU (pas celui du navigateur) + heure choisie au curseur, en heure du lieu
+
     const day = getLocationDateParts(realTime, placeTz);
-    return wallTimeToInstant(day.year, day.month, day.day, Math.floor(simMinutes / 60), Math.floor(simMinutes % 60), placeTz);
-  }, [isSimulating, realTime, simMinutes, placeTz]);
+    const rawInstant = wallTimeToInstant(
+      day.year,
+      day.month,
+      day.day,
+      Math.floor(simMinutes / 60),
+      Math.floor(simMinutes % 60),
+      placeTz
+    );
+
+    if (!visualAlignment || !sunAstro) return rawInstant;
+
+    const riseMin = parseHM(sunAstro.riseStr);
+    const setMin = parseHM(sunAstro.setStr);
+    const noonMin = parseHM(sunAstro.transitStr);
+
+    if (riseMin === null || setMin === null || noonMin === null) return rawInstant;
+
+    const { noonMs, riseMs0, setMs0 } = visualAlignment;
+    const mid00Ms = wallTimeToInstant(day.year, day.month, day.day, 0, 0, placeTz).getTime();
+    const mid24Ms = wallTimeToInstant(day.year, day.month, day.day + 1, 0, 0, placeTz).getTime();
+
+    let targetMs: number;
+    if (simMinutes <= riseMin) {
+      // 00:00 -> Lever officiel : interpolation douce de minuit jusqu'à l'horizon (0°)
+      const t = simMinutes / riseMin;
+      targetMs = mid00Ms + t * (riseMs0 - mid00Ms);
+    } else if (simMinutes <= noonMin) {
+      // Lever officiel -> Zénith : de l'horizon (0°) au zénith
+      const t = (simMinutes - riseMin) / (noonMin - riseMin);
+      targetMs = riseMs0 + t * (noonMs - riseMs0);
+    } else if (simMinutes <= setMin) {
+      // Zénith -> Coucher officiel : du zénith à l'horizon (0°)
+      const t = (simMinutes - noonMin) / (setMin - noonMin);
+      targetMs = noonMs + t * (setMs0 - noonMs);
+    } else {
+      // Coucher officiel -> 24:00 : de l'horizon (0°) à minuit suivant
+      const t = (simMinutes - setMin) / (1440 - setMin);
+      targetMs = setMs0 + t * (mid24Ms - setMs0);
+    }
+
+    return new Date(targetMs);
+  }, [isSimulating, realTime, simMinutes, placeTz, visualAlignment, sunAstro, parseHM]);
 
   // XML source du thème
   const lightXml = useMemo(() => getHomeBannerXml(bannerId), [bannerId]);
@@ -407,109 +509,80 @@ export default function DynamicSkyBanner({
   const altIcon = getAltitudeIcon(altitude);
   const moonInfo = moon ? getMoonPhaseInfo(moon.fraction, moon.isWaxing, t.moonPhases) : null;
 
-  // Calcul direct de l'altitude apparente du centre du soleil vue par l'observateur
-  // (exactement la même formule et source que computeSkyBodies dans skyBodies.ts).
-  // Lorsque cette altitude vaut 0°, le centre du disque solaire est PILE sur l'horizon (y = 375.15).
-  const getBannerSunApparentAlt = useCallback((date: Date, lat: number, lon: number): number => {
-    try {
-      const obs = new Astronomy.Observer(lat, lon, 0);
-      const eq = Astronomy.Equator(Astronomy.Body.Sun, date, obs, true, true);
-      return Astronomy.Horizon(date, obs, eq.ra, eq.dec, 'normal').altitude;
-    } catch {
-      return -30;
-    }
-  }, []);
-
-  // Graduation synchronisée avec la bannière :
-  // Le Lever et le Coucher sont déterminés à l'instant où le centre du disque solaire
-  // est exactement à l'horizon (altitude apparente = 0° dans la bannière).
-  const solarMarkers = useMemo(() => {
-    if (!mounted) return null;
-    const day = getLocationDateParts(realTime, placeTz);
-    const { year, month, day: d } = day;
-
-    try {
-      const obs = new Astronomy.Observer(activeLat, activeLon, 0);
-      const noonApprox = wallTimeToInstant(year, month, d, 12, 0, placeTz);
-      const transit = Astronomy.SearchHourAngle(Astronomy.Body.Sun, obs, 0, noonApprox);
-      const noonMs = transit.time.date.getTime();
-      const noonMin = minutesOfDayAt(transit.time.date);
-
-      // Lever : instant où le centre du disque solaire atteint exactement l'horizon (0°)
-      let lo = noonMs - 12 * 3600000, hi = noonMs;
-      for (let i = 0; i < 35; i++) {
-        const mid = (lo + hi) / 2;
-        const alt = getBannerSunApparentAlt(new Date(mid), activeLat, activeLon);
-        if (alt < 0) lo = mid; else hi = mid;
-      }
-      const riseDate = new Date((lo + hi) / 2);
-      const riseMin = minutesOfDayAt(riseDate);
-
-      // Coucher : instant où le centre du disque solaire atteint exactement l'horizon (0°)
-      lo = noonMs; hi = noonMs + 12 * 3600000;
-      for (let i = 0; i < 35; i++) {
-        const mid = (lo + hi) / 2;
-        const alt = getBannerSunApparentAlt(new Date(mid), activeLat, activeLon);
-        if (alt > 0) lo = mid; else hi = mid;
-      }
-      const setDate = new Date((lo + hi) / 2);
-      const setMin = minutesOfDayAt(setDate);
-
-      // Aube : crépuscule civil du matin (-6° apparent)
-      lo = noonMs - 12 * 3600000; hi = riseDate.getTime();
-      for (let i = 0; i < 35; i++) {
-        const mid = (lo + hi) / 2;
-        const alt = getBannerSunApparentAlt(new Date(mid), activeLat, activeLon);
-        if (alt < -6) lo = mid; else hi = mid;
-      }
-      const dawnDate = new Date((lo + hi) / 2);
-      const dawnMin = minutesOfDayAt(dawnDate);
-
-      // Crépuscule : crépuscule civil du soir (-6° apparent)
-      lo = setDate.getTime(); hi = noonMs + 12 * 3600000;
-      for (let i = 0; i < 35; i++) {
-        const mid = (lo + hi) / 2;
-        const alt = getBannerSunApparentAlt(new Date(mid), activeLat, activeLon);
-        if (alt > -6) lo = mid; else hi = mid;
-      }
-      const duskDate = new Date((lo + hi) / 2);
-      const duskMin = minutesOfDayAt(duskDate);
-
-      const fmt = (m: number) =>
-        `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
-
-      return { dawnMin, riseMin, noonMin, setMin, duskMin, fmt };
-    } catch {
-      return null;
-    }
-  }, [mounted, realTime, placeTz, activeLat, activeLon, minutesOfDayAt, getBannerSunApparentAlt]);
-
-  // Graduation dynamique 24h synchronisée : [label, labelShort, minutes, isTop]
-  // Alternance sur deux rangées (haut/bas) pour supprimer tout chevauchement.
+  // Graduation 24h dynamique calculée à partir des données astronomiques de wal-asr (source de vérité unique)
+  // Alternance stricte sur deux rangées (haut/bas) pour supprimer tout chevauchement.
   const timeMarkers: Array<{ label: string; labelShort: string; minutes: number; isTop: boolean }> = useMemo(() => {
-    const lbl = (key: 'dawn' | 'rise' | 'noon' | 'set' | 'dusk' | 'night', fr: string, en: string, ar: string) =>
-      locale === 'ar' ? ar : locale === 'en' ? en : fr;
-    const fallback = [
-      { label: `00:00 (${lbl('night', 'Nuit', 'Night', 'الليل')})`, labelShort: `00:00 ${lbl('night', 'Nuit', 'Night', 'الليل')}`, minutes: 0, isTop: true },
-      { label: `05:00 (${lbl('dawn', 'Aube', 'Dawn', 'الفجر')})`, labelShort: `05:00 ${lbl('dawn', 'Aube', 'Dawn', 'الفجر')}`, minutes: 5 * 60, isTop: false },
-      { label: `07:00 (${lbl('rise', 'Lever', 'Sunrise', 'الشروق')})`, labelShort: `07:00 ${lbl('rise', 'Lever', 'Sunrise', 'الشروق')}`, minutes: 7 * 60, isTop: true },
-      { label: `13:00 (${lbl('noon', 'Zénith', 'Noon', 'الزوال')})`, labelShort: `13:00 ${lbl('noon', 'Zénith', 'Noon', 'الزوال')}`, minutes: 13 * 60, isTop: false },
-      { label: `19:00 (${lbl('set', 'Coucher', 'Sunset', 'الغروب')})`, labelShort: `19:00 ${lbl('set', 'Coucher', 'Sunset', 'الغروب')}`, minutes: 19 * 60, isTop: true },
-      { label: `21:00 (${lbl('dusk', 'Crépuscule', 'Dusk', 'الشفق')})`, labelShort: `21:00 ${lbl('dusk', 'Crépuscule', 'Dusk', 'الشفق')}`, minutes: 21 * 60, isTop: false },
-      { label: `24:00 (${lbl('night', 'Nuit', 'Night', 'الليل')})`, labelShort: `24:00 ${lbl('night', 'Nuit', 'Night', 'الليل')}`, minutes: 1440, isTop: true },
+    if (!sunAstro) return [];
+
+    const dawnMin = parseHM(sunAstro.twilights?.morning?.civil);
+    const riseMin = parseHM(sunAstro.riseStr);
+    const noonMin = parseHM(sunAstro.transitStr);
+    const setMin = parseHM(sunAstro.setStr);
+    const duskMin = parseHM(sunAstro.twilights?.evening?.civil);
+
+    const markers: Array<{ label: string; labelShort: string; minutes: number; isTop: boolean }> = [
+      {
+        label: `00:00 (${t.night})`,
+        labelShort: `00:00 ${t.night}`,
+        minutes: 0,
+        isTop: true,
+      },
     ];
-    if (!solarMarkers) return fallback;
-    const { dawnMin, riseMin, noonMin, setMin, duskMin, fmt } = solarMarkers;
-    return [
-      { label: `00:00 (${lbl('night', 'Nuit', 'Night', 'الليل')})`, labelShort: `00:00 ${lbl('night', 'Nuit', 'Night', 'الليل')}`, minutes: 0, isTop: true },
-      { label: `${fmt(dawnMin)} (${lbl('dawn', 'Aube', 'Dawn', 'الفجر')})`, labelShort: `${fmt(dawnMin)} ${lbl('dawn', 'Aube', 'Dawn', 'الفجر')}`, minutes: dawnMin, isTop: false },
-      { label: `${fmt(riseMin)} (${lbl('rise', 'Lever', 'Sunrise', 'الشروق')})`, labelShort: `${fmt(riseMin)} ${lbl('rise', 'Lever', 'Sunrise', 'الشروق')}`, minutes: riseMin, isTop: true },
-      { label: `${fmt(noonMin)} (${lbl('noon', 'Zénith', 'Noon', 'الزوال')})`, labelShort: `${fmt(noonMin)} ${lbl('noon', 'Zénith', 'Noon', 'الزوال')}`, minutes: noonMin, isTop: false },
-      { label: `${fmt(setMin)} (${lbl('set', 'Coucher', 'Sunset', 'الغروب')})`, labelShort: `${fmt(setMin)} ${lbl('set', 'Coucher', 'Sunset', 'الغروب')}`, minutes: setMin, isTop: true },
-      { label: `${fmt(duskMin)} (${lbl('dusk', 'Crépuscule', 'Dusk', 'الشفق')})`, labelShort: `${fmt(duskMin)} ${lbl('dusk', 'Crépuscule', 'Dusk', 'الشفق')}`, minutes: duskMin, isTop: false },
-      { label: `24:00 (${lbl('night', 'Nuit', 'Night', 'الليل')})`, labelShort: `24:00 ${lbl('night', 'Nuit', 'Night', 'الليل')}`, minutes: 1440, isTop: true },
-    ];
-  }, [solarMarkers, locale]);
+
+    if (dawnMin !== null && sunAstro.twilights?.morning?.civil) {
+      markers.push({
+        label: `${sunAstro.twilights.morning.civil} (${t.dawn})`,
+        labelShort: `${sunAstro.twilights.morning.civil} ${t.dawn}`,
+        minutes: dawnMin,
+        isTop: false,
+      });
+    }
+
+    if (riseMin !== null && sunAstro.riseStr) {
+      markers.push({
+        label: `${sunAstro.riseStr} (${t.sunrise})`,
+        labelShort: `${sunAstro.riseStr} ${t.sunrise}`,
+        minutes: riseMin,
+        isTop: true,
+      });
+    }
+
+    if (noonMin !== null && sunAstro.transitStr) {
+      markers.push({
+        label: `${sunAstro.transitStr} (${t.noon})`,
+        labelShort: `${sunAstro.transitStr} ${t.noon}`,
+        minutes: noonMin,
+        isTop: false,
+      });
+    }
+
+    if (setMin !== null && sunAstro.setStr) {
+      markers.push({
+        label: `${sunAstro.setStr} (${t.sunset})`,
+        labelShort: `${sunAstro.setStr} ${t.sunset}`,
+        minutes: setMin,
+        isTop: true,
+      });
+    }
+
+    if (duskMin !== null && sunAstro.twilights?.evening?.civil) {
+      markers.push({
+        label: `${sunAstro.twilights.evening.civil} (${t.dusk})`,
+        labelShort: `${sunAstro.twilights.evening.civil} ${t.dusk}`,
+        minutes: duskMin,
+        isTop: false,
+      });
+    }
+
+    markers.push({
+      label: `24:00 (${t.night})`,
+      labelShort: `24:00 ${t.night}`,
+      minutes: 1440,
+      isTop: true,
+    });
+
+    return markers;
+  }, [sunAstro, t, parseHM]);
 
   // Formatage heure
   const formatTimeStr = (totalMin: number) => {
