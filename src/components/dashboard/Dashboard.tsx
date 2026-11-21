@@ -20,6 +20,7 @@ import { HOME_BANNERS, type HomeBannerKey } from '@/shared/banners/bannersCatalo
 import PlacePicker, { type Place } from '../PlacePicker';
 import DashboardBanner from './DashboardBanner';
 import CalendarSection from './CalendarSection';
+import PrayerSection from './PrayerSection';
 import SkyTimesPanel from '@/components/SkyTimesPanel';
 import WeatherCardBlock from '@/components/WeatherCardBlock';
 import { LottieIcon, type AstroLottieName } from '@/components/LottieIcon';
@@ -245,35 +246,33 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
       )}
 
       <section className="card gold dash-ephem-card">
-        <div className="sky-times-section-header" style={{ marginBottom: 16 }}>
-          <h2 className="sky-times-title">{t.prayersTitle}</h2>
-          <span className="sky-times-section-line" aria-hidden />
-        </div>
-        <div className="dash-prayers-grid">
-          {(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((k) => {
-            const isNext = schedule?.next && schedule.next.at.getTime() === schedule.today.times[k].getTime();
-            const prayerName = k === 'dhuhr' && schedule?.today.isFriday ? t.jumuah : t.prayerNames[k];
-            return (
-              <div key={k} className={`sky-times-card sky-times-card--highlight${isNext ? ' is-next-prayer' : ''}`}>
-                <LottieIcon name={PRAYER_LOTTIES[k]} isDark={isDark} size={38} loop />
-                <div className="sky-times-card-info">
-                  <span className="sky-times-card-label" title={isNext ? `${prayerName} (${t.nextPrayer})` : prayerName}>
-                    {prayerName}
-                  </span>
-                  <span className="sky-times-card-value" suppressHydrationWarning>
-                    <span className="ltr">{schedule ? clock(schedule.today.times[k]) : '—'}</span>
-                  </span>
+        <PrayerSection locale={locale} title={t.prayersTitle} lat={place.lat} lon={place.lon} timeZone={place.timeZone} method={method} madhab={madhab} now={skyNow}>
+          <div className="dash-prayers-grid">
+            {(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((k) => {
+              const isNext = schedule?.next && schedule.next.at.getTime() === schedule.today.times[k].getTime();
+              const prayerName = k === 'dhuhr' && schedule?.today.isFriday ? t.jumuah : t.prayerNames[k];
+              return (
+                <div key={k} className={`sky-times-card sky-times-card--highlight${isNext ? ' is-next-prayer' : ''}`}>
+                  <LottieIcon name={PRAYER_LOTTIES[k]} isDark={isDark} size={38} loop />
+                  <div className="sky-times-card-info">
+                    <span className="sky-times-card-label" title={isNext ? `${prayerName} (${t.nextPrayer})` : prayerName}>
+                      {prayerName}
+                    </span>
+                    <span className="sky-times-card-value" suppressHydrationWarning>
+                      <span className="ltr">{schedule ? clock(schedule.today.times[k]) : '—'}</span>
+                    </span>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="sky-times-daylength" style={{ marginTop: 14 }}>
-          <span className="sky-times-daylength-label">{t.qibla}</span>
-          <span className="sky-times-daylength-value" suppressHydrationWarning>
-            <span className="ltr">{schedule ? num(schedule.today.qiblaDeg.toFixed(1), locale) : '—'}</span>{t.qiblaUnit}
-          </span>
-        </div>
+              );
+            })}
+          </div>
+          <div className="sky-times-daylength" style={{ marginTop: 14 }}>
+            <span className="sky-times-daylength-label">{t.qibla}</span>
+            <span className="sky-times-daylength-value" suppressHydrationWarning>
+              <span className="ltr">{schedule ? num(schedule.today.qiblaDeg.toFixed(1), locale) : '—'}</span>{t.qiblaUnit}
+            </span>
+          </div>
+        </PrayerSection>
       </section>
 
       <section className="card gold dash-ephem-card">
