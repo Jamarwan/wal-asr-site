@@ -35,7 +35,7 @@ export default function DashboardBanner({
       } as React.CSSProperties}
     >
       <div className="sky-banner-svg-wrapper" aria-hidden="true" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: cleanXml }} />
-      <div className="sky-card-telemetry">{children}</div>
+      {children}
     </div>
   );
 }

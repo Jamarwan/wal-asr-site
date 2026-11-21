@@ -143,7 +143,38 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
 
   return (
     <div className="dash">
-      <DashboardBanner now={skyNow} lat={place.lat} lon={place.lon} weather={bannerWeather} bannerId={bannerId} />
+      <DashboardBanner now={skyNow} lat={place.lat} lon={place.lon} weather={bannerWeather} bannerId={bannerId}>
+        <div className="banner-overlay-hero">
+          <div className="banner-overlay-header">
+            <span className="banner-overlay-label">{t.nextPrayer}</span>
+            {schedule?.next && (
+              <span className="banner-overlay-time">
+                {t.in} <span className="ltr">{clock(schedule.next.at)}</span>
+              </span>
+            )}
+          </div>
+          <h2 className="banner-overlay-name">{nextName}</h2>
+          <p className="banner-overlay-count">
+            <span className="ltr">{num(remaining, locale)}</span>
+          </p>
+          {schedule?.prev && (
+            <div className="banner-overlay-footer">
+              <div
+                className="banner-overlay-progress"
+                role="progressbar"
+                aria-valuenow={Math.round(schedule.progress * 100)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <span style={{ width: `${schedule.progress * 100}%` }} />
+              </div>
+              <p className="banner-overlay-sub">
+                {t.prayerNames[schedule.prev.key]} – <span className="ltr">{clock(schedule.prev.at)}</span> · <span className="ltr">{num(Math.round(schedule.progress * 100), locale)}%</span> {t.elapsed}
+              </p>
+            </div>
+          )}
+        </div>
+      </DashboardBanner>
 
       <div className="dash-bar">
         <span style={{ fontSize: '0.98rem', color: 'var(--fg)' }}>
@@ -200,23 +231,6 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
           </div>
         </section>
       )}
-
-      <section className="card gold dash-hero">
-        <p className="small muted" style={{ margin: 0 }}>{t.nextPrayer}</p>
-        <h2 className="dash-hero-name">{nextName}</h2>
-        <p className="dash-hero-count"><span className="ltr">{num(remaining, locale)}</span></p>
-        {schedule?.next && <p className="muted" style={{ margin: 0 }}>{t.in} <span className="ltr">{clock(schedule.next.at)}</span></p>}
-        {schedule?.prev && (
-          <>
-            <div className="dash-progress" role="progressbar" aria-valuenow={Math.round(schedule.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-              <span style={{ width: `${schedule.progress * 100}%` }} />
-            </div>
-            <p className="small muted" style={{ margin: 0 }}>
-              {t.prayerNames[schedule.prev.key]} – <span className="ltr">{clock(schedule.prev.at)}</span> · <span className="ltr">{num(Math.round(schedule.progress * 100), locale)}%</span> {t.elapsed}
-            </p>
-          </>
-        )}
-      </section>
 
       <section className="card gold dash-ephem-card">
         <div className="sky-times-section-header" style={{ marginBottom: 16 }}>

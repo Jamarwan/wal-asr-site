@@ -53,3 +53,110 @@
 .sky-times-card.is-next-prayer .sky-times-card-value {
   color: var(--accent);
 }
+
+/* ── Overlay "Prochaine prière" sur la bannière ── */
+.banner-overlay-hero {
+  position: absolute;
+  bottom: clamp(14px, 3.5vw, 30px);
+  inset-inline-start: clamp(16px, 4vw, 40px);
+  z-index: 2;
+  max-width: min(360px, 56%);
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.75));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: auto;
+}
+
+.banner-overlay-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.banner-overlay-label {
+  font-size: clamp(0.72rem, 1.4vw, 0.82rem);
+  font-weight: 600;
+  color: #f2e7d2;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.banner-overlay-time {
+  font-size: clamp(0.75rem, 1.4vw, 0.86rem);
+  color: #f8e8ac;
+  font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.banner-overlay-name {
+  font-size: clamp(1.3rem, 3.2vw, 2.1rem);
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.banner-overlay-count {
+  font-size: clamp(1.7rem, 4.5vw, 2.8rem);
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent, #1fa3bb);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+}
+
+.banner-overlay-footer {
+  margin-top: clamp(4px, 1vw, 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.banner-overlay-progress {
+  width: 100%;
+  max-width: 300px;
+  height: clamp(4px, 0.8vw, 6px);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(248, 232, 172, 0.35);
+  overflow: hidden;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.banner-overlay-progress span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  border-radius: inherit;
+}
+
+.banner-overlay-sub {
+  font-size: clamp(0.68rem, 1.3vw, 0.8rem);
+  color: #f2e7d2;
+  margin: 0;
+  line-height: 1.25;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 520px) {
+  .banner-overlay-hero {
+    max-width: 60%;
+    bottom: 12px;
+    inset-inline-start: 14px;
+    gap: 1px;
+  }
+  .banner-overlay-footer {
+    display: none;
+  }
+}
