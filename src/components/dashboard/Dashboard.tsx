@@ -156,7 +156,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
 
   return (
     <div className="dash">
-      <DashboardBanner now={skyNow} lat={place.lat} lon={place.lon} weather={bannerWeather} bannerId={bannerId}>
+      <DashboardBanner now={skyNow} liveNow={new Date(now)} locale={locale} lat={place.lat} lon={place.lon} weather={bannerWeather} bannerId={bannerId}>
         <div className="banner-overlay-hero">
           <div className="banner-overlay-header">
             <span className="banner-overlay-label">{t.nextPrayer}</span>

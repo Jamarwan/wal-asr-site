@@ -2,6 +2,8 @@
 import { useMemo } from 'react';
 import { computeDynamicBannerState } from '@/shared/DynamicBanner';
 import type { CurrentWeather } from '@/shared/weatherService';
+import SkyBodyReadout from '@/components/SkyBodyReadout';
+import type { Locale } from '@/i18n/config';
 import { getHomeBannerXml, type HomeBannerKey } from '@/shared/banners/bannersCatalog';
 
 /**
@@ -10,9 +12,9 @@ import { getHomeBannerXml, type HomeBannerKey } from '@/shared/banners/bannersCa
  * et par la météo réelle.
  */
 export default function DashboardBanner({
-  now, lat, lon, weather, bannerId = 'bg-1', children,
+  now, lat, lon, weather, bannerId = 'bg-1', children, liveNow, locale,
 }: {
-  now: Date; lat: number; lon: number; weather: CurrentWeather | null; bannerId?: HomeBannerKey; children?: React.ReactNode;
+  now: Date; liveNow?: Date; locale?: Locale; lat: number; lon: number; weather: CurrentWeather | null; bannerId?: HomeBannerKey; children?: React.ReactNode;
 }) {
   const lightXml = useMemo(() => getHomeBannerXml(bannerId), [bannerId]);
   const state = useMemo(
@@ -35,6 +37,7 @@ export default function DashboardBanner({
       } as React.CSSProperties}
     >
       <div className="sky-banner-svg-wrapper" aria-hidden="true" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: cleanXml }} />
+      {locale && <SkyBodyReadout date={liveNow ?? now} lat={lat} lon={lon} locale={locale} />}
       {children}
     </div>
   );

@@ -1,13 +1,14 @@
 'use client';
 // Calculateur de Zakat al-Maal : reprise de ZakatModal de l'application, avec le même code de calcul
 // (src/shared/zakat/*, copié par scripts/sync.mjs) et les mêmes cours (or, argent, devises).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Locale } from '@/i18n/config';
 import { ZAKAT_CURRENCIES, type ZakatCurrency, type ZakatInputs, type ZakatNisabStandard } from '@/shared/zakat/types';
 import { calculateZakat, formatCurrencyAmount } from '@/shared/zakat/zakatCalculator';
 import { fetchLiveZakatRates, getCurrentRatesState, subscribeZakatRates } from '@/shared/zakat/zakatRatesService';
 import { parseZakatAmount } from '@/shared/zakat/parseZakatAmount';
 import { toArabicDigits } from '@/shared/i18n/translations';
+import { currencyForCountry, guessCountryOnDevice } from '@/lib/zakatCurrency';
 import './zakat.css';
 
 const VERSE = {
@@ -34,6 +35,19 @@ export default function ZakatTool({ locale }: { locale: Locale }) {
 
   useEffect(() => subscribeZakatRates(setRates), []);
   useEffect(() => { void fetchLiveZakatRates(); }, []);
+  // Devise par défaut selon le lieu du visiteur (pays vu par le serveur, sinon langue ou fuseau de l'appareil),
+  // sauf si le visiteur a déjà choisi sa devise.
+  const pickedRef = useRef(false);
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      let country: string | null = null;
+      try { country = ((await (await fetch('/api/geo')).json()) as { country: string | null }).country; } catch { /* hors ligne */ }
+      const cur = currencyForCountry(country) ?? currencyForCountry(guessCountryOnDevice());
+      if (cur && !off) setCurrency((c) => (pickedRef.current ? c : cur));
+    })();
+    return () => { off = true; };
+  }, []);
 
   const cfg = ZAKAT_CURRENCIES.find((c) => c.code === currency) ?? ZAKAT_CURRENCIES[0];
   const sym = ar ? cfg.symbolAr || cfg.symbol : cfg.symbol;
@@ -145,7 +159,7 @@ export default function ZakatTool({ locale }: { locale: Locale }) {
 
         <label className="zk-field">
           <span className="zk-sub">{tr('Devise de calcul :', 'Calculation currency:', 'اختر عملة الحساب:')}</span>
-          <select value={currency} onChange={(e) => setCurrency(e.target.value as ZakatCurrency)}>
+          <select value={currency} onChange={(e) => { pickedRef.current = true; setCurrency(e.target.value as ZakatCurrency); }}>
             {ZAKAT_CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>{ar ? c.nameAr : lang === 'en' ? c.nameEn : c.nameFr}</option>
             ))}

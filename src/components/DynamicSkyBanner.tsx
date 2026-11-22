@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import SkyBodyReadout from '@/components/SkyBodyReadout';
 import { usePathname } from 'next/navigation';
 import * as Astronomy from 'astronomy-engine';
 import { computeDynamicBannerState, getSunAltitude } from '@/shared/DynamicBanner';
@@ -654,6 +655,7 @@ export default function DynamicSkyBanner({
             suppressHydrationWarning
             dangerouslySetInnerHTML={{ __html: cleanXml }}
           />
+          {mounted && <SkyBodyReadout date={activeDate} lat={activeLat} lon={activeLon} locale={locale ?? 'fr'} />}
         </div>
 
         {/* Ligne d'informations sous la bannière avec le CTA Simuler le ciel */}
