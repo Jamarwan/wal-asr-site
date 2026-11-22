@@ -249,10 +249,10 @@
   margin: 0;
 }
 
-/* Moteurs scientifiques : grille 2x2 */
+/* Moteurs scientifiques : 2 cartes par ligne */
 .engines-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
 .engine-card {
