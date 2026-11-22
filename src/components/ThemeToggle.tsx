@@ -13,7 +13,12 @@ const NEXT: Record<ThemeMode, ThemeMode> = { auto: 'light', light: 'dark', dark:
 
 export default function ThemeToggle({ locale }: { locale: Locale }) {
   const [mode, setMode] = useState<ThemeMode>('auto');
-  useEffect(() => { setMode(readMode()); }, []);
+  // À chaque montage (changement de langue compris) : relit le choix et réapplique le thème sur <html>.
+  useEffect(() => {
+    const m = readMode();
+    setMode(m);
+    applyMode(m);
+  }, []);
   // En mode auto, suit les changements du système.
   useEffect(() => {
     if (mode !== 'auto') return;
