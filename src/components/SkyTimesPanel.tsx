@@ -6,7 +6,7 @@ import { getMoonAstronomicalData } from '@/shared/astronomyMetrics';
 import { utcOffsetSecondsAt } from '@/shared/timeZoneUtils';
 import { POPULAR_CITIES, type CityPreset, type SupportedLocale } from '@/components/DynamicSkyBanner';
 import { LottieIcon, type AstroLottieName } from '@/components/LottieIcon';
-import { getMoonView, type MoonView } from '@/shared/moonDisplay';
+import { getMoonView } from '@/shared/moonDisplay';
 import { num } from '@/i18n/config';
 import { useIsDark } from '@/lib/theme';
 

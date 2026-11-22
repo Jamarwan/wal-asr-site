@@ -9,7 +9,6 @@ import { getSunAltitude } from '@/shared/DynamicBanner';
 import { getMoonView } from '@/shared/moonDisplay';
 import { getAstronomicalHijriDate } from '@/shared/hijriUmmAlQura';
 import { getAutomatedPrayerProfile } from '@/shared/prayerProfile';
-import { getWeatherConditionDesc, getWindDirectionLabel } from '@/shared/i18n/translations';
 import { METHOD_KEYS, formatClock, todayIso, type MethodKey } from '@/lib/prayer';
 import { buildSchedule, formatCountdown } from '@/lib/schedule';
 import { placeSunMoon } from '@/lib/astro';
@@ -31,8 +30,6 @@ import './dashboard.css';
 const DAKAR: Place = { name: 'Dakar', lat: 14.7167, lon: -17.4677, timeZone: 'Africa/Dakar' };
 type Unit = 'C' | 'F';
 
-const fmtTemp = (c: number, u: Unit) => `${Math.round(u === 'F' ? c * 9 / 5 + 32 : c)}°${u}`;
-
 const PRAYER_LOTTIES: Record<'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha', AstroLottieName> = {
   fajr: 'sunrise',
   sunrise: 'clear-day',
@@ -41,15 +38,6 @@ const PRAYER_LOTTIES: Record<'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 
   maghrib: 'sunset',
   isha: 'clear-night',
 };
-
-function moonPhase(fraction: number, waxing: boolean) {
-  if (fraction < 0.02) return 'new' as const;
-  if (fraction > 0.98) return 'full' as const;
-  if (fraction >= 0.45 && fraction <= 0.55) return waxing ? ('firstQuarter' as const) : ('lastQuarter' as const);
-  if (fraction < 0.5) return waxing ? ('waxingCrescent' as const) : ('waningCrescent' as const);
-  return waxing ? ('waxingGibbous' as const) : ('waningGibbous' as const);
-}
-const PHASE_ICON = { new: '🌑', waxingCrescent: '🌒', firstQuarter: '🌓', waxingGibbous: '🌔', full: '🌕', waningGibbous: '🌖', lastQuarter: '🌗', waningCrescent: '🌘' };
 
 export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
   const t = getDashDict(locale);
@@ -64,7 +52,6 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
   const [weather, setWeather] = useState<LiveWeather | null>(null);
   // Météo du moteur de bannière : même fonction de récupération que l'application (mêmes données, mêmes règles).
   const [bannerWeather, setBannerWeather] = useState<CurrentWeather | null>(null);
-  const [wState, setWState] = useState<'loading' | 'ok' | 'error'>('loading');
   const [editing, setEditing] = useState(false);
   const [autoNote, setAutoNote] = useState('');
 
@@ -87,11 +74,9 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
 
   const loadWeather = useCallback(async () => {
     try {
-      setWState('loading');
       setWeather(await fetchLiveWeather(place.lat, place.lon));
-      setWState('ok');
     } catch {
-      setWState('error');
+      // Ignorer l'erreur réseau
     }
   }, [place.lat, place.lon]);
 
@@ -152,8 +137,6 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
   const hijriLine = sky ? (locale === 'ar' ? sky.hijri.formattedAr : locale === 'en' ? sky.hijri.formattedEn : sky.hijri.formattedFr) : '';
   const nextName = schedule?.next ? t.prayerNames[schedule.next.key] : '—';
   const remaining = schedule?.next ? formatCountdown(schedule.next.at.getTime() - now) : '--:--:--';
-  const phase = sky ? moonPhase(sky.moon.fraction, sky.moon.isWaxing) : 'new';
-  const cond = weather ? getWeatherConditionDesc(weather.conditionCode, locale, weather.isDay) : '';
 
   return (
     <div className="dash">

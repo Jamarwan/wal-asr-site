@@ -4,8 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import SkyBodyReadout from '@/components/SkyBodyReadout';
 import { usePathname } from 'next/navigation';
 import * as Astronomy from 'astronomy-engine';
-import { computeDynamicBannerState, getSunAltitude } from '@/shared/DynamicBanner';
-import { getApparentAltitude } from '@/shared/astronomyPhysics';
+import { computeDynamicBannerState } from '@/shared/DynamicBanner';
 import { fetchCurrentWeather, resolveHourlyWmo, type CurrentWeather } from '@/shared/weatherService';
 import { wmoToOwm } from '@/lib/liveWeather';
 import { getLocationDateParts, wallTimeToInstant } from '@/shared/timeZoneUtils';
@@ -185,36 +184,6 @@ export interface DynamicSkyBannerProps {
   locale?: SupportedLocale;
 }
 
-function getAltitudeIcon(alt: number): string {
-  if (alt > 8) return '☀️';
-  if (alt > 0) return '🌅';
-  if (alt > -6) return '🌆';
-  if (alt > -12) return '🌌';
-  if (alt > -18) return '🔭';
-  return '🌙';
-}
-
-function getMoonPhaseInfo(
-  fraction: number,
-  isWaxing: boolean,
-  dict: BannerTranslations['moonPhases']
-): { name: string; icon: string } {
-  if (fraction < 0.02) return { name: dict.newMoon, icon: '🌑' };
-  if (fraction > 0.98) return { name: dict.fullMoon, icon: '🌕' };
-  if (fraction >= 0.45 && fraction <= 0.55) {
-    return isWaxing
-      ? { name: dict.firstQuarter, icon: '🌓' }
-      : { name: dict.lastQuarter, icon: '🌗' };
-  }
-  if (fraction < 0.5) {
-    return isWaxing
-      ? { name: dict.waxingCrescent, icon: '🌒' }
-      : { name: dict.waningCrescent, icon: '🌘' };
-  }
-  return isWaxing
-    ? { name: dict.waxingGibbous, icon: '🌔' }
-    : { name: dict.waningGibbous, icon: '🌖' };
-}
 
 export default function DynamicSkyBanner({
   children,
@@ -511,13 +480,6 @@ export default function DynamicSkyBanner({
     }
   }, [activeDate, activeLat, activeLon]);
 
-  const altitude = useMemo(
-    () => getSunAltitude(activeDate, activeLat, activeLon),
-    [activeDate, activeLat, activeLon]
-  );
-  const altIcon = getAltitudeIcon(altitude);
-  const moonInfo = moon ? getMoonPhaseInfo(moon.fraction, moon.isWaxing, t.moonPhases) : null;
-
   // Graduation 24h dynamique calculée à partir des données astronomiques de wal-asr (source de vérité unique)
   // Alternance stricte sur deux rangées (haut/bas) pour supprimer tout chevauchement.
   const timeMarkers: Array<{ label: string; labelShort: string; minutes: number; isTop: boolean }> = useMemo(() => {
@@ -600,12 +562,6 @@ export default function DynamicSkyBanner({
     const m = Math.floor(totalMin % 60);
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
   };
-
-  const currentDisplayTime = !mounted
-    ? '--:--'
-    : isSimulating
-      ? formatTimeStr(simMinutes)
-      : realTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: placeTz });
 
   const cleanXml = useMemo(() => {
     return bannerState.xml.replace(/<\?xml[\s\S]*?\?>/gi, '').trim();

@@ -8,6 +8,8 @@ Site web de l'application Android Wal-Asr (horaires de prière, calendrier hégi
 - **Outils web** (`/tools`) : horaires de prière, observation du croissant et calculateur de Zakat.
 - **Zakat** (`/tools/zakat`) : même calcul que l'application (nissâb or ou argent, carats, liquidités, créances, stock, placements, dettes, hawl), avec les cours de l'or, de l'argent et des devises en direct.
 - **Pages de contenu** : télécharger (dernière version via GitHub, badge Obtainium), nouveautés, documentation (avec les études en PDF par langue), ciel, météo, communauté, à propos, confidentialité.
+- **Thème** : clair par défaut, sombre avec fond émeraude, ou automatique selon le système (bouton dans l'en-tête, choix mémorisé).
+- **Polices** : Outfit pour l'interface (comme l'application) et KFGQPC Hafs pour tous les versets.
 - **Technique** : langue choisie selon le navigateur, sitemap, `robots.txt` et flux `feed.xml`.
 
 ## Principe : le site réutilise le code de l'application
@@ -26,6 +28,7 @@ Il copie :
 | --- | --- |
 | Code de calcul (`src/lib/adhan`, `hijri`, `hijriUmmAlQura`, `prayerProfile`, `crescentVisibility`, `zakat/*`, ciel, météo, marées, traductions…) | `src/shared/` |
 | Logos, badges, captures, photos de la Lune | `public/` |
+| Polices Outfit (4 graisses) et KFGQPC Hafs | `public/fonts/` |
 | Notes de version | `public/data/releases.json` |
 
 Deux adaptations sont appliquées pendant la copie, sans toucher au dépôt de l'application. Le script s'arrête avec une erreur claire si l'application a changé et qu'elles ne s'appliquent plus :
@@ -78,6 +81,7 @@ src/components/           en-tête, pied de page, outils web, galeries, ZakatToo
 src/components/dashboard/ tableau de bord : bandeau, calendrier, horaires de prière
 src/lib/                  utilitaires propres au site (releases, seo, stockage, locale…)
 src/shared/               copie synchronisée de l'application (ne pas modifier à la main)
+src/lib/theme.ts          thème clair / sombre / auto (avec ThemeScript et ThemeToggle dans components/)
 src/stubs/                remplaçants web des modules React Native (react-native, async-storage…)
 public/                   marque, captures, Lune, études PDF (public/docs/studies)
 ```

@@ -6,7 +6,7 @@
  * Sections : Hero courant · Métriques rapides · Prévisions 24h · Prévisions 7 jours · Marées
  */
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { WeatherLottieIcon } from '@/components/WeatherLottieIcon';
 import { POPULAR_CITIES, type CityPreset, type SupportedLocale } from '@/components/DynamicSkyBanner';
 
@@ -202,8 +202,7 @@ const DAY_NAMES_FR = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
 const DAY_NAMES_EN = ['Sun.', 'Mon.', 'Tue.', 'Wed.', 'Thu.', 'Fri.', 'Sat.'];
 const DAY_NAMES_AR = ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
 
-function getDayName(dateStr: string, locale: SupportedLocale, todayStr: string, t: WeatherTrans): string {
-  if (dateStr === todayStr) return t.today;
+function getDayName(dateStr: string, locale: SupportedLocale): string {
   const d = new Date(dateStr + 'T12:00:00Z');
   const idx = d.getUTCDay();
   if (locale === 'ar') return DAY_NAMES_AR[idx] ?? '';
@@ -302,7 +301,6 @@ async function fetchWeather(lat: number, lon: number): Promise<CurrentWeather> {
   const dMaxs: number[] = data.daily?.temperature_2m_max ?? [];
   const dMins: number[] = data.daily?.temperature_2m_min ?? [];
   const dPops: number[] = data.daily?.precipitation_probability_max ?? [];
-  const todayStr = dDates[0] ?? '';
 
   const daily: DailyWeather[] = dDates.map((date: string, i: number) => {
     const { code } = wmoToOwm(dWmos[i] ?? 0, true, -1);
@@ -448,13 +446,6 @@ export function WeatherPanel({ locale }: WeatherPanelProps) {
       return '';
     }
   }, [now, weather, locale]);
-
-  const todayStr = useMemo(() => {
-    if (!weather) return '';
-    try {
-      return new Date(now.getTime() + weather.utcOffsetSeconds * 1000).toISOString().slice(0, 10);
-    } catch { return ''; }
-  }, [now, weather]);
 
   return (
     <div className={`weather-panel${isRTL ? ' rtl' : ''}`} dir={isRTL ? 'rtl' : 'ltr'}>
@@ -639,7 +630,7 @@ export function WeatherPanel({ locale }: WeatherPanelProps) {
               <span className="weather-section-label">{t.forecast7d}</span>
               <div className="weather-daily-list">
                 {weather.daily.map((day, idx) => {
-                  const label = getDayName(day.date, locale, todayStr, t);
+                  const label = idx === 0 ? t.today : getDayName(day.date, locale);
                   return (
                     <div key={idx} className={`weather-daily-item${idx === 0 ? ' weather-daily-today' : ''}`}>
                       <span className="weather-daily-day">{label}</span>
