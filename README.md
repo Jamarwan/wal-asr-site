@@ -1,39 +1,94 @@
 # Site web Wal-Asr
 
-Site vitrine en Next.js (App Router), en français, anglais et arabe (RTL), déployé sur Vercel.
+Site web de l'application Android Wal-Asr (horaires de prière, calendrier hégirien, observation du croissant, ciel, météo, Zakat). Il est en français, anglais et arabe (RTL), construit avec Next.js (App Router) et déployé sur Vercel. Licence GPLv3.
 
-## Principe
+## Ce que propose le site
 
-Ce dépôt est autonome. Le site réutilise le code et les images de l'application Wal-Asr, qui reste la source de vérité.
+- **Tableau de bord** (page d'accueil) : bandeau de ciel dynamique, horaires de prière (jour, semaine, mois, année), calendrier hégirien avec saisie d'une date précise et conversion inverse, observation du croissant, météo et Lune.
+- **Outils web** (`/tools`) : horaires de prière, observation du croissant et calculateur de Zakat.
+- **Zakat** (`/tools/zakat`) : même calcul que l'application (nissâb or ou argent, carats, liquidités, créances, stock, placements, dettes, hawl), avec les cours de l'or, de l'argent et des devises en direct.
+- **Pages de contenu** : télécharger (dernière version via GitHub, badge Obtainium), nouveautés, documentation (avec les études en PDF par langue), ciel, météo, communauté, à propos, confidentialité.
+- **Technique** : langue choisie selon le navigateur, sitemap, `robots.txt` et flux `feed.xml`.
 
-- `scripts/sync.mjs` s'exécute avant chaque `dev`, `build` et `typecheck`. Il cherche l'application dans cet ordre :
-  1. `WALASR_APP_PATH`, un dossier local du dépôt de l'application ;
-  2. le dossier parent, si le site est dans le dépôt de l'application (dossier `website/`) ;
-  3. sinon, un clone léger (environ 45 Mo) de `https://github.com/Jamarwan/wal-asr.git`, branche `main`. On change de dépôt ou de branche avec `WALASR_APP_REPO` et `WALASR_APP_REF`.
-- Il copie : le code de calcul (`src/lib/adhan`, `crescentVisibility`, `hijriUmmAlQura`, …) vers `src/shared/`, les logos, badges et captures vers `public/`, et les notes de version vers `public/data/releases.json`. Ces copies sont ignorées par git.
-- Les démos web (horaires, croissant, convertisseur hégirien) utilisent donc exactement les mêmes calculs que l'application.
-- La page Télécharger lit la dernière version via l'API GitHub (rafraîchie toutes les heures) et retombe sur les notes locales si l'API est indisponible.
+## Principe : le site réutilise le code de l'application
+
+L'application Wal-Asr reste la source de vérité. Les démos web utilisent donc exactement les mêmes calculs qu'elle.
+
+`scripts/sync.mjs` s'exécute avant `dev`, `build` et `typecheck` (ou à la main avec `pnpm sync`). Il cherche l'application dans cet ordre :
+
+1. `WALASR_APP_PATH`, un dossier local du dépôt de l'application ;
+2. le dossier parent, si le site est dans le dépôt de l'application (dossier `website/`) ;
+3. sinon, un clone léger de `https://github.com/Jamarwan/wal-asr.git`, branche `main`. On change de dépôt ou de branche avec `WALASR_APP_REPO` et `WALASR_APP_REF`.
+
+Il copie :
+
+| Depuis l'application | Vers le site |
+| --- | --- |
+| Code de calcul (`src/lib/adhan`, `hijri`, `hijriUmmAlQura`, `prayerProfile`, `crescentVisibility`, `zakat/*`, ciel, météo, marées, traductions…) | `src/shared/` |
+| Logos, badges, captures, photos de la Lune | `public/` |
+| Notes de version | `public/data/releases.json` |
+
+Deux adaptations sont appliquées pendant la copie, sans toucher au dépôt de l'application. Le script s'arrête avec une erreur claire si l'application a changé et qu'elles ne s'appliquent plus :
+
+- le disque solaire reste pleinement visible quand son centre est sur l'horizon (règle `sunFade` de `skyBodies.ts`) ;
+- les cours de la Zakat passent par la route du site `/api/zakat-rates` au lieu d'appeler directement gold-api.com et open.er-api.com.
+
+### Fichiers synchronisés : à commiter
+
+Sur Vercel et en CI (`VERCEL` ou `CI` définis), la synchronisation est ignorée et le site utilise les fichiers déjà présents dans le dépôt. **`src/shared/` et les copies dans `public/` doivent donc être commités.** Après un changement dans l'application, lancer `pnpm sync`, vérifier, puis commiter le résultat.
+
+`src/shared/` est entièrement supprimé puis recréé à chaque synchronisation : tout nouveau fichier de l'application utilisé par le site doit être ajouté à la liste dans `scripts/sync.mjs`.
 
 ## Développement
 
+Prérequis : Node.js récent (compatible Next.js 16) et pnpm 9 (`packageManager` du `package.json`).
+
 ```powershell
 pnpm install
-pnpm dev        # http://localhost:3000
-pnpm typecheck
+pnpm dev          # http://localhost:3000
+pnpm typecheck    # synchronise, puis tsc --noEmit
 pnpm build
 ```
+
+Avant de pousser : `pnpm sync && pnpm typecheck && pnpm build`.
+
+## Cours de la Zakat
+
+- La page appelle `/api/zakat-rates?s=XAU|XAG|FX`. La route (`src/app/api/zakat-rates/route.ts`) relaie gold-api.com (or, argent) et open.er-api.com (devises), avec 15 minutes de cache. Cela évite les blocages CORS du navigateur.
+- Les derniers cours sont gardés dans le navigateur (72 h au maximum). Si les cours sont indisponibles, aucun prix approximatif n'est inventé : l'utilisateur peut saisir les prix lui-même.
+- `src/proxy.ts` exclut `/api` de la redirection par langue : toute nouvelle route `api/` fonctionne sans préfixe de langue.
 
 ## Déploiement Vercel
 
 1. Importer ce dépôt dans Vercel (la racine du projet est la racine du dépôt).
-2. Variable d'environnement : `NEXT_PUBLIC_SITE_URL` = l'adresse finale du site (ex. `https://walasr.vercel.app` ou votre domaine).
-3. Pour que le site se mette à jour à chaque version de l'application, créer un Deploy Hook dans Vercel (Settings, Git, Deploy Hooks) et l'appeler à la fin du workflow de publication de l'application :
+2. Variable d'environnement : `NEXT_PUBLIC_SITE_URL` = l'adresse finale du site (par défaut `https://walasr.vercel.app`).
+3. Pour que les notes de version se mettent à jour à chaque version de l'application, créer un Deploy Hook dans Vercel (Settings, Git, Deploy Hooks) et l'appeler à la fin du workflow de publication de l'application :
    `curl -X POST "$VERCEL_DEPLOY_HOOK"` (adresse à stocker dans les secrets du dépôt de l'application).
-   Sans cela, les notes de version attendent le prochain déploiement ; la version affichée sur la page Télécharger, elle, se met à jour toute seule toutes les heures.
+   Sans cela, les notes attendent le prochain déploiement ; la version affichée sur la page Télécharger se met à jour toute seule toutes les heures (API GitHub, avec repli sur les notes locales).
 
 ## Structure
 
-- `src/i18n/` : textes `fr.ts` (référence), `en.ts`, `ar.ts`.
-- `src/app/[lang]/` : pages (accueil, télécharger, fonctionnalités, ciel, widgets, outils, nouveautés, aide, open source, confidentialité).
-- `src/components/` : en-tête, bandeau de ciel dynamique, galeries, outils web.
-- Les boutons Google Play et App Store de la page Télécharger sont inactifs (« Bientôt ») : remplacer par les vrais liens à la publication.
+```
+scripts/sync.mjs          copie depuis l'application (voir plus haut)
+src/proxy.ts              redirection vers /fr, /en ou /ar selon Accept-Language
+src/i18n/                 textes : fr.ts (référence), en.ts, ar.ts, zakat.ts, config.ts
+src/app/[lang]/           pages (accueil, tools, download, changelog, docs, sky, weather, community, about, privacy)
+src/app/api/              routes serveur (zakat-rates)
+src/components/           en-tête, pied de page, outils web, galeries, ZakatTool, StudiesList…
+src/components/dashboard/ tableau de bord : bandeau, calendrier, horaires de prière
+src/lib/                  utilitaires propres au site (releases, seo, stockage, locale…)
+src/shared/               copie synchronisée de l'application (ne pas modifier à la main)
+src/stubs/                remplaçants web des modules React Native (react-native, async-storage…)
+public/                   marque, captures, Lune, études PDF (public/docs/studies)
+```
+
+## Ajouter ou modifier du contenu
+
+- **Textes** : modifier `fr.ts` d'abord (il sert de référence), puis `en.ts` et `ar.ts`. Les trois langues doivent rester alignées.
+- **Nouvelle page** : créer `src/app/[lang]/<chemin>/page.tsx`, utiliser `pageMeta` pour le SEO et ajouter le chemin dans `src/app/sitemap.ts`.
+- **Études PDF** : déposer les fichiers dans `public/docs/studies/` et les déclarer dans `StudiesList.tsx`.
+- **Boutons Google Play et App Store** (page Télécharger) : inactifs tant que l'application n'y est pas publiée. Les remplacer par les vrais liens à la publication.
+
+## Licence
+
+GPLv3, comme l'application.

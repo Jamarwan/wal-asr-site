@@ -21,6 +21,7 @@ import PlacePicker, { type Place } from '../PlacePicker';
 import DashboardBanner from './DashboardBanner';
 import CalendarSection from './CalendarSection';
 import PrayerSection from './PrayerSection';
+import { ZAKAT_PAGE } from '@/i18n/zakat';
 import SkyTimesPanel from '@/components/SkyTimesPanel';
 import WeatherCardBlock from '@/components/WeatherCardBlock';
 import { LottieIcon, type AstroLottieName } from '@/components/LottieIcon';
@@ -308,10 +309,11 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
           <span className="sky-times-section-line" aria-hidden />
         </div>
         <p className="muted" style={{ marginTop: 0, marginBottom: 20 }}>{d.tools.lead}</p>
-        <div className="grid c2">
+        <div className="grid c3">
           {[
             { href: 'prayer-times', ...d.tools.prayer },
             { href: 'crescent', ...d.tools.crescent },
+            { href: 'zakat', ...ZAKAT_PAGE[locale].card },
           ].map((c) => (
             <Link
               key={c.href}

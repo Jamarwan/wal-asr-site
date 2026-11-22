@@ -108,6 +108,26 @@ for (const f of [
 }
 copy('src/lib/i18n/translations.ts', 'src/shared/i18n/translations.ts');
 
+// Zakat : calcul, saisie et cours des métaux (TypeScript pur). Les cours passent par la route du site /api/zakat-rates
+// (même données que l'app : gold-api.com et open.er-api.com), ce qui évite les blocages CORS du navigateur.
+for (const f of ['types', 'parseZakatAmount', 'zakatCalculator', 'zakatRatesService']) {
+  copy(`src/lib/zakat/${f}.ts`, `src/shared/zakat/${f}.ts`);
+}
+{
+  const f = join(site, 'src/shared/zakat/zakatRatesService.ts');
+  let txt = readFileSync(f, 'utf8');
+  const rules = [
+    ["'https://api.gold-api.com/price/XAU'", "'/api/zakat-rates?s=XAU'"],
+    ["'https://api.gold-api.com/price/XAG'", "'/api/zakat-rates?s=XAG'"],
+    ["'https://open.er-api.com/v6/latest/USD'", "'/api/zakat-rates?s=FX'"],
+  ];
+  for (const [from, to] of rules) {
+    if (!txt.includes(from)) throw new Error(`sync : URL ${from} introuvable dans zakatRatesService.ts (l'app a changé) — adapter scripts/sync.mjs et src/app/api/zakat-rates/route.ts`);
+    txt = txt.replace(from, to);
+  }
+  writeFileSync(f, txt);
+}
+
 // Adaptation propre au site : le disque solaire doit Ãªtre pleinement visible quand son centre est sur l'horizon
 // (repÃ¨res Â« Lever Â» / Â« Coucher Â» du simulateur). L'app l'estompe Ã  29 % Ã  0Â° ; le site l'affiche Ã  ~91 %.
 // La rÃ¨gle de l'app (smoothstep jusqu'Ã  0,4Â°) n'est PAS modifiÃ©e dans le dÃ©pÃ´t de l'app.
