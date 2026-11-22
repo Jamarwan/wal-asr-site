@@ -40,11 +40,11 @@ export default function StudiesList({ locale }: { locale: Locale }) {
         {STUDIES.map((s, i) => {
           const href = `/docs/studies/${s.id}.${l}.pdf`;
           return (
-            <article key={s.id} className="card">
+            <article key={s.id} className="card" style={{ display: 'flex', flexDirection: 'column' }}>
               <span className="small muted" style={{ fontWeight: 700 }}>{String(i + 1).padStart(2, '0')}</span>
               <h3>{s[l].t}</h3>
-              <p className="muted" style={{ margin: '0 0 14px' }}>{s[l].d}</p>
-              <p style={{ margin: 0, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+              <p className="muted" style={{ margin: '0 0 14px', flexGrow: 1 }}>{s[l].d}</p>
+              <p style={{ margin: 0, marginTop: 'auto', display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                 <a href={href} target="_blank" rel="noopener" hrefLang={l}>{c.view}</a>
                 <a href={href} download hrefLang={l}>{c.dl}</a>
               </p>
