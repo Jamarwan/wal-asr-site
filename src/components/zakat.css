@@ -40,5 +40,5 @@
 .zk-due p { margin: 0; }
 .zk-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .zk-verse { text-align: center; }
-.zk-ar { font-size: 1.5rem; line-height: 2; margin: 0; }
+.zk-ar { font-family: var(--font-quran); font-size: 1.5rem; line-height: 2.1; margin: 0; }
 @media (max-width: 560px) { .zk-row { grid-template-columns: 1fr; gap: 6px; } .zk-two, .zk-prices { grid-template-columns: 1fr; } }

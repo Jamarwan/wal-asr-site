@@ -46,7 +46,7 @@ function locateApp() {
   const git = (args, cwd) => execFileSync('git', args, { stdio: 'inherit', cwd });
   try {
     git(['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', ref, repo, cache]);
-    git(['sparse-checkout', 'set', '--no-cone', '/src/lib/', '/src/assets/', '/release-notes/', '/assets/*.png', '/assets/*.svg', '/assets/screenshots/', '/assets/badges/'], cache);
+    git(['sparse-checkout', 'set', '--no-cone', '/src/lib/', '/src/assets/', '/release-notes/', '/assets/*.png', '/assets/*.svg', '/assets/screenshots/', '/assets/badges/', '/assets/fonts/', '/android/app/src/main/assets/fonts/'], cache);
     if (!looksLikeApp(cache)) throw new Error('Le dÃ©pÃ´t clonÃ© ne ressemble pas Ã  Wal-Asr.');
     return cache;
   } catch (err) {
@@ -173,6 +173,12 @@ for (const f of ['googleplay.png', 'appstore.png', 'github.png', 'obtainium.png'
   copy(`assets/badges/${f}`, `public/brand/badges/${f}`);
 }
 copy('assets/favicon.png', 'public/icon.png');
+// Police du Coran (King Fahd Complex, Hafs) pour les versets et sourates
+copy('assets/fonts/KFGQPCHafs.ttf', 'public/fonts/KFGQPCHafs.ttf');
+// Police de l'interface (Outfit), mêmes fichiers que l'application
+for (const f of ['Outfit-Regular', 'Outfit-Medium', 'Outfit-SemiBold', 'Outfit-Bold']) {
+  copy(`android/app/src/main/assets/fonts/${f}.ttf`, `public/fonts/${f}.ttf`);
+}
 
 // 3. Captures
 rmSync(join(site, 'public/shots'), { recursive: true, force: true });

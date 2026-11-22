@@ -21,7 +21,7 @@
 }
 
 .surah-asr-arabic {
-  font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+  font-family: var(--font-quran);
   font-size: 1.5rem;
   line-height: 2.3;
   text-align: center;
@@ -181,7 +181,7 @@
 }
 
 .verse-arabic {
-  font-family: 'Amiri', 'Traditional Arabic', serif;
+  font-family: var(--font-quran);
   font-size: 1.35rem;
   line-height: 2.1;
   text-align: center;
@@ -189,7 +189,7 @@
   color: var(--gold-hi);
 }
 .verse-bismillah {
-  font-family: 'Amiri', 'Traditional Arabic', serif;
+  font-family: var(--font-quran);
   font-size: 1.25rem;
   text-align: center;
   direction: rtl;
