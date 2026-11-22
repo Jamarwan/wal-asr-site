@@ -3,6 +3,7 @@ import { getDict } from '@/i18n';
 import { REPO_URL } from '@/i18n/config';
 import { resolveLocale, type PageProps } from '@/lib/locale';
 import { pageMeta } from '@/lib/seo';
+import StudiesList from '@/components/StudiesList';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const l = await resolveLocale(params);
@@ -30,6 +31,8 @@ export default async function Docs({ params }: PageProps) {
             <div className="prose"><p>{f.a}</p></div>
           </details>
         ))}
+        <StudiesList locale={l} />
+
         <h2 style={{ marginTop: 40 }}>{c.refsTitle}</h2>
         <div className="grid c3">
           {c.refs.map((r) => (
