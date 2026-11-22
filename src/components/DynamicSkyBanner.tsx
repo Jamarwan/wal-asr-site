@@ -679,7 +679,6 @@ export default function DynamicSkyBanner({
           <div className="sky-simulator-panel" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
             <div className="simulator-header">
               <div className="simulator-title">
-                <span className="simulator-icon">🌌</span>
                 <h3>{t.simTitle}</h3>
                 <span className="badge-live">{isSimulating ? t.sim24Badge : t.liveBadge}</span>
               </div>

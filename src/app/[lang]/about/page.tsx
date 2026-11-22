@@ -5,6 +5,7 @@ import { APK_URL, REPO_URL } from '@/i18n/config';
 import { resolveLocale, type PageProps } from '@/lib/locale';
 import { pageMeta } from '@/lib/seo';
 import SkyHero from '@/components/SkyHero';
+import AboutAppSections from '@/components/AboutAppSections';
 import { Shot, AppGallery, WidgetGallery } from '@/components/Shots';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -29,6 +30,12 @@ export default async function About({ params }: PageProps) {
         </div>
         <p className="small" style={{ marginTop: 16, opacity: 0.9 }}>{h.freeNote}</p>
       </SkyHero>
+
+      <section className="section" style={{ paddingTop: 36, paddingBottom: 0 }}>
+        <div className="wrap">
+          <AboutAppSections locale={l} />
+        </div>
+      </section>
 
       <section className="section" id="features">
         <div className="wrap">

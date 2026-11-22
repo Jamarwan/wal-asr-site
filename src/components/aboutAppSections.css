@@ -1,0 +1,381 @@
+/* Styles des 4 éléments clés issus de l'application Wal-Asr */
+
+.about-app-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  margin-inline: auto;
+  margin-top: 12px;
+  margin-bottom: 32px;
+}
+
+/* Carte Sourate Al-Asr */
+.surah-asr-card {
+  padding: 26px 28px 20px;
+  border: 2px solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--gold) border-box;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: relative;
+}
+
+.surah-asr-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+  font-size: 1.5rem;
+  line-height: 2.3;
+  text-align: center;
+  direction: rtl;
+  color: #f8e8ac;
+  text-shadow: 0 1px 12px rgba(207, 174, 104, 0.3);
+  margin-bottom: 14px;
+}
+
+.surah-asr-translation {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+  text-align: center;
+  font-style: italic;
+  margin-bottom: 18px;
+  padding-inline: 12px;
+}
+
+.surah-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(207, 174, 104, 0.22);
+  padding-top: 14px;
+  margin-top: 10px;
+}
+
+.surah-card-ref {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #cfae68;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.surah-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-icon-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: rgba(207, 174, 104, 0.12);
+  border: 1px solid rgba(248, 232, 172, 0.35);
+  color: #f8e8ac;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-icon-gold:hover {
+  background: rgba(207, 174, 104, 0.22);
+  border-color: #cfae68;
+  transform: translateY(-1px);
+}
+
+/* Boutons CTA d'accordéons */
+.about-accordion-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(16, 28, 43, 0.95), rgba(11, 19, 30, 0.95));
+  border: 1.5px solid rgba(207, 174, 104, 0.45);
+  color: #f2e7d2;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+}
+.about-accordion-btn:hover {
+  border-color: #f8e8ac;
+  background: linear-gradient(135deg, rgba(20, 36, 56, 0.98), rgba(16, 28, 43, 0.98));
+  box-shadow: 0 6px 22px rgba(207, 174, 104, 0.18);
+}
+.about-accordion-btn.expanded {
+  border-color: #cfae68;
+  background: linear-gradient(135deg, rgba(24, 42, 64, 0.98), rgba(18, 32, 50, 0.98));
+}
+
+.accordion-title-group {
+  display: flex;
+  align-items: center;
+}
+.accordion-chevron {
+  font-size: 0.9rem;
+  color: #cfae68;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.accordion-chevron.open {
+  transform: rotate(180deg);
+}
+
+/* Volet dépliable */
+.about-accordion-content {
+  margin-top: 6px;
+  padding: 24px 28px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1.5px solid rgba(207, 174, 104, 0.35);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: fadeInDown 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.accordion-inner-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #f8e8ac;
+  border-bottom: 1px solid rgba(207, 174, 104, 0.2);
+  padding-bottom: 10px;
+  text-transform: uppercase;
+}
+
+/* Blocs de versets dans les accordéons */
+.verse-box {
+  background: rgba(15, 77, 68, 0.15);
+  border: 1px solid rgba(31, 163, 187, 0.3);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.verse-box.gold-theme {
+  background: rgba(207, 174, 104, 0.08);
+  border-color: rgba(207, 174, 104, 0.3);
+}
+
+.verse-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  font-size: 1.35rem;
+  line-height: 2.1;
+  text-align: center;
+  direction: rtl;
+  color: #f8e8ac;
+}
+.verse-bismillah {
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  font-size: 1.25rem;
+  text-align: center;
+  direction: rtl;
+  color: #cfae68;
+  margin-bottom: 4px;
+}
+.verse-translation {
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--muted);
+  text-align: center;
+}
+.verse-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+.verse-ref {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #cfae68;
+}
+
+/* Blocs d'explications et callouts */
+.callout-box {
+  background: rgba(207, 174, 104, 0.07);
+  border: 1px solid rgba(207, 174, 104, 0.25);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.callout-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #f8e8ac;
+}
+.callout-body {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--fg);
+  margin: 0;
+}
+
+.lead-p {
+  font-size: 0.95rem;
+  line-height: 1.68;
+  color: var(--fg);
+  margin: 0;
+}
+
+/* Moteurs scientifiques : grille 2x2 */
+.engines-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.engine-card {
+  background: rgba(20, 34, 52, 0.65);
+  border: 1px solid rgba(207, 174, 104, 0.2);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: all 0.2s ease;
+}
+.engine-card:hover {
+  background: rgba(26, 44, 68, 0.85);
+  border-color: rgba(207, 174, 104, 0.4);
+}
+.engine-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(207, 174, 104, 0.15);
+  border: 1px solid rgba(207, 174, 104, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+.engine-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.engine-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #f8e8ac;
+  margin: 0;
+}
+.engine-desc {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Cosmologie Coranique */
+.cosmo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cosmo-section:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.cosmo-header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cosmo-section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f8e8ac;
+  margin: 0;
+}
+.bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 8px;
+}
+.bullet-item {
+  display: flex;
+  gap: 10px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.bullet-dot {
+  color: #cfae68;
+  font-weight: bold;
+}
+
+.btn-collapse-bottom {
+  align-self: center;
+  background: transparent;
+  border: none;
+  color: #cfae68;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.2s;
+  margin-top: 10px;
+}
+.btn-collapse-bottom:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .surah-asr-card {
+    padding: 20px 16px 16px;
+  }
+  .surah-asr-arabic {
+    font-size: 1.25rem;
+    line-height: 2.1;
+  }
+  .about-accordion-btn {
+    padding: 14px 16px;
+    font-size: 0.88rem;
+  }
+  .about-accordion-content {
+    padding: 18px 16px;
+  }
+  .engines-grid {
+    grid-template-columns: 1fr;
+  }
+}
