@@ -4,6 +4,7 @@ import { LOCALES, dirOf, isLocale } from '@/i18n/config';
 import { getDict } from '@/i18n';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import ThemeScript from '@/components/ThemeScript';
 import '../globals.css';
 
 export function generateStaticParams() {
@@ -17,7 +18,8 @@ export default async function LangLayout({ children, params }: { children: React
   if (!isLocale(lang)) notFound();
   const d = getDict(lang);
   return (
-    <html lang={lang} dir={dirOf(lang)} data-scroll-behavior="smooth">
+    <html lang={lang} dir={dirOf(lang)} data-scroll-behavior="smooth" data-theme="light" suppressHydrationWarning>
+      <head><ThemeScript /></head>
       <body>
         <a className="skip" href="#main">{d.nav.home}</a>
         <Header locale={lang} />

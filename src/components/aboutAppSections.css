@@ -26,7 +26,7 @@
   line-height: 2.3;
   text-align: center;
   direction: rtl;
-  color: #f8e8ac;
+  color: var(--gold-hi);
   text-shadow: 0 1px 12px rgba(207, 174, 104, 0.3);
   margin-bottom: 14px;
 }
@@ -34,7 +34,7 @@
 .surah-asr-translation {
   font-size: 1rem;
   line-height: 1.65;
-  color: #e2e8f0;
+  color: var(--text-secondary);
   text-align: center;
   font-style: italic;
   margin-bottom: 18px;
@@ -53,7 +53,7 @@
 .surah-card-ref {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #cfae68;
+  color: var(--gold-ink);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -76,13 +76,13 @@
   font-weight: 600;
   background: rgba(207, 174, 104, 0.12);
   border: 1px solid rgba(248, 232, 172, 0.35);
-  color: #f8e8ac;
+  color: var(--gold-hi);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .btn-icon-gold:hover {
   background: rgba(207, 174, 104, 0.22);
-  border-color: #cfae68;
+  border-color: var(--gold-ink);
   transform: translateY(-1px);
 }
 
@@ -94,9 +94,9 @@
   justify-content: space-between;
   padding: 16px 22px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(16, 28, 43, 0.95), rgba(11, 19, 30, 0.95));
+  background: var(--card);
   border: 1.5px solid rgba(207, 174, 104, 0.45);
-  color: #f2e7d2;
+  color: var(--fg);
   cursor: pointer;
   font-size: 0.95rem;
   font-weight: 700;
@@ -105,13 +105,13 @@
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
 }
 .about-accordion-btn:hover {
-  border-color: #f8e8ac;
-  background: linear-gradient(135deg, rgba(20, 36, 56, 0.98), rgba(16, 28, 43, 0.98));
+  border-color: var(--gold-hi);
+  background: var(--bg-2);
   box-shadow: 0 6px 22px rgba(207, 174, 104, 0.18);
 }
 .about-accordion-btn.expanded {
-  border-color: #cfae68;
-  background: linear-gradient(135deg, rgba(24, 42, 64, 0.98), rgba(18, 32, 50, 0.98));
+  border-color: var(--gold-ink);
+  background: var(--card);
 }
 
 .accordion-title-group {
@@ -120,7 +120,7 @@
 }
 .accordion-chevron {
   font-size: 0.9rem;
-  color: #cfae68;
+  color: var(--gold-ink);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .accordion-chevron.open {
@@ -159,7 +159,7 @@
   font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: 0.6px;
-  color: #f8e8ac;
+  color: var(--gold-hi);
   border-bottom: 1px solid rgba(207, 174, 104, 0.2);
   padding-bottom: 10px;
   text-transform: uppercase;
@@ -186,14 +186,14 @@
   line-height: 2.1;
   text-align: center;
   direction: rtl;
-  color: #f8e8ac;
+  color: var(--gold-hi);
 }
 .verse-bismillah {
   font-family: 'Amiri', 'Traditional Arabic', serif;
   font-size: 1.25rem;
   text-align: center;
   direction: rtl;
-  color: #cfae68;
+  color: var(--gold-ink);
   margin-bottom: 4px;
 }
 .verse-translation {
@@ -207,14 +207,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--line);
   padding-top: 8px;
   margin-top: 4px;
 }
 .verse-ref {
   font-size: 0.88rem;
   font-weight: 700;
-  color: #cfae68;
+  color: var(--gold-ink);
 }
 
 /* Blocs d'explications et callouts */
@@ -233,7 +233,7 @@
   gap: 8px;
   font-size: 0.92rem;
   font-weight: 700;
-  color: #f8e8ac;
+  color: var(--gold-hi);
 }
 .callout-body {
   font-size: 0.92rem;
@@ -256,7 +256,7 @@
   gap: 16px;
 }
 .engine-card {
-  background: rgba(20, 34, 52, 0.65);
+  background: var(--card);
   border: 1px solid rgba(207, 174, 104, 0.2);
   border-radius: 12px;
   padding: 18px;
@@ -266,7 +266,7 @@
   transition: all 0.2s ease;
 }
 .engine-card:hover {
-  background: rgba(26, 44, 68, 0.85);
+  background: var(--bg-2);
   border-color: rgba(207, 174, 104, 0.4);
 }
 .engine-icon {
@@ -289,7 +289,7 @@
 .engine-title {
   font-size: 0.96rem;
   font-weight: 700;
-  color: #f8e8ac;
+  color: var(--gold-hi);
   margin: 0;
 }
 .engine-desc {
@@ -305,7 +305,7 @@
   flex-direction: column;
   gap: 14px;
   padding-bottom: 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--line);
 }
 .cosmo-section:last-of-type {
   border-bottom: none;
@@ -319,7 +319,7 @@
 .cosmo-section-title {
   font-size: 1rem;
   font-weight: 700;
-  color: #f8e8ac;
+  color: var(--gold-hi);
   margin: 0;
 }
 .bullet-list {
@@ -336,7 +336,7 @@
   color: var(--muted);
 }
 .bullet-dot {
-  color: #cfae68;
+  color: var(--gold-ink);
   font-weight: bold;
 }
 
@@ -344,7 +344,7 @@
   align-self: center;
   background: transparent;
   border: none;
-  color: #cfae68;
+  color: var(--gold-ink);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;

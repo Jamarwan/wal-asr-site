@@ -662,7 +662,7 @@ export default function DynamicSkyBanner({
         {showControls && (
           <div className="dash-bar" style={{ marginTop: 14 }}>
             <span style={{ fontSize: '0.98rem', color: 'var(--fg)' }}>
-              {t.placeLabel} : <strong style={{ color: 'var(--accent)', fontWeight: 600 }}>{displayCityName}</strong>{dateLine ? ` · ${dateLine}` : ''}{hijriLine ? ' · ' : ''}{hijriLine && <span style={{ color: '#f3e1b6', fontWeight: 600 }}>{hijriLine}</span>}
+              {t.placeLabel} : <strong style={{ color: 'var(--accent)', fontWeight: 600 }}>{displayCityName}</strong>{dateLine ? ` · ${dateLine}` : ''}{hijriLine ? ' · ' : ''}{hijriLine && <span style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>{hijriLine}</span>}
             </span>
             <button
               type="button"

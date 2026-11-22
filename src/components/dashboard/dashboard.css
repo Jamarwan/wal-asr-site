@@ -112,7 +112,7 @@
   margin: 0;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
-  color: var(--accent, #1fa3bb);
+  color: #1fa3bb;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
 }
 

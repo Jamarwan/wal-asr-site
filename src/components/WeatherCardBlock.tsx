@@ -487,7 +487,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone 
               <span className="weather-thermal-val" style={{ fontSize: '1.05rem', fontWeight: 700 }}>
                 {weather.dewPointC}°C
               </span>
-              <span className="weather-thermal-sub" style={{ fontSize: '0.82rem', color: '#34d399', fontWeight: 600 }}>
+              <span className="weather-thermal-sub" style={{ fontSize: '0.82rem', color: 'var(--ok)', fontWeight: 600 }}>
                 · {getDewPointComfort(weather.dewPointC, locale)}
               </span>
             </div>
@@ -512,7 +512,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone 
               <span className="weather-thermal-val" style={{ fontSize: '1.05rem', fontWeight: 700 }}>
                 {weather.soilTemp0cmC !== undefined ? `${weather.soilTemp0cmC}°C` : '—'}
               </span>
-              <span className="weather-thermal-sub" style={{ fontSize: '0.82rem', color: '#cbd5e1', fontWeight: 500 }}>
+              <span className="weather-thermal-sub" style={{ fontSize: '0.82rem', color: 'var(--muted)', fontWeight: 500 }}>
                 · {t.soilSub}
               </span>
             </div>
@@ -618,7 +618,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone 
             <span className="tides-header-title">{appT.tidesTitle}</span>
             <span className="tides-header-meta">
               · {tidesData.stateLabel} · {appT.tidalCoefficient}{' '}
-              <strong style={{ color: '#fbbf24', fontWeight: 800 }}>
+              <strong style={{ color: 'var(--warn)', fontWeight: 800 }}>
                 {isRTL ? toArabicDigits(tidesData.coefficient) : tidesData.coefficient}
               </strong>
             </span>
@@ -692,7 +692,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone 
             <div className="tides-cols-grid">
               {/* Colonne 1 : Marées hautes */}
               <div className="tides-col-card">
-                <div className="tides-col-header" style={{ color: '#34d399' }}>
+                <div className="tides-col-header" style={{ color: 'var(--ok)' }}>
                   <ArrowUpIcon size={14} />
                   <span style={{ color: 'var(--text-primary, #f2e7d2)' }}>{appT.highTidesLabel}</span>
                 </div>
@@ -714,7 +714,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone 
 
               {/* Colonne 2 : Marées basses */}
               <div className="tides-col-card">
-                <div className="tides-col-header" style={{ color: '#38bdf8' }}>
+                <div className="tides-col-header" style={{ color: 'var(--info)' }}>
                   <ArrowDownIcon size={14} />
                   <span style={{ color: 'var(--text-primary, #f2e7d2)' }}>{appT.lowTidesLabel}</span>
                 </div>

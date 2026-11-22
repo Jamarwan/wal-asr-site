@@ -8,6 +8,7 @@ import { POPULAR_CITIES, type CityPreset, type SupportedLocale } from '@/compone
 import { LottieIcon, type AstroLottieName } from '@/components/LottieIcon';
 import { getMoonView, type MoonView } from '@/shared/moonDisplay';
 import { num } from '@/i18n/config';
+import { useIsDark } from '@/lib/theme';
 
 // ─── i18n ────────────────────────────────────────────────────────────────────
 
@@ -294,9 +295,7 @@ export default function SkyTimesPanel({
   const [mounted, setMounted] = useState(false);
   const [now, setNow] = useState<Date>(() => new Date(2026, 0, 1, 12, 0, 0));
   const [city, setCity] = useState<CityPreset>(POPULAR_CITIES[0]);
-  const isDark =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = useIsDark();
 
   useEffect(() => {
     setMounted(true);

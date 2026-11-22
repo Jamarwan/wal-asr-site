@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LOCALES, LOCALE_LABEL, type Locale } from '@/i18n/config';
+import ThemeToggle from './ThemeToggle';
 
 export default function HeaderNav({ locale, items, menuLabel, langLabel }: {
   locale: Locale; items: { href: string; label: string }[]; menuLabel: string; langLabel: string;
@@ -43,6 +44,7 @@ export default function HeaderNav({ locale, items, menuLabel, langLabel }: {
             </Link>
           ))}
         </div>
+        <ThemeToggle locale={locale} />
       </nav>
     </>
   );

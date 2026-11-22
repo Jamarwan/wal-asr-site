@@ -6,37 +6,37 @@
 .zk-live { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .zk-dot { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; }
 .zk-dot.live { background: #10b981; } .zk-dot.cache { background: #3b82f6; }
-.zk-live-text { font-size: .85rem; font-weight: 700; color: #f59e0b; }
-.zk-live-text.live { color: #10b981; } .zk-live-text.cache { color: #3b82f6; }
+.zk-live-text { font-size: .85rem; font-weight: 700; color: var(--warn); }
+.zk-live-text.live { color: var(--ok); } .zk-live-text.cache { color: #3b82f6; }
 .zk-btn { margin-inline-start: auto; min-width: 34px; min-height: 34px; border-radius: 10px; border: 1.5px solid #cfae68; background: var(--bg-2); color: var(--fg); font: inherit; cursor: pointer; }
 .zk-btn:disabled { opacity: .5; cursor: wait; }
 .zk-notice { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(245, 158, 11, .4); background: rgba(245, 158, 11, .1); }
-.zk-notice strong { color: #f59e0b; } .zk-notice p { margin: 6px 0 0; font-size: .9rem; }
-.zk-warn { color: #f59e0b; margin: 0; }
+.zk-notice strong { color: var(--warn); } .zk-notice p { margin: 6px 0 0; font-size: .9rem; }
+.zk-warn { color: var(--warn); margin: 0; }
 .zk-field { display: grid; gap: 6px; }
 .zk-field select, .zk-input input { height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; padding: 0 10px; }
 .zk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .zk-opt { display: grid; gap: 4px; text-align: start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); color: var(--fg); font: inherit; cursor: pointer; }
 .zk-opt span { font-size: .8rem; color: var(--muted); }
-.zk-opt.on { border: 1.5px solid #cfae68; background: var(--emerald); color: var(--cream); } .zk-opt.on span { color: rgba(242, 231, 210, .85); }
+.zk-opt.on { border: 1.5px solid #cfae68; background: var(--opt-on); color: var(--cream); } .zk-opt.on span { color: rgba(242, 231, 210, .85); }
 .zk-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); }
-.zk-prices div { display: grid; gap: 2px; } .zk-prices strong { color: #cfae68; }
+.zk-prices div { display: grid; gap: 2px; } .zk-prices strong { color: var(--gold-ink); }
 .zk-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: .92rem; }
-.zk-check input { margin-top: 3px; accent-color: #cfae68; width: 17px; height: 17px; }
+.zk-check input { margin-top: 3px; accent-color: var(--gold-ink); width: 17px; height: 17px; }
 .zk-manual { display: grid; gap: 8px; }
 .zk-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; align-items: center; }
 .zk-label { font-size: .92rem; }
 .zk-input { display: flex; align-items: center; gap: 8px; }
 .zk-input input { flex: 1; min-width: 0; text-align: end; font-weight: 700; }
 .zk-input input:focus, .zk-field select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.zk-input em { min-width: 26px; font-style: normal; color: #cfae68; font-weight: 700; }
+.zk-input em { min-width: 26px; font-style: normal; color: var(--gold-ink); font-weight: 700; }
 .zk-eq { margin: 4px 0 0; }
 .zk-res-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
 .zk-badge { padding: 5px 12px; border-radius: 999px; font-size: .82rem; font-weight: 800; color: #f2e7d2; }
-.zk-badge.ok { background: #10b981; } .zk-badge.warn { background: #f59e0b; } .zk-badge.info { background: rgba(242, 231, 210, .22); }
+.zk-badge.ok { background: #10b981; } .zk-badge.warn { background: #f59e0b; } .zk-badge.info { background: var(--badge-bg); }
 .zk-line { display: flex; justify-content: space-between; gap: 10px; margin: 0; flex-wrap: wrap; }
 .zk-due { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 14px; border-radius: 14px; background: var(--bg-2); border: 1px solid #cfae68; }
-.zk-due-amount { font-size: clamp(1.6rem, 6vw, 2.2rem); color: #cfae68; font-variant-numeric: tabular-nums; }
+.zk-due-amount { font-size: clamp(1.6rem, 6vw, 2.2rem); color: var(--gold-ink); font-variant-numeric: tabular-nums; }
 .zk-due p { margin: 0; }
 .zk-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .zk-verse { text-align: center; }

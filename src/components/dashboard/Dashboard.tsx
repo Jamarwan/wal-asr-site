@@ -25,6 +25,7 @@ import { ZAKAT_PAGE } from '@/i18n/zakat';
 import SkyTimesPanel from '@/components/SkyTimesPanel';
 import WeatherCardBlock from '@/components/WeatherCardBlock';
 import { LottieIcon, type AstroLottieName } from '@/components/LottieIcon';
+import { useIsDark } from '@/lib/theme';
 import './dashboard.css';
 
 const DAKAR: Place = { name: 'Dakar', lat: 14.7167, lon: -17.4677, timeZone: 'Africa/Dakar' };
@@ -57,6 +58,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
   const [madhab, setMadhab] = usePersistentState<'shafi' | 'hanafi'>('walasr.web.madhab', 'shafi');
   const [unit, setUnit] = usePersistentState<Unit>('walasr.web.unit', 'C');
   const [bannerId, setBannerId] = usePersistentState<HomeBannerKey>('walasr.web.bannerId', 'bg-1');
+  const isDark = useIsDark();
   const [now, setNow] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
   const [weather, setWeather] = useState<LiveWeather | null>(null);
@@ -152,7 +154,6 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
   const remaining = schedule?.next ? formatCountdown(schedule.next.at.getTime() - now) : '--:--:--';
   const phase = sky ? moonPhase(sky.moon.fraction, sky.moon.isWaxing) : 'new';
   const cond = weather ? getWeatherConditionDesc(weather.conditionCode, locale, weather.isDay) : '';
-  const isDark = typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
 
   return (
     <div className="dash">
@@ -191,7 +192,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
 
       <div className="dash-bar">
         <span style={{ fontSize: '0.98rem', color: 'var(--fg)' }}>
-          {t.placeLabel} : <strong style={{ color: 'var(--accent)', fontWeight: 600 }}>{place.name}</strong> · {dateLine} · <span style={{ color: '#f3e1b6', fontWeight: 600 }}>{hijriLine}</span>
+          {t.placeLabel} : <strong style={{ color: 'var(--accent)', fontWeight: 600 }}>{place.name}</strong> · {dateLine} · <span style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>{hijriLine}</span>
         </span>
         <button className="btn btn-ghost dash-btn" type="button" onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
           {editing ? t.close : `${t.change} · ${t.settings}`}
