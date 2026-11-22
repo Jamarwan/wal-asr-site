@@ -155,7 +155,7 @@ table.times tr.next td { color: var(--accent); }
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
 }
 .hero-intro .lead {
-  max-width: 720px;
+  max-width: none;
   color: var(--muted);
   font-size: 1.15rem;
 }
