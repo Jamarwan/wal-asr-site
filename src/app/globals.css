@@ -26,8 +26,8 @@
   --page: #0f4d44; /* fond du site (page, en-tête, pied de page) : émeraude */
   --bg: #0b131e; --bg-2: #101c2b; --card: #122032;
   --fg: #f2e7d2; --muted: #b9bfb6; --text-primary: #f2e7d2; --text-secondary: #d1d5db; --text-muted: #94a3b8;
-  --line: #223149;
-  --accent: #1fa3bb; --accent-fg: #04202a;
+  --line: rgba(207, 174, 104, 0.3);
+  --accent: #cfae68; --accent-fg: #1a1508;
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
   --gold-ink: #cfae68; --gold-hi: #f8e8ac;
   --gold-text-gradient: var(--gold-gradient-h);
@@ -1737,7 +1737,24 @@ table.times tr.next td { color: var(--accent); }
 .banner-bottom strong { font-size: 1.25rem; }
 .banner-bottom span { font-size: .9rem; }
 .dash-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.dash-btn { padding: 6px 14px; font-size: .9rem; color: var(--accent); }
+.dash-btn {
+  padding: 7px 16px;
+  font-size: .92rem;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+  transition: all .2s ease;
+}
+.dash-btn:hover {
+  background: var(--bg-2);
+  border-color: var(--gold-ink);
+  color: var(--gold-hi);
+  transform: translateY(-1px);
+}
 .small-btn { padding: 6px 14px; font-size: .9rem; color: var(--accent); }
 .hero-card { text-align: center; display: grid; gap: 6px; justify-items: center; }
 .hero-name { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0; }
