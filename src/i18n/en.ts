@@ -182,7 +182,7 @@ export const en: Dict = {
   },
   docs: {
     title: 'Help and documentation',
-    lead: 'Answers to common questions and technical documentation.',
+    lead: 'Answers to common questions, studies and technical references.',
     faqTitle: 'Frequently asked questions',
     faq: [
       { q: 'Why install an APK instead of using a store?', a: 'Wal-Asr is currently distributed through GitHub and Obtainium. Google Play and App Store versions are planned.' },
@@ -193,7 +193,7 @@ export const en: Dict = {
       { q: 'What about the poles or high latitudes?', a: 'Dedicated rules are offered (middle of the night, seventh of the night, twilight angle) along with polar circle resolution.' },
       { q: 'Are the Hijri dates official?', a: 'They are computed astronomically using the Umm al-Qura criterion. They may differ by one day from local announcements.' },
     ],
-    refsTitle: 'Technical documentation',
+    refsTitle: 'Technical references',
     refs: [
       { t: 'Prayer times and calendars', d: 'Methods, parameters and conventions.', path: 'DOCUMENTATION_HORAIRES_PRIERE_ET_CALENDRIERS.md' },
       { t: 'Weather and celestial', d: 'Atmospheric models and sky rendering.', path: 'DOCUMENTATION_METEO_ET_CELESTE.md' },

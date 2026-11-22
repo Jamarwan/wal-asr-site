@@ -180,7 +180,7 @@ export const fr = {
   },
   docs: {
     title: 'Aide et documentation',
-    lead: 'Réponses aux questions fréquentes et documentation technique.',
+    lead: 'Réponses aux questions fréquentes, études et références techniques.',
     faqTitle: 'Questions fréquentes',
     faq: [
       { q: 'Pourquoi installer un APK au lieu de passer par un magasin ?', a: 'Wal-Asr est aujourd’hui distribué par GitHub et Obtainium. Des versions Google Play et App Store sont prévues.' },
@@ -191,7 +191,7 @@ export const fr = {
       { q: 'Et près des pôles ou aux hautes latitudes ?', a: 'Des règles dédiées sont proposées (milieu de la nuit, septième de la nuit, angle crépusculaire) ainsi que la résolution des cercles polaires.' },
       { q: 'Les dates hégiriennes sont-elles officielles ?', a: 'Elles sont calculées astronomiquement selon le critère d’Oumm al-Qura. Elles peuvent différer d’un jour des annonces locales.' },
     ],
-    refsTitle: 'Documentation technique',
+    refsTitle: 'Références techniques',
     refs: [
       { t: 'Horaires de prière et calendriers', d: 'Méthodes, paramètres et conventions.', path: 'DOCUMENTATION_HORAIRES_PRIERE_ET_CALENDRIERS.md' },
       { t: 'Météo et céleste', d: 'Modèles atmosphériques et rendu du ciel.', path: 'DOCUMENTATION_METEO_ET_CELESTE.md' },

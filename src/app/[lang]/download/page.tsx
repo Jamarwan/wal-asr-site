@@ -38,7 +38,9 @@ export default async function Download({ params }: PageProps) {
               {date && <p className="muted small">{d.published} {date}{rel.sizeMb ? ` · ${num(rel.sizeMb, l)} MB` : ''}</p>}
               <div className="hero-actions">
                 <a className="btn btn-primary" href={APK_URL}>{d.apk}</a>
-                <a className="btn btn-accent" href={OBTAINIUM_URL}>{d.obtainium}</a>
+                <a href={OBTAINIUM_URL} rel="noopener" aria-label={d.obtainium} title={d.obtainium} style={{ display: 'inline-flex', alignItems: 'center' }}>
+                  <Image src="/brand/badges/obtainium.png" alt={d.obtainium} width={564} height={168} style={{ height: 52, width: 'auto' }} />
+                </a>
               </div>
               <p className="small" style={{ marginTop: 16 }}>
                 <a href={RELEASES_URL} rel="noopener">{d.allVersions}</a>
@@ -60,16 +62,9 @@ export default async function Download({ params }: PageProps) {
       </section>
 
       <section className="section alt">
-        <div className="wrap grid c2">
-          <div>
-            <h2>{d.stepsTitle}</h2>
-            <ol>{d.steps.map((s) => <li key={s} style={{ marginBottom: 8 }}>{s}</li>)}</ol>
-          </div>
-          <div>
-            <h2>{d.obtainiumTitle}</h2>
-            <p>{d.obtainiumText}</p>
-            <a className="btn btn-ghost" style={{ color: 'var(--accent)' }} href={OBTAINIUM_URL}>{d.obtainium}</a>
-          </div>
+        <div className="wrap">
+          <h2>{d.stepsTitle}</h2>
+          <ol>{d.steps.map((s) => <li key={s} style={{ marginBottom: 8 }}>{s}</li>)}</ol>
         </div>
       </section>
 
@@ -84,12 +79,7 @@ export default async function Download({ params }: PageProps) {
             <span aria-disabled="true" style={{ opacity: 0.55, display: 'inline-flex' }}>
               <Image src="/brand/badges/appstore.png" alt={`App Store – ${d.soon}`} width={160} height={54} style={{ height: 44, width: 'auto' }} />
             </span>
-            <span className="badge">
-              <span aria-hidden="true">⏳</span>
-              <span>{d.soon}</span>
-            </span>
           </div>
-          <p className="small muted" style={{ marginTop: 12 }}>{d.android} · {d.ios}</p>
           <p style={{ marginTop: 24 }}><Link href={`/${l}/changelog`}>{getDict(l).nav.changelog} →</Link></p>
         </div>
       </section>

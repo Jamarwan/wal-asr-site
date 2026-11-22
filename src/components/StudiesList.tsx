@@ -24,9 +24,9 @@ const STUDIES = [
 ] as const;
 
 const TXT = {
-  fr: { title: 'Études & Documentation', head: 'ÉTUDES DOCTRINALES & RECHERCHES GNOMONIQUES', intro: 'Documents scientifiques et liturgiques détaillant les fondements scripturaires et gnomoniques de Wal-Asr, à consulter ou télécharger en PDF.', view: 'Consulter le PDF', dl: 'Télécharger', lang: 'Document en français' },
-  en: { title: 'Studies & Documentation', head: 'DOCTRINAL STUDIES & GNOMONIC RESEARCH', intro: 'Scientific and liturgical research papers detailing the scriptural and gnomonic foundations of Wal-Asr, available to read or download as PDF.', view: 'View PDF', dl: 'Download', lang: 'Document in English' },
-  ar: { title: 'الدراسات والتوثيق', head: 'دراسات فقهية وأبحاث مزولية', intro: 'وثائق علمية وشرعية تفصّل الأسس الشرعية والمزولية لتطبيق ولي العصر، للاطلاع أو التنزيل بصيغة PDF.', view: 'عرض PDF', dl: 'تنزيل', lang: 'الوثيقة بالعربية' },
+  fr: { title: 'Études doctrinales', intro: 'Recherches sur les fondements scripturaires et gnomoniques de Wal-Asr, à consulter ou télécharger en PDF.', view: 'Consulter le PDF', dl: 'Télécharger', lang: 'Document en français' },
+  en: { title: 'Doctrinal studies', intro: 'Research on the scriptural and gnomonic foundations of Wal-Asr, available to read or download as PDF.', view: 'View PDF', dl: 'Download', lang: 'Document in English' },
+  ar: { title: 'الدراسات الفقهية', intro: 'أبحاث في الأسس الشرعية والمزولية لتطبيق ولي العصر، للاطلاع أو التنزيل بصيغة PDF.', view: 'عرض PDF', dl: 'تنزيل', lang: 'الوثيقة بالعربية' },
 } as const;
 
 export default function StudiesList({ locale }: { locale: Locale }) {
@@ -35,7 +35,6 @@ export default function StudiesList({ locale }: { locale: Locale }) {
   return (
     <>
       <h2 style={{ marginTop: 40 }}>{c.title}</h2>
-      <p className="muted" style={{ letterSpacing: '.06em', fontSize: '.8rem', fontWeight: 700, margin: '4px 0' }}>{c.head}</p>
       <p className="lead">{c.intro}</p>
       <div className="grid c3">
         {STUDIES.map((s, i) => {
