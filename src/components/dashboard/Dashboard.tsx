@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Dict } from '@/i18n';
 import type { Locale } from '@/i18n/config';
 import { num } from '@/i18n/config';
@@ -12,7 +12,6 @@ import { getAutomatedPrayerProfile } from '@/shared/prayerProfile';
 import { METHOD_KEYS, formatClock, todayIso, type MethodKey } from '@/lib/prayer';
 import { buildSchedule, formatCountdown } from '@/lib/schedule';
 import { placeSunMoon } from '@/lib/astro';
-import { fetchLiveWeather, type LiveWeather } from '@/lib/liveWeather';
 import { fetchCurrentWeather, type CurrentWeather } from '@/shared/weatherService';
 import { usePersistentState } from '@/lib/storage';
 import { HOME_BANNERS, type HomeBannerKey } from '@/shared/banners/bannersCatalog';
@@ -49,7 +48,6 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
   const isDark = useIsDark();
   const [now, setNow] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
-  const [weather, setWeather] = useState<LiveWeather | null>(null);
   // Météo du moteur de bannière : même fonction de récupération que l'application (mêmes données, mêmes règles).
   const [bannerWeather, setBannerWeather] = useState<CurrentWeather | null>(null);
   const [editing, setEditing] = useState(false);
@@ -71,20 +69,6 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
     setMadhab(prof.madhab);
     setAutoNote(locale === 'ar' ? prof.reasonAr : locale === 'en' ? prof.reasonEn : prof.reasonFr);
   };
-
-  const loadWeather = useCallback(async () => {
-    try {
-      setWeather(await fetchLiveWeather(place.lat, place.lon));
-    } catch {
-      // Ignorer l'erreur réseau
-    }
-  }, [place.lat, place.lon]);
-
-  useEffect(() => {
-    loadWeather();
-    const id = setInterval(loadWeather, 15 * 60_000);
-    return () => clearInterval(id);
-  }, [loadWeather]);
 
   useEffect(() => {
     let dead = false;
@@ -186,7 +170,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
         <section className="card" aria-label={t.settings}>
           <PlacePicker
             lang={locale}
-            onPick={(p) => { setPlace(p); setWeather(null); applyProfile(p); }}
+            onPick={(p) => { setPlace(p); applyProfile(p); }}
             labels={{ city: d.prayer.city, placeholder: d.prayer.cityPlaceholder, search: d.prayer.search, myLocation: d.prayer.myLocation, locating: d.prayer.locating, geoDenied: d.prayer.geoDenied, searching: d.prayer.searching, noResult: d.prayer.noResult }}
           />
           <div className="form" style={{ marginTop: 16 }}>

@@ -13,7 +13,6 @@ import {
   getHomeBannerXml,
   type HomeBannerKey,
 } from '@/shared/banners/bannersCatalog';
-import { getMoonView } from '@/shared/moonDisplay';
 import { getAstronomicalHijriDate } from '@/shared/hijriUmmAlQura';
 import { getSunAstronomicalData } from '@/shared/astronomyMetrics';
 
@@ -64,16 +63,6 @@ interface BannerTranslations {
   observationPlace: string;
   myLocation: string;
   locating: string;
-  moonPhases: {
-    newMoon: string;
-    waxingCrescent: string;
-    firstQuarter: string;
-    waxingGibbous: string;
-    fullMoon: string;
-    waningGibbous: string;
-    lastQuarter: string;
-    waningCrescent: string;
-  };
 }
 
 const I18N_BANNER: Record<SupportedLocale, BannerTranslations> = {
@@ -98,16 +87,6 @@ const I18N_BANNER: Record<SupportedLocale, BannerTranslations> = {
     observationPlace: 'Lieu d’observation :',
     myLocation: '📍 Ma position',
     locating: 'Localisation…',
-    moonPhases: {
-      newMoon: 'Nouvelle Lune',
-      waxingCrescent: 'Premier Croissant',
-      firstQuarter: 'Premier Quartier',
-      waxingGibbous: 'Gibbeuse Croissante',
-      fullMoon: 'Pleine Lune',
-      waningGibbous: 'Gibbeuse Décroissante',
-      lastQuarter: 'Dernier Quartier',
-      waningCrescent: 'Dernier Croissant',
-    },
   },
   en: {
     toggleSimulate: 'Simulate sky',
@@ -130,16 +109,6 @@ const I18N_BANNER: Record<SupportedLocale, BannerTranslations> = {
     observationPlace: 'Observation place:',
     myLocation: '📍 My location',
     locating: 'Locating…',
-    moonPhases: {
-      newMoon: 'New Moon',
-      waxingCrescent: 'Waxing Crescent',
-      firstQuarter: 'First Quarter',
-      waxingGibbous: 'Waxing Gibbous',
-      fullMoon: 'Full Moon',
-      waningGibbous: 'Waning Gibbous',
-      lastQuarter: 'Last Quarter',
-      waningCrescent: 'Waning Crescent',
-    },
   },
   ar: {
     toggleSimulate: 'محاكاة السماء',
@@ -162,16 +131,6 @@ const I18N_BANNER: Record<SupportedLocale, BannerTranslations> = {
     observationPlace: 'مكان الرصد:',
     myLocation: '📍 موقعي الحالي',
     locating: 'جارٍ التحديد…',
-    moonPhases: {
-      newMoon: 'محاق',
-      waxingCrescent: 'هلال متزايد',
-      firstQuarter: 'تربيع أول',
-      waxingGibbous: 'أحدب متزايد',
-      fullMoon: 'بدر',
-      waningGibbous: 'أحدب متناقص',
-      lastQuarter: 'تربيع أخير',
-      waningCrescent: 'هلال متناقص',
-    },
   },
 };
 
@@ -470,15 +429,6 @@ export default function DynamicSkyBanner({
       675
     );
   }, [lightXml, activeDate, activeLat, activeLon, bannerWeather]);
-
-  // Données de la Lune
-  const moon = useMemo(() => {
-    try {
-      return getMoonView(activeDate, activeLat, activeLon);
-    } catch {
-      return null;
-    }
-  }, [activeDate, activeLat, activeLon]);
 
   // Graduation 24h dynamique calculée à partir des données astronomiques de wal-asr (source de vérité unique)
   // Alternance stricte sur deux rangées (haut/bas) pour supprimer tout chevauchement.
