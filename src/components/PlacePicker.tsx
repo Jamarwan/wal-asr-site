@@ -61,7 +61,7 @@ export default function PlacePicker({ lang, labels, onPick }: { lang: string; la
         </label>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button className="btn btn-accent" type="submit">{labels.search}</button>
-          <button className="btn btn-ghost" type="button" onClick={locate} style={{ color: 'var(--accent)' }}>{labels.myLocation}</button>
+          <button className="btn btn-ghost btn-ghost-cream-dark" type="button" onClick={locate}>{labels.myLocation}</button>
         </div>
       </form>
       <p className="small muted" role="status" aria-live="polite" style={{ margin: '8px 0 0' }}>{msg}</p>

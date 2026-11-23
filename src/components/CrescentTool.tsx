@@ -51,7 +51,7 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
         <div>
-          <button className="btn btn-accent" type="button" onClick={compute} disabled={!ready || !date}>{t.compute}</button>
+          <button className="btn btn-accent btn-ghost-cream-dark" type="button" onClick={compute} disabled={!ready || !date}>{t.compute}</button>
         </div>
       </div>
 

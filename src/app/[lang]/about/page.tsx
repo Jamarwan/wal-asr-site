@@ -26,7 +26,7 @@ export default async function About({ params }: PageProps) {
         <p className="lead">{h.tagline}</p>
         <div className="hero-actions">
           <a className="btn btn-primary" href={APK_URL}>{h.ctaDownload}</a>
-          <a className="btn btn-ghost" href="#features">{h.ctaFeatures}</a>
+          <a className="btn btn-ghost btn-ghost-petrol" href="#features">{h.ctaFeatures}</a>
         </div>
         <p className="small" style={{ marginTop: 16, opacity: 0.9 }}>{h.freeNote}</p>
       </SkyHero>
@@ -89,7 +89,7 @@ export default async function About({ params }: PageProps) {
           <div>
             <h2>{h.storesTitle}</h2>
             <p>{h.storesText}</p>
-            <Link className="btn btn-ghost" href={`/${l}/download`}>{d.nav.download}</Link>
+            <Link className="btn btn-ghost btn-ghost-petrol" href={`/${l}/download`}>{d.nav.download}</Link>
           </div>
         </div>
       </section>

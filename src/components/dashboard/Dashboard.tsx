@@ -271,7 +271,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
         />
       </section>
 
-      <section className="card gold dash-ephem-card" style={{ marginTop: 24 }}>
+      <section className="card gold dash-ephem-card dash-tools-card" style={{ marginTop: 24 }}>
         <div className="sky-times-section-header" style={{ marginBottom: 16 }}>
           <h2 className="sky-times-title">{d.tools.title}</h2>
           <span className="sky-times-section-line" aria-hidden />
