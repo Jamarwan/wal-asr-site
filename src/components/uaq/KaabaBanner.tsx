@@ -30,7 +30,9 @@ export default function KaabaBanner({
   }, []);
 
   // Le ciel se recalcule toutes les 30 s en direct ; la lecture Soleil/Lune suit la seconde.
-  const skyNow = useMemo(() => (tick === null ? null : new Date(Math.floor(tick / 30000) * 30000)), [tick]);
+  // Identité stable par tranche de 30 s : sinon la bannière entière serait recalculée à chaque seconde.
+  const bucket = tick === null ? null : Math.floor(tick / 30000);
+  const skyNow = useMemo(() => (bucket === null ? null : new Date(bucket * 30000)), [bucket]);
   const liveNow = useMemo(() => (tick === null ? null : new Date(tick)), [tick]);
   const now = simulation ? simulation.date : skyNow;
   if (!now) return <div className="uaq-banner-ph" aria-busy="true" />;

@@ -38,8 +38,9 @@ const makkahDate = (d: Date | null, lang: Locale) => {
   return lang === 'ar' ? toArabicDigits(s) : s;
 };
 const dateSpan = (a: Date, b: Date, lang: Locale) => {
-  const s1 = a.toLocaleDateString(bcp(lang), { day: 'numeric', month: 'short' });
-  const s2 = b.toLocaleDateString(bcp(lang), { day: 'numeric', month: 'short', year: 'numeric' });
+  // Les dates du calendrier sont à midi UTC : on les formate en UTC pour que le jour ne dépende pas du fuseau du visiteur.
+  const s1 = a.toLocaleDateString(bcp(lang), { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const s2 = b.toLocaleDateString(bcp(lang), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   return lang === 'ar' ? `${toArabicDigits(s1)} – ${toArabicDigits(s2)}` : `${s1} – ${s2}`;
 };
 const monthName = (m: HijriMonthSummary, lang: Locale) => (lang === 'ar' ? m.monthNameAr : lang === 'en' ? m.monthNameEn : m.monthNameFr);
@@ -128,12 +129,7 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
 
   return (
     <div className="uaq">
-      <div>
-        <div className="uaq-ref">{t.meccaDatum}</div>
-        <div className="uaq-muted uaq-small ltr">{t.meccaCoords}</div>
-      </div>
-
-      <KaabaObservatory locale={locale} weather={weather} />
+      <KaabaObservatory locale={locale} weather={weather} datum={t.meccaDatum} coords={t.meccaCoords} />
 
       <div className="uaq-annual">
         <h2 className="uaq-h">{t.annualTitle}</h2>

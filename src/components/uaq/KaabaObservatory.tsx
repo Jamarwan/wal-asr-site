@@ -31,7 +31,17 @@ function formatCoord(deg: number, isLat: boolean, rtl: boolean): string {
   return rtl ? toArabicDigits(str) : str;
 }
 
-export default function KaabaObservatory({ locale, weather }: { locale: Locale; weather: CurrentWeather | null }) {
+export default function KaabaObservatory({
+  locale,
+  weather,
+  datum,
+  coords,
+}: {
+  locale: Locale;
+  weather: CurrentWeather | null;
+  datum?: string;
+  coords?: string;
+}) {
   const t = L[locale];
   const rtl = locale === 'ar';
   const dg = (v: string | number) => (rtl ? toArabicDigits(v) : String(v));
@@ -90,7 +100,13 @@ export default function KaabaObservatory({ locale, weather }: { locale: Locale; 
 
   return (
     <div className="uaq-obs">
-      <div className="uaq-row">
+      <div className="uaq-row" style={{ alignItems: 'center' }}>
+        {datum && (
+          <div>
+            <div className="uaq-ref">{datum}</div>
+            {coords && <div className="uaq-muted uaq-small ltr">{coords}</div>}
+          </div>
+        )}
         <span className="uaq-pill"><Icon name="clock" size={12} /><b className="ltr">{rtl ? toArabicDigits(clock) : clock}</b></span>
       </div>
 
