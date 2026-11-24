@@ -5,7 +5,7 @@ import { WeatherLottieIcon } from '@/components/WeatherLottieIcon';
 import type { SupportedLocale } from '@/components/DynamicSkyBanner';
 import { calculateTides, type TidesData } from '@/shared/tidesService';
 import { getTranslation, toArabicDigits, getWeatherConditionDesc } from '@/shared/i18n/translations';
-import { fetchCurrentWeather } from '@/shared/weatherService';
+import { fetchCurrentWeather, convertTemperature } from '@/shared/weatherService';
 
 interface WeatherData {
   tempC: number;
@@ -35,6 +35,8 @@ interface WeatherCardBlockProps {
   locale: SupportedLocale;
   cityName?: string;
   timeZone?: string;
+  /** Unité choisie dans le tableau de bord (°C par défaut). */
+  unit?: 'C' | 'F';
 }
 
 const I18N = {
@@ -340,7 +342,8 @@ function getCloudCoverLabel(pct: number, locale: SupportedLocale): string {
   return locale === 'ar' ? 'ملبد' : locale === 'en' ? 'Overcast' : 'Couvert';
 }
 
-export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone }: WeatherCardBlockProps) {
+export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone, unit = 'C' }: WeatherCardBlockProps) {
+  const tc = (c: number) => Math.round(convertTemperature(c, unit));
   const t = I18N[locale];
   const appT = useMemo(() => getTranslation(locale), [locale]);
   const isRTL = locale === 'ar';
@@ -444,13 +447,13 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone 
         <div className="weather-hero-main">
           <div className="weather-hero-left">
             <div className="weather-hero-temp-row">
-              <span className="weather-hero-temp">{weather.tempC}°</span>
+              <span className="weather-hero-temp">{tc(weather.tempC)}°{unit === 'F' ? 'F' : ''}</span>
               <div className="weather-hero-desc-wrap">
                 <span className="weather-hero-desc">{weather.description}</span>
-                <span className="weather-hero-feels">{t.feelsLike} {weather.feelsLikeC}°C</span>
+                <span className="weather-hero-feels">{t.feelsLike} {tc(weather.feelsLikeC)}°{unit}</span>
                 {weather.minTempC !== undefined && weather.maxTempC !== undefined && (
                   <span className="weather-hero-minmax">
-                    ↓ {weather.minTempC}° / ↑ {weather.maxTempC}°
+                    ↓ {tc(weather.minTempC)}° / ↑ {tc(weather.maxTempC)}°
                   </span>
                 )}
               </div>
@@ -485,7 +488,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone 
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
               <span className="weather-thermal-val" style={{ fontSize: '1.05rem', fontWeight: 700 }}>
-                {weather.dewPointC}°C
+                {tc(weather.dewPointC)}°{unit}
               </span>
               <span className="weather-thermal-sub" style={{ fontSize: '0.82rem', color: 'var(--ok)', fontWeight: 600 }}>
                 · {getDewPointComfort(weather.dewPointC, locale)}
@@ -510,7 +513,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone 
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
               <span className="weather-thermal-val" style={{ fontSize: '1.05rem', fontWeight: 700 }}>
-                {weather.soilTemp0cmC !== undefined ? `${weather.soilTemp0cmC}°C` : '—'}
+                {weather.soilTemp0cmC !== undefined ? `${tc(weather.soilTemp0cmC)}°${unit}` : '—'}
               </span>
               <span className="weather-thermal-sub" style={{ fontSize: '0.82rem', color: 'var(--muted)', fontWeight: 500 }}>
                 · {t.soilSub}

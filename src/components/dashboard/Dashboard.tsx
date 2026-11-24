@@ -268,6 +268,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
           locale={locale}
           cityName={place.name}
           timeZone={place.timeZone}
+          unit={unit}
         />
       </section>
 
