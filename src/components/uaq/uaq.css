@@ -1,0 +1,116 @@
+/* Section « Calcul du mois lunaire · Oumm al-Qura » de /tools/crescent. Utilise les variables de thème (clair / sombre). */
+.uaq-sep { border: 0; border-top: 1px solid var(--line); margin: 40px 0 28px; }
+.uaq { display: grid; gap: 14px; --uaq-gold: var(--gold-ink); }
+.uaq[aria-busy='true'] { min-height: 120px; }
+.uaq p { margin: 0; }
+.uaq button { font: inherit; color: inherit; cursor: pointer; }
+.uaq .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.uaq-muted { color: var(--muted); }
+.uaq-small { font-size: .85rem; }
+.uaq-tiny { font-size: .72rem; line-height: 1.4; margin-top: 6px; color: var(--muted); }
+.uaq-gold { color: var(--uaq-gold); }
+.uaq-cyan { color: var(--cyan); }
+.tone-ok { color: var(--ok); }
+.tone-bad { color: #ef4444; }
+.uaq-hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; width: 100%; }
+
+.uaq-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .8rem; font-weight: 800; letter-spacing: .08em; color: var(--muted); }
+.uaq-flag { border-radius: 3px; object-fit: cover; }
+.uaq-ref { font-weight: 700; }
+.uaq-h { margin: 0; font-size: 1.1rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.uaq-yearrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+
+.uaq-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+
+/* Observatoire */
+.uaq-obs { display: grid; gap: 10px; }
+.uaq-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.uaq-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); font-size: .72rem; }
+.uaq-pill b { font-variant-numeric: tabular-nums; }
+.uaq-banner { border-radius: 16px; overflow: hidden; }
+.uaq-tiles { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 12px 0; }
+.uaq-tile { display: grid; gap: 2px; padding: 0 14px; }
+.uaq-tile:nth-child(2) { grid-column: 3; }
+.uaq-tiles::after { content: ''; grid-column: 2; grid-row: 1; background: var(--line); }
+.uaq-tile-title { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: .9rem; }
+.uaq-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.uaq-coord { font-size: .82rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.uaq-hl { font-weight: 700; font-size: .85rem; }
+.uaq-card { border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 14px; display: grid; gap: 10px; }
+.uaq-card.gold-border-card { padding: 14px; }
+.uaq-hero { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.uaq-temp-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.uaq-temp { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+.uaq-desc { display: grid; gap: 1px; font-size: .85rem; }
+.uaq-metrics { display: flex; gap: 6px; flex-wrap: wrap; }
+.uaq-m { flex: 1 1 80px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 8px; border-radius: 10px; background: var(--tint); font-size: .78rem; color: var(--text-secondary); white-space: nowrap; }
+.uaq-obs-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.uaq-obs-title { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.uaq-rate { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: #ef4444; }
+.uaq-rate.is-excellent { background: #10b981; } .uaq-rate.is-good { background: #06b6d4; } .uaq-rate.is-fair { background: #f59e0b; }
+.uaq-skygrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.uaq-sky { display: grid; gap: 4px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--tint); }
+.uaq-sky-l { display: inline-flex; align-items: center; gap: 5px; font-size: .7rem; color: var(--muted); }
+.uaq-sky b { font-size: .95rem; }
+
+/* Mois */
+.uaq-ribbon { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+.uaq-mpill { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 14px; border: 1.5px solid var(--uaq-gold); background: var(--badge-bg); color: var(--badge-fg); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.uaq-mpill.is-cur .uaq-mname { font-weight: 800; }
+.uaq-mpill.is-sel { background: var(--cream, #f2e7d2); color: var(--badge-bg); font-weight: 800; }
+.uaq-cdot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+.uaq-selhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.uaq-selname { font-size: 1.15rem; font-weight: 800; color: var(--ok); }
+.uaq-relig { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--uaq-gold); background: rgba(245, 158, 11, .1); color: var(--warn); font-size: .85rem; }
+.uaq-exam { display: flex; align-items: center; gap: 8px; color: var(--ok); }
+.uaq-exam b { color: var(--fg); }
+
+/* Cellules de l'examen du 29ᵉ jour */
+.uaq-cells { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.uaq-cell { display: grid; gap: 6px; text-align: start; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+.uaq-cell-top { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--text-secondary); }
+.uaq-cell-l { flex: 1; }
+.uaq-cell-v { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.uaq-cell.tone-gold .uaq-cell-top svg { color: var(--uaq-gold); }
+.uaq-cell.tone-cyan .uaq-cell-top svg { color: var(--cyan); }
+.uaq-cell.tone-ok .uaq-cell-top svg, .uaq-cell.tone-ok .uaq-cell-v { color: var(--ok); }
+.uaq-cell.tone-bad .uaq-cell-top svg, .uaq-cell.tone-bad .uaq-cell-v { color: #ef4444; }
+
+/* Conditions, verdict, audit */
+.uaq-conds { gap: 0; }
+.uaq-cond { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .92rem; }
+.uaq-verdict { gap: 8px; }
+.uaq-verdict.is-29 { background: color-mix(in srgb, #10b981 10%, var(--card)); }
+.uaq-verdict.is-30 { background: color-mix(in srgb, #f59e0b 10%, var(--card)); }
+.uaq-vdesc { font-weight: 600; }
+.uaq-next, .uaq-audit { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .85rem; }
+.api-ok { color: var(--ok); } .api-warn { color: var(--uaq-gold); } .api-off { color: var(--muted); }
+
+/* Boutons repliables, tableau, explication */
+.uaq-toggle { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--uaq-gold); background: var(--card); color: var(--ok); font-weight: 700; text-align: start; }
+.uaq-toggle span { flex: 1; }
+.uaq-toggle svg:last-child { color: var(--uaq-gold); }
+.uaq-table { display: grid; }
+.uaq-tr { display: grid; grid-template-columns: 1.6fr .6fr .6fr 1fr; gap: 6px; align-items: center; padding: 8px 6px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: start; font-size: .85rem; width: 100%; }
+.uaq-th { font-size: .7rem; color: var(--muted); font-weight: 700; cursor: default; }
+button.uaq-tr:hover { background: var(--tint); }
+.uaq-tr.is-cur { background: color-mix(in srgb, var(--ok) 8%, transparent); }
+.uaq-tr.is-sel { background: color-mix(in srgb, var(--ok) 16%, transparent); font-weight: 700; }
+.uaq-st { justify-self: start; padding: 2px 8px; border-radius: 999px; border: 1px solid; font-size: .68rem; font-weight: 700; white-space: nowrap; }
+.uaq-st.st-past { color: #10b981; border-color: #10b981; background: rgba(16, 185, 129, .12); }
+.uaq-st.st-current { color: var(--ok); border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.uaq-st.st-upcoming { color: #3b82f6; border-color: #3b82f6; background: rgba(59, 130, 246, .12); }
+.uaq-exp { gap: 10px; }
+.uaq-exp h3 { margin: 0; }
+.uaq-exp p { color: var(--text-secondary); line-height: 1.7; }
+.uaq-rules { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); display: grid; gap: 6px; }
+.uaq-rules p { color: var(--ok); font-weight: 700; }
+.uaq-court { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ok) 6%, transparent); }
+.uaq-court-h { display: flex; align-items: center; gap: 8px; color: var(--ok); }
+.uaq-pillars { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+.uaq-pillars p { color: var(--fg); }
+
+@media (max-width: 560px) {
+  .uaq-skygrid { grid-template-columns: 1fr; }
+  .uaq-tr { grid-template-columns: 1.4fr .5fr .5fr 1fr; font-size: .78rem; }
+}

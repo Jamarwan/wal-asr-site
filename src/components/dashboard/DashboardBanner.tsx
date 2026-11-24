@@ -12,11 +12,11 @@ import { getHomeBannerXml, type HomeBannerKey } from '@/shared/banners/bannersCa
  * et par la météo réelle.
  */
 export default function DashboardBanner({
-  now, lat, lon, weather, bannerId = 'bg-1', children, liveNow, locale,
+  now, lat, lon, weather, bannerId = 'bg-1', children, liveNow, locale, xml, hideReadout,
 }: {
-  now: Date; liveNow?: Date; locale?: Locale; lat: number; lon: number; weather: CurrentWeather | null; bannerId?: HomeBannerKey; children?: React.ReactNode;
+  xml?: string; hideReadout?: boolean; now: Date; liveNow?: Date; locale?: Locale; lat: number; lon: number; weather: CurrentWeather | null; bannerId?: HomeBannerKey; children?: React.ReactNode;
 }) {
-  const lightXml = useMemo(() => getHomeBannerXml(bannerId), [bannerId]);
+  const lightXml = useMemo(() => xml ?? getHomeBannerXml(bannerId), [xml, bannerId]);
   const state = useMemo(
     () => computeDynamicBannerState(lightXml, now, lat, lon, weather, null, null, null, -175, 675),
     [lightXml, now, lat, lon, weather],
@@ -37,7 +37,7 @@ export default function DashboardBanner({
       } as React.CSSProperties}
     >
       <div className="sky-banner-svg-wrapper" aria-hidden="true" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: cleanXml }} />
-      {locale && <SkyBodyReadout date={liveNow ?? now} lat={lat} lon={lon} locale={locale} />}
+      {locale && !hideReadout && <SkyBodyReadout date={liveNow ?? now} lat={lat} lon={lon} locale={locale} />}
       {children}
     </div>
   );

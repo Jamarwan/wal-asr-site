@@ -5,6 +5,7 @@ import type { Locale } from '@/i18n/config';
 import { num } from '@/i18n/config';
 import { calculateCrescentVisibility, calculateKaabaCrescentVisibility, type CrescentVisibilityResult } from '@shared/crescentVisibility';
 import { todayIso, formatClock } from '@/lib/prayer';
+import UmmAlQuraSection from './uaq/UmmAlQuraSection';
 import PlacePicker, { type Place } from './PlacePicker';
 
 export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict }) {
@@ -38,6 +39,8 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
 
   return (
     <div>
+      <UmmAlQuraSection locale={locale} />
+      <hr className="uaq-sep" />
       <div className="form">
         <label>
           {t.mecca} / {t.custom}

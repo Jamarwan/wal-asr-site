@@ -93,6 +93,8 @@ for (const f of [
   'ephemeris',
   'astronomyMetrics',
   'tidesService',
+  // Calcul du mois lunaire Oumm al-Qura et observatoire de la Kaaba (page /tools/crescent)
+  'hijriSyncService',
 ]) {
   copy(`src/lib/${f}.ts`, `src/shared/${f}.ts`);
 }
@@ -106,6 +108,19 @@ for (const f of [
   }
 }
 copy('src/lib/i18n/translations.ts', 'src/shared/i18n/translations.ts');
+
+// Textes de la carte Oumm al-Qura : extraits tels quels de l'application (bloc « const TEXTS = {...} »), pour ne pas les dupliquer.
+{
+  const src = readFileSync(join(repo, 'src/components/SaudiUmmAlQuraCard.tsx'), 'utf8');
+  const start = src.indexOf('const TEXTS = {');
+  const end = src.indexOf('\nfunction formatMakkahClock');
+  if (start < 0 || end < 0 || end < start) throw new Error('sync : bloc TEXTS introuvable dans SaudiUmmAlQuraCard.tsx (l\'app a changé) — adapter scripts/sync.mjs');
+  const block = src.slice(start + 'const TEXTS = '.length, end).trim();
+  writeFileSync(
+    join(site, 'src/shared/ummAlQuraTexts.ts'),
+    `// Généré par scripts/sync.mjs depuis SaudiUmmAlQuraCard.tsx : ne pas modifier à la main.\nimport { toArabicDigits } from './i18n/translations';\n\nexport const UAQ_TEXTS = ${block}\n`,
+  );
+}
 
 // Zakat : calcul, saisie et cours des métaux (TypeScript pur). Les cours passent par la route du site /api/zakat-rates
 // (même données que l'app : gold-api.com et open.er-api.com), ce qui évite les blocages CORS du navigateur.
@@ -142,7 +157,7 @@ for (const f of ['types', 'parseZakatAmount', 'zakatCalculator', 'zakatRatesServ
 
 // 2. Modèles SVG de la bannière
 mkdirSync(join(site, 'src/shared/banners'), { recursive: true });
-for (const f of ['bannerBg1Svg', 'bannerSvg', 'bannerBg3Svg', 'bannerBg4Svg', 'bannersCatalog']) {
+for (const f of ['bannerBg1Svg', 'bannerSvg', 'bannerBg3Svg', 'bannerBg4Svg', 'bannerBg5Svg', 'bannersCatalog']) {
   copy(`src/assets/${f}.ts`, `src/shared/banners/${f}.ts`);
 }
 
@@ -172,6 +187,7 @@ for (const f of ['googleplay.png', 'appstore.png', 'github.png', 'obtainium.png'
   copy(`assets/badges/${f}`, `public/brand/badges/${f}`);
 }
 copy('assets/favicon.png', 'public/icon.png');
+copy('src/assets/flag_saudi.png', 'public/brand/flag_saudi.png');
 // Police du Coran (King Fahd Complex, Hafs) pour les versets et sourates
 copy('assets/fonts/KFGQPCHafs.ttf', 'public/fonts/KFGQPCHafs.ttf');
 // Police de l'interface (Outfit), mêmes fichiers que l'application
