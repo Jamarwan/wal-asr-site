@@ -7,12 +7,21 @@ import { fetchOnlineUmmAlQuraVerification, getCachedHijriVerification, type Hijr
 import { UAQ_TEXTS } from '@/shared/ummAlQuraTexts';
 import KaabaObservatory from './KaabaObservatory';
 import Icon from './Icon';
+import KaabaBanner from './KaabaBanner';
+import useKaabaWeather from './useKaabaWeather';
 import './uaq.css';
 
 const HEAD = {
   fr: { top: 'CALCUL DU MOIS LUNAIRE ·', name: 'OUMM AL-QURA', year: 'Année hégirienne active :', days: 'jours', day: 'jours', first: '1er', note: 'Ce critère est calendaire : il ne dit pas que le croissant sera visible à l’œil nu. Pour la visibilité, voir le calculateur plus bas.' },
   en: { top: 'LUNAR MONTH CALCULATION ·', name: 'UMM AL-QURA', year: 'Active Hijri Year:', days: 'days', day: 'days', first: '1st', note: 'This criterion is calendar-based: it does not mean the crescent will be visible to the naked eye. For visibility, see the calculator below.' },
   ar: { top: 'حساب بداية الشهر القمري ·', name: 'تقويم أم القرى', year: 'السنة الهجرية النشطة :', days: 'يوماً', day: 'يوماً', first: '١', note: 'هذا المعيار تقويمي: لا يعني أن الهلال سيكون مرئيًا بالعين المجردة. لمعرفة إمكانية الرؤية، انظر الحاسبة أدناه.' },
+} as const;
+
+type AstroEvent = 'conjunction' | 'sunset' | 'moonset' | 'lag';
+const EV = {
+  fr: { conjunction: ['Conjonction géocentrique', 'Alignement Soleil-Lune'], sunset: ['Coucher du soleil à La Mecque', 'Soleil à l’horizon (0°)'], moonset: ['Coucher de la lune à La Mecque', 'Lune à l’horizon (0°)'], lag: ['Durée de présence (المكث)', 'Position du croissant au coucher du soleil'] },
+  en: { conjunction: ['Geocentric Conjunction', 'Sun-Moon Alignment'], sunset: ['Sunset in Makkah', 'Sun at Horizon (0°)'], moonset: ['Moonset in Makkah', 'Moon at Horizon (0°)'], lag: ['Moon Lag Time', 'Crescent position at sunset'] },
+  ar: { conjunction: ['الاقتران المركزي', 'محاذاة الشمس والقمر'], sunset: ['غروب الشمس بمكة', 'الشمس في الأفق (٠°)'], moonset: ['غروب القمر بمكة', 'القمر في الأفق (٠°)'], lag: ['مدة المكث', 'موقع الهلال عند غروب الشمس'] },
 } as const;
 
 const makkahClock = (d: Date | null, lang: Locale) => {
@@ -46,6 +55,8 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
   const [tableOpen, setTableOpen] = useState(false);
   const [expOpen, setExpOpen] = useState(false);
   const [selIdx, setSelIdx] = useState<number | null>(null);
+  const [event, setEvent] = useState<AstroEvent | null>(null);
+  const weather = useKaabaWeather();
   const ribbon = useRef<HTMLDivElement>(null);
 
   useEffect(() => setToday(new Date()), []);
@@ -84,6 +95,18 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
   const lagFmt = dg(lagAbs);
   const lagStr = crit ? `${crit.lagMinutes > 0 ? '+' : '-'}${lagFmt}` : '';
 
+  // Événement affiché sur la bannière de simulation : heure, titre et sous-titre.
+  const sim = useMemo(() => {
+    if (!crit || !event) return null;
+    const dates: Record<AstroEvent, Date | null> = { conjunction: crit.conjunctionDate, sunset: crit.sunsetMecca, moonset: crit.moonsetMecca, lag: crit.sunsetMecca };
+    const tail: Record<AstroEvent, string> = {
+      conjunction: makkahClock(crit.conjunctionDate, locale), sunset: makkahClock(crit.sunsetMecca, locale), moonset: makkahClock(crit.moonsetMecca, locale),
+      lag: `${lagStr} ${rtl ? 'د' : 'min'}`,
+    };
+    const [a, b] = EV[locale][event];
+    return { date: dates[event] ?? crit.sunsetMecca, title: `${a} · ${tail[event]}`, subtitle: `${b} · ${makkahDate(crit.sunsetMecca, locale)}` };
+  }, [crit, event, locale, lagStr, rtl]);
+
   if (!overview || !month || !crit) return <div className="uaq" aria-busy="true" />;
 
   const is29 = crit.daysInMonth === 29;
@@ -92,9 +115,9 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
   const nextName = locale === 'ar' ? nextMeta?.ar : locale === 'en' ? nextMeta?.en : nextMeta?.fr;
   const religious = locale === 'ar' ? month.authorityAudit.religiousSignificanceAr : locale === 'en' ? month.authorityAudit.religiousSignificanceEn : month.authorityAudit.religiousSignificanceFr;
   const statusLabel = (s: string) => (s === 'current' ? t.statusCurrent : s === 'past' ? t.statusPast : t.statusUpcoming);
-  const pick = (m: HijriMonthSummary) => setSelIdx(m.monthIndex);
+  const pick = (m: HijriMonthSummary) => { setSelIdx(m.monthIndex); setEvent(null); };
 
-  const cells: { key: string; icon: string; label: string; value: string; tone: string }[] = [
+  const cells: { key: AstroEvent; icon: string; label: string; value: string; tone: string }[] = [
     { key: 'conjunction', icon: 'sparkles', label: t.conjunctionLabel, value: makkahClock(crit.conjunctionDate, locale), tone: 'gold' },
     { key: 'sunset', icon: 'sunset', label: t.sunsetMeccaLabel, value: makkahClock(crit.sunsetMecca, locale), tone: 'gold' },
     { key: 'moonset', icon: 'moon', label: t.moonsetMeccaLabel, value: makkahClock(crit.moonsetMecca, locale), tone: 'cyan' },
@@ -110,7 +133,7 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
         <div className="uaq-muted uaq-small ltr">{t.meccaCoords}</div>
       </div>
 
-      <KaabaObservatory locale={locale} />
+      <KaabaObservatory locale={locale} weather={weather} />
 
       <div className="uaq-annual">
         <h2 className="uaq-h">{t.annualTitle}</h2>
@@ -151,12 +174,13 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
         <div className="uaq-exam"><Icon name="activity" size={14} /><b>{t.monthExamTitle}</b></div>
         <p className="uaq-muted uaq-small">{t.monthExamSub} · {makkahDate(crit.sunsetMecca, locale)}</p>
       </div>
+      <div className="uaq-simbanner"><KaabaBanner locale={locale} weather={weather} simulation={sim} onLive={() => setEvent(null)} /></div>
       <div className="uaq-cells">
         {cells.map((c) => (
-          <div key={c.key} className={`uaq-cell tone-${c.tone}`}>
-            <span className="uaq-cell-top"><Icon name={c.icon} size={13} /><span className="uaq-cell-l">{c.label}</span></span>
+          <button key={c.key} type="button" className={`uaq-cell tone-${c.tone}${event === c.key ? ' is-on' : ''}`} aria-pressed={event === c.key} onClick={() => setEvent((p) => (p === c.key ? null : c.key))}>
+            <span className="uaq-cell-top"><Icon name={c.icon} size={13} /><span className="uaq-cell-l">{c.label}</span>{event === c.key && <Icon name="eye" size={12} />}</span>
             <b className="uaq-cell-v ltr">{c.value}</b>
-          </div>
+          </button>
         ))}
       </div>
 

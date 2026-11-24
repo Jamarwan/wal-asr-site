@@ -11,9 +11,7 @@ import {
   getTransparencyLabel,
   type WeatherAtmosphericContext,
 } from '@/shared/ephemeris';
-import { fetchCurrentWeather, formatTemperature, type CurrentWeather } from '@/shared/weatherService';
-import { BANNER_BG5_SVG_LIGHT } from '@/shared/banners/bannerBg5Svg';
-import DashboardBanner from '@/components/dashboard/DashboardBanner';
+import { formatTemperature, type CurrentWeather } from '@/shared/weatherService';
 import { WeatherLottieIcon } from '@/components/WeatherLottieIcon';
 import Icon from './Icon';
 
@@ -33,34 +31,17 @@ function formatCoord(deg: number, isLat: boolean, rtl: boolean): string {
   return rtl ? toArabicDigits(str) : str;
 }
 
-export default function KaabaObservatory({ locale }: { locale: Locale }) {
+export default function KaabaObservatory({ locale, weather }: { locale: Locale; weather: CurrentWeather | null }) {
   const t = L[locale];
   const rtl = locale === 'ar';
   const dg = (v: string | number) => (rtl ? toArabicDigits(v) : String(v));
   const [now, setNow] = useState<Date | null>(null);
-  const [weather, setWeather] = useState<CurrentWeather | null>(null);
 
   useEffect(() => {
     setNow(new Date());
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
-
-  useEffect(() => {
-    let alive = true;
-    const load = async () => {
-      try {
-        const w = await fetchCurrentWeather(KAABA_COORDINATES.latitude, KAABA_COORDINATES.longitude, 'Makkah', { isolatedCache: true });
-        if (alive) setWeather(w && !w.isSimulated ? w : null);
-      } catch { /* hors ligne : repli astronomique */ }
-    };
-    load();
-    const id = setInterval(load, 10 * 60 * 1000);
-    return () => { alive = false; clearInterval(id); };
-  }, []);
-
-  // La bannière se recalcule toutes les 30 s (ciel et lumière varient lentement).
-  const bannerNow = useMemo(() => (now ? new Date(Math.floor(now.getTime() / 30000) * 30000) : null), [now]);
 
   const ephem = useMemo(() => {
     if (!now) return null;
@@ -112,12 +93,6 @@ export default function KaabaObservatory({ locale }: { locale: Locale }) {
       <div className="uaq-row">
         <span className="uaq-pill"><Icon name="clock" size={12} /><b className="ltr">{rtl ? toArabicDigits(clock) : clock}</b></span>
       </div>
-
-      {bannerNow && (
-        <div className="uaq-banner">
-          <DashboardBanner now={bannerNow} lat={KAABA_COORDINATES.latitude} lon={KAABA_COORDINATES.longitude} weather={weather} xml={BANNER_BG5_SVG_LIGHT} />
-        </div>
-      )}
 
       {astro && (
         <div className="uaq-tiles">

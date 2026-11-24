@@ -142,13 +142,14 @@ for (const f of ['types', 'parseZakatAmount', 'zakatCalculator', 'zakatRatesServ
   writeFileSync(f, txt);
 }
 
-// Adaptation propre au site : le disque solaire doit être pleinement visible quand son centre est sur l'horizon
-// (repères « Lever » / « Coucher » du simulateur). L'app l'estompe à 29 % à 0° ; le site l'affiche à ~91 %.
-// La règle de l'app (smoothstep jusqu'à 0,4°) n'est PAS modifiée dans le dépôt de l'app.
+// Adaptation propre au site : le disque solaire reste pleinement visible jusqu'à -0,25° d'altitude apparente et disparaît
+// vers -0,5°. Au coucher exact (bord supérieur sur l'horizon, centre vers -0,3°), on voit ainsi le soleil se coucher
+// au lieu d'un ciel vide (repères « Coucher » du simulateur, simulation du 29e jour d'Oumm al-Qura).
+// L'app l'estompe dès l'horizon (smoothstep jusqu'à 0,4°) ; sa règle n'est PAS modifiée dans le dépôt de l'app.
 {
   const f = join(site, 'src/shared/skyBodies.ts');
   const before = 'const sunFade = smoothstep(BANNER_DAY_ALTITUDE, 0.4, opt.sunAlt);';
-  const after = 'const sunFade = smoothstep(BANNER_DAY_ALTITUDE, 0.05, opt.sunAlt); // adaptation site (voir scripts/sync.mjs)';
+  const after = 'const sunFade = smoothstep(-0.5, -0.25, opt.sunAlt); // adaptation site (voir scripts/sync.mjs)';
   const txt = readFileSync(f, 'utf8');
   if (txt.includes(after)) { /* déjà adapté */ }
   else if (txt.includes(before)) writeFileSync(f, txt.replace(before, after));
