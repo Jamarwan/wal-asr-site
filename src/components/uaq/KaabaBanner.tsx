@@ -46,6 +46,7 @@ export default function KaabaBanner({
       lon={KAABA_COORDINATES.longitude}
       weather={simulation ? null : weather}
       xml={BANNER_BG5_SVG_LIGHT}
+      markMoon={!!simulation}
     >
       {simulation && (
         <div className="uaq-simtag">

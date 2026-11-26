@@ -8,6 +8,7 @@ import { UAQ_TEXTS } from '@/shared/ummAlQuraTexts';
 import KaabaObservatory from './KaabaObservatory';
 import Icon from './Icon';
 import KaabaBanner from './KaabaBanner';
+import MoonAtInstant from './MoonAtInstant';
 import useKaabaWeather from './useKaabaWeather';
 import './uaq.css';
 
@@ -179,6 +180,7 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
           </button>
         ))}
       </div>
+      {sim && <MoonAtInstant locale={locale} date={sim.date} />}
 
       <div className="uaq-card uaq-conds">
         <div className="uaq-cond"><Icon name={crit.conjunctionBeforeSunset ? 'check-circle' : 'x-circle'} size={18} className={crit.conjunctionBeforeSunset ? 'tone-ok' : 'tone-bad'} /><span>{t.condition1Title}</span></div>
