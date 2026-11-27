@@ -17,4 +17,8 @@
 .sr-line:first-of-type b { color: #6ee7a0; }
 .sr-extra { display: flex; justify-content: space-between; gap: 10px; font-size: .92em; opacity: .9; }
 .sr-extra .up { color: #6ee7a0; } .sr-extra .down { color: #ffb4a8; }
-@media (max-width: 560px) { .sr-extra { display: none; } .sky-readout { padding: 5px 7px; } }
+.sr-zen { display: flex; flex-direction: column; gap: 0; margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(255, 255, 255, .18); font-size: .92em; }
+.sr-zen span { opacity: .8; } .sr-zen b { color: #ffd27a; font-weight: 700; }
+.sky-readout-moon .sr-zen b { color: #cbd5e1; }
+.sr-lit { color: #7fe3f5; font-weight: 700; font-size: .92em; }
+@media (max-width: 560px) { .sr-extra, .sr-zen, .sr-lit { display: none; } .sky-readout { padding: 5px 7px; } }

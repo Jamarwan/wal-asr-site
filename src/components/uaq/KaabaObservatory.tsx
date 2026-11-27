@@ -21,16 +21,6 @@ const L = {
   ar: { solar: 'السمت الشمسي', lunar: 'السمت القمري', alt: 'الارتفاع', lit: 'مضاء', clouds: 'سحب', cloudMass: 'الكتلة السحابية', feels: 'المحسوسة', today: 'اليوم', stale: 'بيانات قديمة', obs: 'ظروف الرصد', refraction: 'الانكسار', transparency: 'الشفافية', moonAir: 'كتلة القمر', kmh: 'كم/س', km: 'كم', hpa: 'هـ.ب', note: 'تقدير يستند إلى بيانات الطقس ونموذج، وليس قياسًا مباشرًا للسماء.', weatherOff: 'طقس مكة غير متاح حاليًا.' },
 } as const;
 
-/** Latitude / longitude en degrés et minutes (rend « 21°25' N »). */
-function formatCoord(deg: number, isLat: boolean, rtl: boolean): string {
-  const abs = Math.abs(deg);
-  const d = Math.floor(abs);
-  const m = Math.round((abs - d) * 60);
-  const card = isLat ? (deg >= 0 ? (rtl ? 'ش' : 'N') : (rtl ? 'ج' : 'S')) : (deg >= 0 ? (rtl ? 'ق' : 'E') : (rtl ? 'غ' : 'W'));
-  const str = `${d}°${String(m).padStart(2, '0')}' ${card}`;
-  return rtl ? toArabicDigits(str) : str;
-}
-
 export default function KaabaObservatory({
   locale,
   weather,
@@ -69,13 +59,10 @@ export default function KaabaObservatory({
     const obs = new Astronomy.Observer(KAABA_COORDINATES.latitude, KAABA_COORDINATES.longitude, KAABA_COORDINATES.elevation);
     const sunEq = Astronomy.Equator(Astronomy.Body.Sun, now, obs, true, true);
     const moonEq = Astronomy.Equator(Astronomy.Body.Moon, now, obs, true, true);
-    const gmstH = Astronomy.SiderealTime(now);
-    const lng = (ra: number) => ((ra * 15 - gmstH * 15 + 540) % 360) - 180;
     const sunHor = Astronomy.Horizon(now, obs, sunEq.ra, sunEq.dec, 'normal');
     const moonHor = Astronomy.Horizon(now, obs, moonEq.ra, moonEq.dec, 'normal');
     const phase = Astronomy.MoonPhase(now);
     return {
-      sunLat: sunEq.dec, sunLng: lng(sunEq.ra), moonLat: moonEq.dec, moonLng: lng(moonEq.ra),
       sunAlt: sunHor.altitude, moonAlt: moonHor.altitude,
       moonIllum: ((1 - Math.cos((phase * Math.PI) / 180)) / 2) * 100,
     };
@@ -109,23 +96,6 @@ export default function KaabaObservatory({
         )}
         <span className="uaq-pill"><Icon name="clock" size={12} /><b className="ltr">{rtl ? toArabicDigits(clock) : clock}</b></span>
       </div>
-
-      {astro && (
-        <div className="uaq-tiles">
-          <div className="uaq-tile">
-            <div className="uaq-tile-title"><i className="uaq-dot" style={{ background: '#f59e0b' }} />{t.solar}</div>
-            <div className="uaq-coord ltr">{formatCoord(astro.sunLat, true, rtl)}</div>
-            <div className="uaq-coord ltr">{formatCoord(astro.sunLng, false, rtl)}</div>
-            <div className="uaq-hl uaq-gold">{t.alt}: {dg(astro.sunAlt.toFixed(1))}°</div>
-          </div>
-          <div className="uaq-tile">
-            <div className="uaq-tile-title"><i className="uaq-dot" style={{ background: '#94a3b8' }} />{t.lunar}</div>
-            <div className="uaq-coord ltr">{formatCoord(astro.moonLat, true, rtl)}</div>
-            <div className="uaq-coord ltr">{formatCoord(astro.moonLng, false, rtl)}</div>
-            <div className="uaq-hl uaq-cyan">{dg(Math.round(astro.moonIllum))}% {t.lit}</div>
-          </div>
-        </div>
-      )}
 
       <div className="uaq-card gold-border-card">
         {weather ? (

@@ -33,16 +33,30 @@ function read(body: Astronomy.Body, date: Date, obs: Astronomy.Observer) {
   const d1 = new Date(date.getTime() + 1000);
   const eq1 = Astronomy.Equator(body, d1, obs, true, true);
   const h1 = horizon(d1, obs, eq1.ra, eq1.dec);
-  return { alt: h0.alt, az: h0.az, rate: (h1.alt - h0.alt) * 3600, dist: eq0.dist };
+  // Point sub-solaire / sub-lunaire (zénith) : déclinaison et longitude = AR − temps sidéral de Greenwich.
+  const gmstH = Astronomy.SiderealTime(date);
+  const zLon = ((eq0.ra * 15 - gmstH * 15 + 540) % 360) - 180;
+  const lit = body === Astronomy.Body.Moon ? Astronomy.Illumination(Astronomy.Body.Moon, date).phase_fraction * 100 : null;
+  return { alt: h0.alt, az: h0.az, rate: (h1.alt - h0.alt) * 3600, dist: eq0.dist, zLat: eq0.dec, zLon, lit };
+}
+
+function dm(deg: number, isLat: boolean, rtl: boolean) {
+  const abs = Math.abs(deg);
+  const d = Math.floor(abs);
+  let m = Math.round((abs - d) * 60);
+  let dd = d;
+  if (m === 60) { m = 0; dd += 1; }
+  const card = isLat ? (deg >= 0 ? (rtl ? 'ش' : 'N') : (rtl ? 'ج' : 'S')) : (deg >= 0 ? (rtl ? 'ق' : 'E') : (rtl ? 'غ' : 'W'));
+  return `${dd}°${String(m).padStart(2, '0')}' ${card}`;
 }
 
 const TXT = {
-  fr: { sun: 'Soleil', moon: 'Lune', alt: 'Alt', az: 'Az', km: 'km', ua: 'UA' },
-  en: { sun: 'Sun', moon: 'Moon', alt: 'Alt', az: 'Az', km: 'km', ua: 'AU' },
-  ar: { sun: 'الشمس', moon: 'القمر', alt: 'ارتفاع', az: 'سمت', km: 'كم', ua: 'و.ف' },
+  fr: { sun: 'Soleil', moon: 'Lune', alt: 'Alt', az: 'Az', km: 'km', ua: 'UA', zen: 'Zénith', lit: 'éclairé' },
+  en: { sun: 'Sun', moon: 'Moon', alt: 'Alt', az: 'Az', km: 'km', ua: 'AU', zen: 'Zenith', lit: 'lit' },
+  ar: { sun: 'الشمس', moon: 'القمر', alt: 'ارتفاع', az: 'سمت', km: 'كم', ua: 'و.ف', zen: 'السمت', lit: 'مضاء' },
 } as const;
 
-export default function SkyBodyReadout({ date, lat, lon, locale }: { date: Date; lat: number; lon: number; locale: Locale }) {
+export default function SkyBodyReadout({ date, lat, lon, locale, zenith = false }: { date: Date; lat: number; lon: number; locale: Locale; zenith?: boolean }) {
   const t = TXT[locale];
   const sec = Math.floor(date.getTime() / 1000);
   const data = useMemo(() => {
@@ -67,6 +81,13 @@ export default function SkyBodyReadout({ date, lat, lon, locale }: { date: Date;
         <div className="sr-name"><i aria-hidden />{t[key]}</div>
         <div className="sr-line"><span>{t.alt}</span><b>{num(dms(b.alt, true), locale)}</b></div>
         <div className="sr-line"><span>{t.az}</span><b>{num(dms(b.az, false), locale)}</b></div>
+        {zenith && (
+          <div className="sr-zen">
+            <span>{t.zen}</span>
+            <b>{num(dm(b.zLat, true, locale === 'ar'), locale)} · {num(dm(b.zLon, false, locale === 'ar'), locale)}</b>
+          </div>
+        )}
+        {zenith && b.lit !== null && <div className="sr-lit">{num(Math.round(b.lit), locale)}% {t.lit}</div>}
         <div className="sr-extra"><span className={up ? 'up' : 'down'}>{up ? '↗ +' : '↘ '}{num(b.rate.toFixed(1), locale)}&quot;/s</span><span>{dist}</span></div>
       </div>
     );

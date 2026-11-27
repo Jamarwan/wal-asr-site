@@ -39,6 +39,7 @@ export default function KaabaBanner({
 
   return (
     <DashboardBanner
+      zenith
       now={now}
       liveNow={simulation ? simulation.date : liveNow ?? now}
       locale={locale}

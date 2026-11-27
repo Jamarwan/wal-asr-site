@@ -16,10 +16,7 @@ const BANNER_VIEW_Y = -175;
  * et par la météo réelle.
  */
 /** Viseur « électronique » posé sur la Lune : coins de cadrage, anneau rotatif, croix, étiquette numérique (hauteur / azimut). */
-function buildMoonReticle(
-  m: { x: number; y: number; alt: number; az: number; screenRadius: number },
-  locale?: Locale,
-): string {
+function buildMoonReticle(m: { x: number; y: number; alt: number; az: number; screenRadius: number }): string {
   const C = '#19ffa3';
   const D = '#03140d';
   const r = Math.max(26, m.screenRadius + 12);
@@ -30,8 +27,7 @@ function buildMoonReticle(
     `M${S},${S - k} V${S} H${S - k} M${-S + k},${S} H${-S} V${S - k}`;
   const cross = `M0,${-S - 16} V${-S - 3} M0,${S + 3} V${S + 16} M${-S - 16},0 H${-S - 3} M${S + 3},0 H${S + 16}`;
   const alt = `${m.alt >= 0 ? '+' : '-'}${Math.abs(m.alt).toFixed(2)}`;
-  const tag = locale === 'en' ? 'MOON:' : 'LUNE:';
-  const text = `${tag} ALT ${alt}\u00B0  AZ ${m.az.toFixed(1)}\u00B0`;
+  const text = `ALT ${alt}\u00B0  AZ ${m.az.toFixed(1)}\u00B0`;
   const w = 8.9 * text.length + 18;
   const left = m.x > 1150;
   const lx = left ? -S - 22 - w : S + 22;
@@ -59,9 +55,9 @@ function buildMoonReticle(
 }
 
 export default function DashboardBanner({
-  now, lat, lon, weather, bannerId = 'bg-1', children, liveNow, locale, xml, markMoon,
+  now, lat, lon, weather, bannerId = 'bg-1', children, liveNow, locale, xml, markMoon, zenith,
 }: {
-  xml?: string; /** Pose une cible sur la Lune (simulations) */ markMoon?: boolean; now: Date; liveNow?: Date; locale?: Locale; lat: number; lon: number; weather: CurrentWeather | null; bannerId?: HomeBannerKey; children?: React.ReactNode;
+  xml?: string; /** Pose une cible sur la Lune (simulations) */ markMoon?: boolean; /** Ajoute le zénith (point sub-solaire/lunaire) et le % éclairé aux cartes Soleil/Lune */ zenith?: boolean; now: Date; liveNow?: Date; locale?: Locale; lat: number; lon: number; weather: CurrentWeather | null; bannerId?: HomeBannerKey; children?: React.ReactNode;
 }) {
   const lightXml = useMemo(() => xml ?? getHomeBannerXml(bannerId), [xml, bannerId]);
   const state = useMemo(
@@ -75,12 +71,12 @@ export default function DashboardBanner({
       try {
         const m = computeSkyBodies(now, lat, lon, skyTopForViewBox(BANNER_VIEW_Y)).moon;
         if (m.alt > -1) {
-          out = out.replace(/<\/svg>\s*$/i, `${buildMoonReticle(m, locale)}</svg>`);
+          out = out.replace(/<\/svg>\s*$/i, `${buildMoonReticle(m)}</svg>`);
         }
       } catch { /* sans cible */ }
     }
     return out;
-  }, [state.xml, markMoon, now, lat, lon, locale]);
+  }, [state.xml, markMoon, now, lat, lon]);
   const t = state.cycleTheme;
   return (
     <div
@@ -96,7 +92,7 @@ export default function DashboardBanner({
       } as React.CSSProperties}
     >
       <div className="sky-banner-svg-wrapper" aria-hidden="true" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: cleanXml }} />
-      {locale && <SkyBodyReadout date={liveNow ?? now} lat={lat} lon={lon} locale={locale} />}
+      {locale && <SkyBodyReadout date={liveNow ?? now} lat={lat} lon={lon} locale={locale} zenith={zenith} />}
       {children}
     </div>
   );

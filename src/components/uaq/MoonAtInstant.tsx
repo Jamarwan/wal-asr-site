@@ -11,19 +11,19 @@ const AU_KM = 149597870.7;
 
 const L = {
   fr: {
-    title: 'Lune à cet instant', illum: 'Éclairée', phase: 'Phase', age: 'Âge', elong: 'Élongation', alt: 'Hauteur', az: 'Azimut', dist: 'Distance',
+    title: 'Lune à cet instant', illum: 'Éclairée', phase: 'Phase', age: 'Âge', elong: 'Élongation', topo: 'vue du sol', alt: 'Hauteur', az: 'Azimut', dist: 'Distance',
     h: 'h', d: 'j', km: 'km', waxing: 'croissante', waning: 'décroissante',
     names: ['Nouvelle lune', 'Premier croissant', 'Premier quartier', 'Gibbeuse croissante', 'Pleine lune', 'Gibbeuse décroissante', 'Dernier quartier', 'Dernier croissant'],
     below: 'sous l’horizon', above: 'au-dessus de l’horizon',
   },
   en: {
-    title: 'Moon at this instant', illum: 'Illuminated', phase: 'Phase', age: 'Age', elong: 'Elongation', alt: 'Altitude', az: 'Azimuth', dist: 'Distance',
+    title: 'Moon at this instant', illum: 'Illuminated', phase: 'Phase', age: 'Age', elong: 'Elongation', topo: 'topocentric', alt: 'Altitude', az: 'Azimuth', dist: 'Distance',
     h: 'h', d: 'd', km: 'km', waxing: 'waxing', waning: 'waning',
     names: ['New Moon', 'Waxing Crescent', 'First Quarter', 'Waxing Gibbous', 'Full Moon', 'Waning Gibbous', 'Last Quarter', 'Waning Crescent'],
     below: 'below the horizon', above: 'above the horizon',
   },
   ar: {
-    title: 'القمر في هذه اللحظة', illum: 'المضاء', phase: 'الطور', age: 'العمر', elong: 'الاستطالة', alt: 'الارتفاع', az: 'السمت', dist: 'المسافة',
+    title: 'القمر في هذه اللحظة', illum: 'المضاء', phase: 'الطور', age: 'العمر', elong: 'الاستطالة', topo: 'من موقع الراصد', alt: 'الارتفاع', az: 'السمت', dist: 'المسافة',
     h: 'س', d: 'يوم', km: 'كم', waxing: 'متزايد', waning: 'متناقص',
     names: ['المحاق', 'هلال متزايد', 'التربيع الأول', 'أحدب متزايد', 'البدر', 'أحدب متناقص', 'التربيع الأخير', 'هلال متناقص'],
     below: 'تحت الأفق', above: 'فوق الأفق',
@@ -63,6 +63,7 @@ export default function MoonAtInstant({ locale, date }: { locale: Locale; date: 
     const obs = new Astronomy.Observer(KAABA_COORDINATES.latitude, KAABA_COORDINATES.longitude, KAABA_COORDINATES.elevation);
     const eq = Astronomy.Equator(Astronomy.Body.Moon, date, obs, true, true);
     const hor = Astronomy.Horizon(date, obs, eq.ra, eq.dec, 'normal');
+    const sunEq = Astronomy.Equator(Astronomy.Body.Sun, date, obs, true, true);
     const view = getMoonView(date, KAABA_COORDINATES.latitude, KAABA_COORDINATES.longitude);
     return {
       alt: hor.altitude,
@@ -72,7 +73,8 @@ export default function MoonAtInstant({ locale, date }: { locale: Locale; date: 
       phaseDeg: view.moonPhaseDeg,
       waxing: view.isWaxing,
       rotation: view.limbClockAngleDeg,
-      elongation: Astronomy.Elongation(Astronomy.Body.Moon, date).elongation,
+      // Vue du sol (topocentrique), comme le calculateur : la parallaxe lunaire (~0,9°) change l'écart d'environ 0,3°.
+      elongation: Astronomy.AngleBetween(sunEq.vec, eq.vec),
       ageH: moonAgeHours(date),
     };
   }, [date]);
@@ -89,7 +91,7 @@ export default function MoonAtInstant({ locale, date }: { locale: Locale; date: 
   const rows: [string, string, string?][] = [
     [t.phase, `${name}`, m.fraction > 0.02 && m.fraction < 0.98 ? (m.waxing ? t.waxing : t.waning) : undefined],
     [t.age, age],
-    [t.elong, `${dg(m.elongation.toFixed(1))}°`],
+    [t.elong, `${dg(m.elongation.toFixed(1))}°`, t.topo],
     [t.alt, `${sign}${dg(Math.abs(m.alt).toFixed(2))}°`, m.alt >= 0 ? t.above : t.below],
     [t.az, `${dg(m.az.toFixed(1))}°`],
     [t.dist, `${dg(fmt.format(Math.round(m.distKm)))} ${t.km}`],
