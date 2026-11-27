@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Dict } from '@/i18n';
 import type { Locale } from '@/i18n/config';
 import { num } from '@/i18n/config';
@@ -21,6 +21,8 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
   const [res, setRes] = useState<CrescentVisibilityResult | null>(null);
   const [used, setUsed] = useState<{ lat: number; lon: number; elev: number; when: Date; tz: string } | null>(null);
   const [err, setErr] = useState(false);
+  // Vrai dès que l'internaute agit lui-même : la position automatique n'écrase alors plus son choix.
+  const touched = useRef(false);
   const tz = useMecca ? 'Asia/Riyadh' : place?.timeZone ?? 'UTC';
 
   useEffect(() => setDate(todayIso('Asia/Riyadh')), []);
@@ -42,7 +44,7 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
       setErr(true);
     }
   }
-  const compute = () => run(useMecca, place, date);
+  const compute = () => { touched.current = true; run(useMecca, place, date); };
 
   /** Complète le lieu avec son altitude réelle (GPS, sinon modèle numérique de terrain). */
   async function withElevation(p: Place): Promise<Place> {
@@ -57,14 +59,14 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
     let cancelled = false;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        if (cancelled) return;
+        if (cancelled || touched.current) return;
         const tzUser = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
         const gps = pos.coords.altitude;
         const pl: Place = { name: d.prayer.myLocation, lat: pos.coords.latitude, lon: pos.coords.longitude, timeZone: tzUser, elevation: typeof gps === 'number' && Number.isFinite(gps) ? gps : undefined };
         const dt = todayIso(tzUser);
         setUseMecca(false);
         setDate(dt);
-        void withElevation(pl).then((full) => { if (cancelled) return; setPlace(full); run(false, full, dt); });
+        void withElevation(pl).then((full) => { if (cancelled || touched.current) return; setPlace(full); run(false, full, dt); });
       },
       () => { /* refus ou indisponible : La Mecque reste le choix par défaut */ },
       { timeout: 10000, maximumAge: 600000 },
@@ -86,14 +88,14 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
       <div className="form">
         <label>
           {CALCULATOR_TXT[locale].place}
-          <select value={useMecca ? 'mecca' : 'custom'} onChange={(e) => { setUseMecca(e.target.value === 'mecca'); setRes(null); }}>
+          <select value={useMecca ? 'mecca' : 'custom'} onChange={(e) => { touched.current = true; setUseMecca(e.target.value === 'mecca'); setRes(null); }}>
             <option value="mecca">{t.mecca}</option>
             <option value="custom">{CALCULATOR_TXT[locale].custom}</option>
           </select>
         </label>
         <label>
           {t.date}
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <input type="date" value={date} onChange={(e) => { touched.current = true; setDate(e.target.value); }} />
         </label>
         <div>
           <button className="btn btn-accent btn-ghost-cream-dark" type="button" onClick={compute} disabled={!ready || !date}>{t.compute}</button>
@@ -104,7 +106,7 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
         <div style={{ marginTop: 16 }}>
           <PlacePicker
             lang={locale}
-            onPick={(p) => { setPlace(p); setRes(null); void withElevation(p).then((full) => setPlace((cur) => (cur === p ? full : cur))); }}
+            onPick={(p) => { touched.current = true; setPlace(p); setRes(null); void withElevation(p).then((full) => setPlace((cur) => (cur === p ? full : cur))); }}
             labels={{ city: t.city, placeholder: d.prayer.cityPlaceholder, search: d.prayer.search, myLocation: d.prayer.myLocation, locating: d.prayer.locating, geoDenied: d.prayer.geoDenied, searching: d.prayer.searching, noResult: d.prayer.noResult }}
           />
           {place && <p className="small muted">{place.name}{typeof place.elevation === 'number' ? ` · ${CALCULATOR_TXT[locale].alt} ${Math.round(place.elevation)} m` : ''}</p>}
