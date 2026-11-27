@@ -7,6 +7,7 @@ import { fetchOnlineUmmAlQuraVerification, getCachedHijriVerification, type Hijr
 import { UAQ_TEXTS } from '@/shared/ummAlQuraTexts';
 import KaabaObservatory from './KaabaObservatory';
 import Icon from './Icon';
+import * as Astronomy from 'astronomy-engine';
 import KaabaBanner from './KaabaBanner';
 import MoonAtInstant from './MoonAtInstant';
 import NakedEyeVisibility from './NakedEyeVisibility';
@@ -40,6 +41,30 @@ const makkahDate = (d: Date | null, lang: Locale) => {
   const s = m.toLocaleDateString(bcp(lang), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   return lang === 'ar' ? toArabicDigits(s) : s;
 };
+/** Heure de la bannière (La Mecque, UTC+3) : horloge en direct, ou instant figé de l'événement simulé. */
+function BannerClock({ locale, sim }: { locale: Locale; sim: Date | null }) {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    if (sim) return;
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, [sim]);
+  const d = sim ?? now;
+  const rtl = locale === 'ar';
+  const label = sim ? (locale === 'fr' ? 'Simulation' : locale === 'en' ? 'Simulation' : 'محاكاة') : (locale === 'fr' ? 'Direct' : locale === 'en' ? 'Live' : 'مباشر');
+  if (!d) return <p className="uaq-muted uaq-small" aria-busy="true">&nbsp;</p>;
+  const day = d.toLocaleDateString(bcp(locale), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Riyadh' });
+  const hms = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: sim ? undefined : '2-digit', hourCycle: 'h23', timeZone: 'Asia/Riyadh' }).format(d);
+  const txt = `${day} · ${hms} UTC+3`;
+  return (
+    <p className={`uaq-clockline${sim ? ' is-sim' : ''}`}>
+      <i className="uaq-clockdot" aria-hidden="true" />
+      <b>{label}</b>
+      <span className="ltr">{rtl ? toArabicDigits(txt) : txt}</span>
+    </p>
+  );
+}
 const dateSpan = (a: Date, b: Date, lang: Locale) => {
   // Les dates du calendrier sont à midi UTC : on les formate en UTC pour que le jour ne dépende pas du fuseau du visiteur.
   const s1 = a.toLocaleDateString(bcp(lang), { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -108,7 +133,25 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
       lag: `${lagStr} ${rtl ? 'د' : 'min'}`,
     };
     const [a, b] = EV[locale][event];
-    return { date: dates[event] ?? crit.sunsetMecca, title: `${a} · ${tail[event]}`, subtitle: `${b} · ${makkahDate(crit.sunsetMecca, locale)}` };
+    const when = dates[event] ?? crit.sunsetMecca;
+    const subtitle = `${b} · ${makkahDate(crit.sunsetMecca, locale)}`;
+    let note: string | null = null;
+    if (event === 'conjunction') {
+      // La conjonction est un alignement vu du centre de la Terre : on dit où sont réellement les deux astres au-dessus de La Mecque.
+      try {
+        const obs = new Astronomy.Observer(KAABA_COORDINATES.latitude, KAABA_COORDINATES.longitude, KAABA_COORDINATES.elevation);
+        const alt = (body: Astronomy.Body) => { const eq = Astronomy.Equator(body, when, obs, true, true); return Astronomy.Horizon(when, obs, eq.ra, eq.dec, 'normal').altitude; };
+        const sA = alt(Astronomy.Body.Sun), mA = alt(Astronomy.Body.Moon);
+        const f = (v: number) => { const x = `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(0)}°`; return rtl ? toArabicDigits(x) : x; };
+        const both = sA < 0 && mA < 0;
+        const nm = locale === 'fr' ? ['Soleil', 'Lune'] : locale === 'en' ? ['Sun', 'Moon'] : ['الشمس', 'القمر'];
+        const where = `${nm[0]} ${f(sA)} · ${nm[1]} ${f(mA)}`;
+        note = locale === 'fr' ? (both ? `Soleil et Lune alignés sous l’horizon (${where}) : non observable.` : `Alignement au-dessus de l’horizon (${where}), mais Lune noyée dans la lumière du Soleil : non observable.`)
+          : locale === 'en' ? (both ? `Sun and Moon aligned below the horizon (${where}): not observable.` : `Alignment above the horizon (${where}), but the Moon is lost in the Sun’s glare: not observable.`)
+          : (both ? `الشمس والقمر متحاذيان تحت الأفق (${where}): غير قابل للرصد.` : `المحاذاة فوق الأفق (${where})، لكن القمر يضيع في وهج الشمس: غير قابل للرصد.`);
+      } catch { /* sous-titre par défaut */ }
+    }
+    return { date: when, title: `${a} · ${tail[event]}`, subtitle, note };
   }, [crit, event, locale, lagStr, rtl]);
 
   if (!overview || !month || !crit) return <div className="uaq" aria-busy="true" />;
@@ -171,9 +214,11 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
 
       <div>
         <div className="uaq-exam"><Icon name="activity" size={14} /><b>{t.monthExamTitle}</b></div>
-        <p className="uaq-muted uaq-small">{t.monthExamSub} · {makkahDate(crit.sunsetMecca, locale)}</p>
+        <BannerClock locale={locale} sim={sim ? sim.date : null} />
       </div>
       <div className="uaq-simbanner"><KaabaBanner locale={locale} weather={weather} simulation={sim} onLive={() => setEvent(null)} /></div>
+      <p className="uaq-muted uaq-small">{t.monthExamSub} · {makkahDate(crit.sunsetMecca, locale)}</p>
+      {sim?.note && <p className="uaq-simnote"><Icon name="alert-circle" size={13} />{sim.note}</p>}
       <div className="uaq-cells">
         {cells.map((c) => (
           <button key={c.key} type="button" className={`uaq-cell tone-${c.tone}${event === c.key ? ' is-on' : ''}`} aria-pressed={event === c.key} onClick={() => setEvent((p) => (p === c.key ? null : c.key))}>
