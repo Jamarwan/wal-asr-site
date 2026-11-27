@@ -14,19 +14,10 @@ import NakedEyeVisibility from './NakedEyeVisibility';
 import { KAABA_COORDINATES } from '@/shared/compass/qiblaMath';
 import useKaabaWeather from './useKaabaWeather';
 import './uaq.css';
+import { UAQ_HEAD_TXT, UAQ_EVENTS_TXT, UAQ_MISC_TXT } from '@/i18n/uaq';
 
-const HEAD = {
-  fr: { top: 'CALCUL DU MOIS LUNAIRE ·', name: 'OUMM AL-QURA', year: 'Année hégirienne active :', days: 'jours', day: 'jours', first: '1er', note: 'Ce critère est calendaire : il ne dit pas que le croissant sera visible à l’œil nu. Pour la visibilité, voir le calculateur plus bas.' },
-  en: { top: 'LUNAR MONTH CALCULATION ·', name: 'UMM AL-QURA', year: 'Active Hijri Year:', days: 'days', day: 'days', first: '1st', note: 'This criterion is calendar-based: it does not mean the crescent will be visible to the naked eye. For visibility, see the calculator below.' },
-  ar: { top: 'حساب بداية الشهر القمري ·', name: 'تقويم أم القرى', year: 'السنة الهجرية النشطة :', days: 'يوماً', day: 'يوماً', first: '١', note: 'هذا المعيار تقويمي: لا يعني أن الهلال سيكون مرئيًا بالعين المجردة. لمعرفة إمكانية الرؤية، انظر الحاسبة أدناه.' },
-} as const;
 
 type AstroEvent = 'conjunction' | 'sunset' | 'moonset' | 'lag';
-const EV = {
-  fr: { conjunction: ['Conjonction géocentrique', 'Alignement Soleil-Lune'], sunset: ['Coucher du soleil à La Mecque', 'Soleil à l’horizon (0°)'], moonset: ['Coucher de la lune à La Mecque', 'Lune à l’horizon (0°)'], lag: ['Durée de présence (المكث)', 'Position du croissant au coucher du soleil'] },
-  en: { conjunction: ['Geocentric Conjunction', 'Sun-Moon Alignment'], sunset: ['Sunset in Makkah', 'Sun at Horizon (0°)'], moonset: ['Moonset in Makkah', 'Moon at Horizon (0°)'], lag: ['Moon Lag Time', 'Crescent position at sunset'] },
-  ar: { conjunction: ['الاقتران المركزي', 'محاذاة الشمس والقمر'], sunset: ['غروب الشمس بمكة', 'الشمس في الأفق (٠°)'], moonset: ['غروب القمر بمكة', 'القمر في الأفق (٠°)'], lag: ['مدة المكث', 'موقع الهلال عند غروب الشمس'] },
-} as const;
 
 const makkahClock = (d: Date | null, lang: Locale) => {
   if (!d) return '--:--';
@@ -52,7 +43,7 @@ function BannerClock({ locale, sim }: { locale: Locale; sim: Date | null }) {
   }, [sim]);
   const d = sim ?? now;
   const rtl = locale === 'ar';
-  const label = sim ? (locale === 'fr' ? 'Simulation' : locale === 'en' ? 'Simulation' : 'محاكاة') : (locale === 'fr' ? 'Direct' : locale === 'en' ? 'Live' : 'مباشر');
+  const label = sim ? UAQ_MISC_TXT[locale].simulation : UAQ_MISC_TXT[locale].live;
   if (!d) return <p className="uaq-muted uaq-small" aria-busy="true">&nbsp;</p>;
   const day = d.toLocaleDateString(bcp(locale), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Riyadh' });
   const hms = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: sim ? undefined : '2-digit', hourCycle: 'h23', timeZone: 'Asia/Riyadh' }).format(d);
@@ -75,7 +66,7 @@ const monthName = (m: HijriMonthSummary, lang: Locale) => (lang === 'ar' ? m.mon
 
 export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
   const t = UAQ_TEXTS[locale] ?? UAQ_TEXTS.fr;
-  const h = HEAD[locale];
+  const h = UAQ_HEAD_TXT[locale];
   const rtl = locale === 'ar';
   const dg = (v: string | number) => (rtl ? toArabicDigits(v) : String(v));
 
@@ -130,9 +121,9 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
     const dates: Record<AstroEvent, Date | null> = { conjunction: crit.conjunctionDate, sunset: crit.sunsetMecca, moonset: crit.moonsetMecca, lag: crit.sunsetMecca };
     const tail: Record<AstroEvent, string> = {
       conjunction: makkahClock(crit.conjunctionDate, locale), sunset: makkahClock(crit.sunsetMecca, locale), moonset: makkahClock(crit.moonsetMecca, locale),
-      lag: `${lagStr} ${rtl ? 'د' : 'min'}`,
+      lag: `${lagStr} ${UAQ_MISC_TXT[locale].min}`,
     };
-    const [a, b] = EV[locale][event];
+    const [a, b] = UAQ_EVENTS_TXT[locale][event];
     const when = dates[event] ?? crit.sunsetMecca;
     const subtitle = `${b} · ${makkahDate(crit.sunsetMecca, locale)}`;
     let note: string | null = null;
@@ -144,11 +135,8 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
         const sA = alt(Astronomy.Body.Sun), mA = alt(Astronomy.Body.Moon);
         const f = (v: number) => { const x = `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(0)}°`; return rtl ? toArabicDigits(x) : x; };
         const both = sA < 0 && mA < 0;
-        const nm = locale === 'fr' ? ['Soleil', 'Lune'] : locale === 'en' ? ['Sun', 'Moon'] : ['الشمس', 'القمر'];
-        const where = `${nm[0]} ${f(sA)} · ${nm[1]} ${f(mA)}`;
-        note = locale === 'fr' ? (both ? `Soleil et Lune alignés sous l’horizon (${where}) : non observable.` : `Alignement au-dessus de l’horizon (${where}), mais Lune noyée dans la lumière du Soleil : non observable.`)
-          : locale === 'en' ? (both ? `Sun and Moon aligned below the horizon (${where}): not observable.` : `Alignment above the horizon (${where}), but the Moon is lost in the Sun’s glare: not observable.`)
-          : (both ? `الشمس والقمر متحاذيان تحت الأفق (${where}): غير قابل للرصد.` : `المحاذاة فوق الأفق (${where})، لكن القمر يضيع في وهج الشمس: غير قابل للرصد.`);
+        const M = UAQ_MISC_TXT[locale];
+        note = (both ? M.noteBelow : M.noteAbove).replace('{where}', `${M.sun} ${f(sA)} · ${M.moon} ${f(mA)}`);
       } catch { /* sous-titre par défaut */ }
     }
     return { date: when, title: `${a} · ${tail[event]}`, subtitle, note };
@@ -168,7 +156,7 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
     { key: 'conjunction', icon: 'sparkles', label: t.conjunctionLabel, value: makkahClock(crit.conjunctionDate, locale), tone: 'gold' },
     { key: 'sunset', icon: 'sunset', label: t.sunsetMeccaLabel, value: makkahClock(crit.sunsetMecca, locale), tone: 'gold' },
     { key: 'moonset', icon: 'moon', label: t.moonsetMeccaLabel, value: makkahClock(crit.moonsetMecca, locale), tone: 'cyan' },
-    { key: 'lag', icon: 'clock', label: t.lagLabel, value: `${lagStr} ${rtl ? 'د' : 'min'}`, tone: crit.lagMinutes > 0 ? 'ok' : 'bad' },
+    { key: 'lag', icon: 'clock', label: t.lagLabel, value: `${lagStr} ${UAQ_MISC_TXT[locale].min}`, tone: crit.lagMinutes > 0 ? 'ok' : 'bad' },
   ];
 
   const apiState = verif?.status === 'verified_match' ? 'ok' : verif?.status === 'official_offset_applied' ? 'warn' : 'off';
@@ -182,7 +170,7 @@ export default function UmmAlQuraSection({ locale }: { locale: Locale }) {
         <p className="uaq-muted uaq-small">{t.annualSub}</p>
         <div className="uaq-yearrow">
           <b>{h.year}</b>
-          <span className="uaq-badge">{dg(overview.year)} {rtl ? 'هـ' : 'AH'} · {dg(overview.totalDays)} {h.days}</span>
+          <span className="uaq-badge">{dg(overview.year)} {UAQ_MISC_TXT[locale].ah} · {dg(overview.totalDays)} {h.days}</span>
         </div>
       </div>
 

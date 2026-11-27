@@ -4,31 +4,12 @@ import * as Astronomy from 'astronomy-engine';
 import type { Locale } from '@/i18n/config';
 import { toArabicDigits } from '@/shared/i18n/translations';
 import { getMoonView } from '@/shared/moonDisplay';
-import { moonLitPath } from '@/shared/skyBodies';
 import { KAABA_COORDINATES } from '@/shared/compass/qiblaMath';
+import MoonPhoto from './MoonPhoto';
+import { MOON_INSTANT_TXT } from '@/i18n/uaq';
 
 const AU_KM = 149597870.7;
 
-const L = {
-  fr: {
-    title: 'Lune à cet instant', illum: 'Éclairée', phase: 'Phase', age: 'Âge', elong: 'Élongation', topo: 'vue du sol', alt: 'Hauteur', az: 'Azimut', dist: 'Distance',
-    h: 'h', d: 'j', km: 'km', waxing: 'croissante', waning: 'décroissante',
-    names: ['Nouvelle lune', 'Premier croissant', 'Premier quartier', 'Gibbeuse croissante', 'Pleine lune', 'Gibbeuse décroissante', 'Dernier quartier', 'Dernier croissant'],
-    below: 'sous l’horizon', above: 'au-dessus de l’horizon',
-  },
-  en: {
-    title: 'Moon at this instant', illum: 'Illuminated', phase: 'Phase', age: 'Age', elong: 'Elongation', topo: 'topocentric', alt: 'Altitude', az: 'Azimuth', dist: 'Distance',
-    h: 'h', d: 'd', km: 'km', waxing: 'waxing', waning: 'waning',
-    names: ['New Moon', 'Waxing Crescent', 'First Quarter', 'Waxing Gibbous', 'Full Moon', 'Waning Gibbous', 'Last Quarter', 'Waning Crescent'],
-    below: 'below the horizon', above: 'above the horizon',
-  },
-  ar: {
-    title: 'القمر في هذه اللحظة', illum: 'المضاء', phase: 'الطور', age: 'العمر', elong: 'الاستطالة', topo: 'من موقع الراصد', alt: 'الارتفاع', az: 'السمت', dist: 'المسافة',
-    h: 'س', d: 'يوم', km: 'كم', waxing: 'متزايد', waning: 'متناقص',
-    names: ['المحاق', 'هلال متزايد', 'التربيع الأول', 'أحدب متزايد', 'البدر', 'أحدب متناقص', 'التربيع الأخير', 'هلال متناقص'],
-    below: 'تحت الأفق', above: 'فوق الأفق',
-  },
-} as const;
 
 /** Nom de la phase d'après l'angle de phase (0° = nouvelle lune). */
 function phaseIndex(deg: number): number {
@@ -55,7 +36,7 @@ function moonAgeHours(date: Date): number {
 
 /** Données de la Lune à La Mecque pour un instant précis (celui choisi dans l'examen du 29ᵉ jour). */
 export default function MoonAtInstant({ locale, date }: { locale: Locale; date: Date }) {
-  const t = L[locale];
+  const t = MOON_INSTANT_TXT[locale];
   const rtl = locale === 'ar';
   const dg = (v: string | number) => (rtl ? toArabicDigits(v) : String(v));
 
@@ -72,7 +53,8 @@ export default function MoonAtInstant({ locale, date }: { locale: Locale; date: 
       fraction: view.fraction,
       phaseDeg: view.moonPhaseDeg,
       waxing: view.isWaxing,
-      rotation: view.limbClockAngleDeg,
+      frame: view.frameNumber,
+      rotationDeg: view.rotationDeg,
       // Vue du sol (topocentrique), comme le calculateur : la parallaxe lunaire (~0,9°) change l'écart d'environ 0,3°.
       elongation: Astronomy.AngleBetween(sunEq.vec, eq.vec),
       ageH: moonAgeHours(date),
@@ -83,8 +65,6 @@ export default function MoonAtInstant({ locale, date }: { locale: Locale; date: 
   const pctStr = pct < 10 ? pct.toFixed(2) : pct.toFixed(1);
   const age = Number.isFinite(m.ageH) ? (m.ageH < 48 ? `${m.ageH.toFixed(1)} ${t.h}` : `${(m.ageH / 24).toFixed(1)} ${t.d}`) : '—';
   const sign = m.alt >= 0 ? '+' : '−';
-  const R = 30;
-  const lit = moonLitPath(0, 0, R, m.fraction);
   const name = t.names[phaseIndex(m.phaseDeg)];
   const fmt = new Intl.NumberFormat(locale === 'ar' ? 'ar-u-nu-latn' : locale === 'en' ? 'en-US' : 'fr-FR');
 
@@ -100,10 +80,7 @@ export default function MoonAtInstant({ locale, date }: { locale: Locale; date: 
   return (
     <div className="uaq-card uaq-moon" aria-label={t.title}>
       <div className="uaq-moon-head">
-        <svg width="64" height="64" viewBox="-36 -36 72 72" aria-hidden="true" className="uaq-moon-disc">
-          <circle r={R} fill="#1b2533" stroke="rgba(148,163,184,.45)" strokeWidth="1" />
-          {lit && <path d={lit} fill="#f5ecd0" transform={`rotate(${m.rotation})`} />}
-        </svg>
+        <MoonPhoto frame={m.frame} rotationDeg={m.rotationDeg} size={56} alt={t.title} className="uaq-moon-disc" />
         <div>
           <div className="uaq-moon-title">{t.title}</div>
           <div className="uaq-moon-pct ltr">{dg(pctStr)}%</div>

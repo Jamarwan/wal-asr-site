@@ -5,38 +5,10 @@ import type { Locale } from '@/i18n/config';
 import { toArabicDigits } from '@/shared/i18n/translations';
 import { calculateCrescentVisibility } from '@/shared/crescentVisibility';
 import Icon from './Icon';
+import { NAKED_EYE_TXT } from '@/i18n/uaq';
 
 type YallopZone = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 
-const L = {
-  fr: {
-    title: 'Visibilité à l’œil nu', at: 'au meilleur instant', best: 'Instant de meilleure visibilité = coucher du Soleil + 4/9 du décalage des couchers.',
-    odeh: 'Odeh', yallop: 'Yallop', zone: 'zone', margin: 'marge V',
-    rows: { arcv: 'Écart de hauteur Lune − Soleil', danjon: 'Élongation (limite de Danjon)', width: 'Largeur du croissant', age: 'Âge de la Lune', lag: 'Décalage des couchers' },
-    refs: 'Repères usuels (indicatifs) : écart ≥ 8°, élongation ≥ 7°, largeur ≥ 0,5′, âge ≥ 15 h, décalage ≥ 40 min.',
-    y: { A: 'visible facilement à l’œil nu', B: 'visible à l’œil nu dans de bonnes conditions', C: 'aide optique utile pour le repérer', D: 'aide optique nécessaire', E: 'visible au télescope seulement', F: 'invisible même au télescope' },
-    caveat: 'Calcul géométrique indicatif, sans météo ni transparence à cette date. La déclaration officielle relève des autorités compétentes.',
-    min: 'min', h: 'h',
-  },
-  en: {
-    title: 'Naked-eye visibility', at: 'at best time', best: 'Best time = sunset + 4/9 of the sunset–moonset lag.',
-    odeh: 'Odeh', yallop: 'Yallop', zone: 'zone', margin: 'V margin',
-    rows: { arcv: 'Moon − Sun altitude difference', danjon: 'Elongation (Danjon limit)', width: 'Crescent width', age: 'Moon age', lag: 'Sunset–moonset lag' },
-    refs: 'Usual guidelines (indicative): difference ≥ 8°, elongation ≥ 7°, width ≥ 0.5′, age ≥ 15 h, lag ≥ 40 min.',
-    y: { A: 'easily visible to the naked eye', B: 'visible to the naked eye in good conditions', C: 'optical aid may be needed to find it', D: 'optical aid needed', E: 'visible with a telescope only', F: 'not visible even with a telescope' },
-    caveat: 'Indicative geometric calculation, without weather or transparency for that date. The official declaration rests with the competent authorities.',
-    min: 'min', h: 'h',
-  },
-  ar: {
-    title: 'إمكانية الرؤية بالعين المجردة', at: 'في أفضل لحظة', best: 'أفضل لحظة = غروب الشمس + 4/9 من الفارق بين الغروبين.',
-    odeh: 'عودة', yallop: 'يالوب', zone: 'النطاق', margin: 'هامش V',
-    rows: { arcv: 'فرق الارتفاع بين القمر والشمس', danjon: 'الاستطالة (حد دانجون)', width: 'عرض الهلال', age: 'عمر القمر', lag: 'فارق الغروبين' },
-    refs: 'مرجعيات شائعة (إرشادية): الفرق ≥ ٨°، الاستطالة ≥ ٧°، العرض ≥ ٠٫٥′، العمر ≥ ١٥ س، المكث ≥ ٤٠ د.',
-    y: { A: 'يُرى بسهولة بالعين المجردة', B: 'يُرى بالعين المجردة في ظروف جيدة', C: 'قد تلزم أداة بصرية لتحديده', D: 'تلزم أداة بصرية', E: 'يُرى بالتلسكوب فقط', F: 'لا يُرى حتى بالتلسكوب' },
-    caveat: 'حساب هندسي إرشادي دون طقس أو شفافية في ذلك التاريخ. الإعلان الرسمي من اختصاص الجهات المعنية.',
-    min: 'د', h: 'س',
-  },
-} as const;
 
 function yallopZone(q: number): YallopZone {
   if (q > 0.216) return 'A';
@@ -60,7 +32,7 @@ const clock = (d: Date, rtl: boolean, tz: string) => {
 export default function NakedEyeVisibility({ locale, date, lat, lon, elevation = 0, tz = 'Asia/Riyadh', embedded = false }: {
   locale: Locale; date: Date; lat: number; lon: number; elevation?: number; tz?: string; embedded?: boolean;
 }) {
-  const t = L[locale];
+  const t = NAKED_EYE_TXT[locale];
   const rtl = locale === 'ar';
   const dg = (v: string | number) => (rtl ? toArabicDigits(v) : String(v));
 

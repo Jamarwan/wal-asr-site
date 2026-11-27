@@ -1,7 +1,16 @@
 'use client';
 import { useState } from 'react';
 
-export interface Place { name: string; lat: number; lon: number; timeZone: string; country?: string; countryCode?: string }
+export interface Place { name: string; lat: number; lon: number; timeZone: string; country?: string; countryCode?: string; /** Altitude en mètres au-dessus du niveau de la mer, si connue */ elevation?: number }
+
+/** Altitude réelle d'un point (Open-Meteo, modèle numérique de terrain) ; null si indisponible. */
+export async function fetchElevation(lat: number, lon: number): Promise<number | null> {
+  try {
+    const j = await (await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}`)).json();
+    const e = Array.isArray(j?.elevation) ? j.elevation[0] : null;
+    return typeof e === 'number' && Number.isFinite(e) ? e : null;
+  } catch { return null; }
+}
 
 interface Labels { city: string; placeholder: string; search: string; myLocation: string; locating: string; geoDenied: string; searching: string; noResult: string }
 
@@ -21,6 +30,7 @@ export default function PlacePicker({ lang, labels, onPick }: { lang: string; la
       const res: Place[] = (j.results ?? []).map((r: any) => ({
         name: [r.name, r.admin1, r.country].filter(Boolean).join(', '),
         lat: r.latitude, lon: r.longitude, timeZone: r.timezone ?? 'UTC', country: r.country, countryCode: r.country_code,
+        elevation: typeof r.elevation === 'number' ? r.elevation : undefined,
       }));
       setList(res);
       setMsg(res.length ? '' : labels.noResult);
@@ -45,7 +55,8 @@ export default function PlacePicker({ lang, labels, onPick }: { lang: string; la
           countryCode = g.countryCode || undefined;
           country = g.countryName || undefined;
         } catch { /* sans pays : la méthode reste inchangée */ }
-        onPick({ name: labels.myLocation, lat, lon, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, country, countryCode });
+        const gpsAlt = pos.coords.altitude;
+        onPick({ name: labels.myLocation, lat, lon, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, country, countryCode, elevation: typeof gpsAlt === 'number' && Number.isFinite(gpsAlt) ? gpsAlt : undefined });
       },
       () => setMsg(labels.geoDenied),
       { timeout: 10000 },

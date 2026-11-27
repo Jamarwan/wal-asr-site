@@ -9,13 +9,9 @@ import UmmAlQuraSection from './uaq/UmmAlQuraSection';
 import NakedEyeVisibility from './uaq/NakedEyeVisibility';
 import CrescentSkyView from './uaq/CrescentSkyView';
 import { KAABA_COORDINATES } from '@/shared/compass/qiblaMath';
-import PlacePicker, { type Place } from './PlacePicker';
+import PlacePicker, { fetchElevation, type Place } from './PlacePicker';
+import { CALCULATOR_TXT } from '@/i18n/uaq';
 
-const CALC_HEAD = {
-  fr: { place: 'Lieu d’observation', custom: 'Ma position / autre lieu', h: 'Visibilité du croissant, partout dans le monde', s: 'Choisissez un lieu et un soir d’observation pour estimer la visibilité du croissant.' },
-  en: { place: 'Observation place', custom: 'My location / other place', h: 'Crescent visibility, anywhere in the world', s: 'Choose a place and an observation evening to estimate crescent visibility.' },
-  ar: { place: 'مكان الرصد', custom: 'موقعي / مكان آخر', h: 'رؤية الهلال في أي مكان في العالم', s: 'اختر مكانًا ومساءً للرصد لتقدير إمكانية رؤية الهلال.' },
-} as const;
 
 export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict }) {
   const t = d.crescent;
@@ -38,8 +34,8 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
         setRes(calculateKaabaCrescentVisibility(when, locale));
         setUsed({ lat: KAABA_COORDINATES.latitude, lon: KAABA_COORDINATES.longitude, elev: KAABA_COORDINATES.elevation, when, tz: 'Asia/Riyadh' });
       } else if (pl) {
-        setRes(calculateCrescentVisibility(pl.lat, pl.lon, when, locale));
-        setUsed({ lat: pl.lat, lon: pl.lon, elev: 0, when, tz: pl.timeZone ?? 'UTC' });
+        setRes(calculateCrescentVisibility(pl.lat, pl.lon, when, locale, undefined, pl.elevation ?? 0));
+        setUsed({ lat: pl.lat, lon: pl.lon, elev: pl.elevation ?? 0, when, tz: pl.timeZone ?? 'UTC' });
       } else setRes(null);
     } catch {
       setRes(null);
@@ -47,6 +43,13 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
     }
   }
   const compute = () => run(useMecca, place, date);
+
+  /** Complète le lieu avec son altitude réelle (GPS, sinon modèle numérique de terrain). */
+  async function withElevation(p: Place): Promise<Place> {
+    if (typeof p.elevation === 'number') return p;
+    const e = await fetchElevation(p.lat, p.lon);
+    return e === null ? p : { ...p, elevation: e };
+  }
 
   // Par défaut : position de l'internaute (si autorisée). Sinon on reste sur La Mecque.
   useEffect(() => {
@@ -56,12 +59,12 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
       (pos) => {
         if (cancelled) return;
         const tzUser = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-        const pl: Place = { name: d.prayer.myLocation, lat: pos.coords.latitude, lon: pos.coords.longitude, timeZone: tzUser };
+        const gps = pos.coords.altitude;
+        const pl: Place = { name: d.prayer.myLocation, lat: pos.coords.latitude, lon: pos.coords.longitude, timeZone: tzUser, elevation: typeof gps === 'number' && Number.isFinite(gps) ? gps : undefined };
         const dt = todayIso(tzUser);
-        setPlace(pl);
         setUseMecca(false);
         setDate(dt);
-        run(false, pl, dt);
+        void withElevation(pl).then((full) => { if (cancelled) return; setPlace(full); run(false, full, dt); });
       },
       () => { /* refus ou indisponible : La Mecque reste le choix par défaut */ },
       { timeout: 10000, maximumAge: 600000 },
@@ -78,14 +81,14 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
     <div>
       <UmmAlQuraSection locale={locale} />
       <hr className="uaq-sep" />
-      <h2 className="uaq-h">{CALC_HEAD[locale].h}</h2>
-      <p className="uaq-muted uaq-small" style={{ margin: '4px 0 0' }}>{CALC_HEAD[locale].s}</p>
+      <h2 className="uaq-h">{CALCULATOR_TXT[locale].h}</h2>
+      <p className="uaq-muted uaq-small" style={{ margin: '4px 0 0' }}>{CALCULATOR_TXT[locale].s}</p>
       <div className="form">
         <label>
-          {CALC_HEAD[locale].place}
+          {CALCULATOR_TXT[locale].place}
           <select value={useMecca ? 'mecca' : 'custom'} onChange={(e) => { setUseMecca(e.target.value === 'mecca'); setRes(null); }}>
             <option value="mecca">{t.mecca}</option>
-            <option value="custom">{CALC_HEAD[locale].custom}</option>
+            <option value="custom">{CALCULATOR_TXT[locale].custom}</option>
           </select>
         </label>
         <label>
@@ -101,10 +104,10 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
         <div style={{ marginTop: 16 }}>
           <PlacePicker
             lang={locale}
-            onPick={(p) => { setPlace(p); setRes(null); }}
+            onPick={(p) => { setPlace(p); setRes(null); void withElevation(p).then((full) => setPlace((cur) => (cur === p ? full : cur))); }}
             labels={{ city: t.city, placeholder: d.prayer.cityPlaceholder, search: d.prayer.search, myLocation: d.prayer.myLocation, locating: d.prayer.locating, geoDenied: d.prayer.geoDenied, searching: d.prayer.searching, noResult: d.prayer.noResult }}
           />
-          {place && <p className="small muted">{place.name}</p>}
+          {place && <p className="small muted">{place.name}{typeof place.elevation === 'number' ? ` · ${CALCULATOR_TXT[locale].alt} ${Math.round(place.elevation)} m` : ''}</p>}
         </div>
       )}
 

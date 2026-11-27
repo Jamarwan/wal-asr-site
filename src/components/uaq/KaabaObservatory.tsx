@@ -14,12 +14,8 @@ import {
 import { formatTemperature, type CurrentWeather } from '@/shared/weatherService';
 import { WeatherLottieIcon } from '@/components/WeatherLottieIcon';
 import Icon from './Icon';
+import { OBSERVATORY_TXT } from '@/i18n/uaq';
 
-const L = {
-  fr: { solar: 'Zénith Solaire', lunar: 'Zénith Lunaire', alt: 'Alt', lit: 'éclairé', clouds: 'Nuages', cloudMass: 'Masse nuageuse', feels: 'Ressenti', today: 'Auj.', stale: 'Données anciennes', obs: 'Conditions d’observation', refraction: 'Réfraction', transparency: 'Transparence', moonAir: 'Masse Lune', kmh: 'km/h', km: 'km', hpa: 'hPa', note: 'Estimation basée sur les données météo et un modèle, pas une mesure directe du ciel.', weatherOff: 'Météo de La Mecque indisponible pour le moment.' },
-  en: { solar: 'Solar Zenith', lunar: 'Lunar Zenith', alt: 'Alt', lit: 'illuminated', clouds: 'Clouds', cloudMass: 'Cloud Cover', feels: 'Feels like', today: 'Today', stale: 'Outdated data', obs: 'Observing conditions', refraction: 'Refraction', transparency: 'Transparency', moonAir: 'Moon airmass', kmh: 'km/h', km: 'km', hpa: 'hPa', note: 'Estimate based on weather data and a model, not a direct measurement of the sky.', weatherOff: 'Mecca weather is unavailable right now.' },
-  ar: { solar: 'السمت الشمسي', lunar: 'السمت القمري', alt: 'الارتفاع', lit: 'مضاء', clouds: 'سحب', cloudMass: 'الكتلة السحابية', feels: 'المحسوسة', today: 'اليوم', stale: 'بيانات قديمة', obs: 'ظروف الرصد', refraction: 'الانكسار', transparency: 'الشفافية', moonAir: 'كتلة القمر', kmh: 'كم/س', km: 'كم', hpa: 'هـ.ب', note: 'تقدير يستند إلى بيانات الطقس ونموذج، وليس قياسًا مباشرًا للسماء.', weatherOff: 'طقس مكة غير متاح حاليًا.' },
-} as const;
 
 export default function KaabaObservatory({
   locale,
@@ -32,7 +28,7 @@ export default function KaabaObservatory({
   datum?: string;
   coords?: string;
 }) {
-  const t = L[locale];
+  const t = OBSERVATORY_TXT[locale];
   const rtl = locale === 'ar';
   const dg = (v: string | number) => (rtl ? toArabicDigits(v) : String(v));
   const [now, setNow] = useState<Date | null>(null);
@@ -43,30 +39,34 @@ export default function KaabaObservatory({
     return () => clearInterval(id);
   }, []);
 
+  // L'horloge bat chaque seconde, mais les éphémérides (coûteuses) ne se recalculent que toutes les 30 s.
+  const calcBucket = now ? Math.floor(now.getTime() / 30000) : null;
+  const calcNow = useMemo(() => (calcBucket === null ? null : new Date(calcBucket * 30000)), [calcBucket]);
+
   const ephem = useMemo(() => {
-    if (!now) return null;
+    if (!calcNow) return null;
     const ctx: WeatherAtmosphericContext | undefined = weather && !weather.isSimulated ? {
       cloudCoverPct: weather.cloudCoverPct, tempC: weather.tempC, humidityPct: weather.humidity, pressureHpa: weather.surfacePressureHpa,
       visibilityM: weather.visibilityM, aerosolOpticalDepth: weather.aerosolOpticalDepth, dustUgM3: weather.dustUgM3, isSimulated: weather.isSimulated,
       temp850hPaC: weather.temp850hPaC, temp500hPaC: weather.temp500hPaC, temp200hPaC: weather.temp200hPaC,
       windSpeed200hPaKmh: weather.windSpeed200hPaKmh, windKph: weather.windKph,
     } : undefined;
-    return calculateEphemeris(KAABA_COORDINATES.latitude, KAABA_COORDINATES.longitude, now, ctx, 180, locale, 'Asia/Riyadh');
-  }, [now, weather, locale]);
+    return calculateEphemeris(KAABA_COORDINATES.latitude, KAABA_COORDINATES.longitude, calcNow, ctx, 180, locale, 'Asia/Riyadh');
+  }, [calcNow, weather, locale]);
 
   const astro = useMemo(() => {
-    if (!now) return null;
+    if (!calcNow) return null;
     const obs = new Astronomy.Observer(KAABA_COORDINATES.latitude, KAABA_COORDINATES.longitude, KAABA_COORDINATES.elevation);
-    const sunEq = Astronomy.Equator(Astronomy.Body.Sun, now, obs, true, true);
-    const moonEq = Astronomy.Equator(Astronomy.Body.Moon, now, obs, true, true);
-    const sunHor = Astronomy.Horizon(now, obs, sunEq.ra, sunEq.dec, 'normal');
-    const moonHor = Astronomy.Horizon(now, obs, moonEq.ra, moonEq.dec, 'normal');
-    const phase = Astronomy.MoonPhase(now);
+    const sunEq = Astronomy.Equator(Astronomy.Body.Sun, calcNow, obs, true, true);
+    const moonEq = Astronomy.Equator(Astronomy.Body.Moon, calcNow, obs, true, true);
+    const sunHor = Astronomy.Horizon(calcNow, obs, sunEq.ra, sunEq.dec, 'normal');
+    const moonHor = Astronomy.Horizon(calcNow, obs, moonEq.ra, moonEq.dec, 'normal');
+    const phase = Astronomy.MoonPhase(calcNow);
     return {
       sunAlt: sunHor.altitude, moonAlt: moonHor.altitude,
       moonIllum: ((1 - Math.cos((phase * Math.PI) / 180)) / 2) * 100,
     };
-  }, [now]);
+  }, [calcNow]);
 
   const clock = useMemo(() => {
     if (!now) return '--:--:-- UTC+3';

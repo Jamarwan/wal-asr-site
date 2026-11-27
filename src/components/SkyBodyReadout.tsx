@@ -7,6 +7,7 @@ import * as Astronomy from 'astronomy-engine';
 import type { Locale } from '@/i18n/config';
 import { num } from '@/i18n/config';
 import './sky-readout.css';
+import { SKY_READOUT_TXT } from '@/i18n/uaq';
 
 const AU_KM = 149597870.7;
 
@@ -50,14 +51,9 @@ function dm(deg: number, isLat: boolean, rtl: boolean) {
   return `${dd}°${String(m).padStart(2, '0')}' ${card}`;
 }
 
-const TXT = {
-  fr: { sun: 'Soleil', moon: 'Lune', alt: 'Alt', az: 'Az', km: 'km', ua: 'UA', zen: 'Zénith', lit: 'éclairé' },
-  en: { sun: 'Sun', moon: 'Moon', alt: 'Alt', az: 'Az', km: 'km', ua: 'AU', zen: 'Zenith', lit: 'lit' },
-  ar: { sun: 'الشمس', moon: 'القمر', alt: 'ارتفاع', az: 'سمت', km: 'كم', ua: 'و.ف', zen: 'السمت', lit: 'مضاء' },
-} as const;
 
 export default function SkyBodyReadout({ date, lat, lon, locale, zenith = false }: { date: Date; lat: number; lon: number; locale: Locale; zenith?: boolean }) {
-  const t = TXT[locale];
+  const t = SKY_READOUT_TXT[locale];
   const sec = Math.floor(date.getTime() / 1000);
   const data = useMemo(() => {
     try {
@@ -74,7 +70,7 @@ export default function SkyBodyReadout({ date, lat, lon, locale, zenith = false 
     const b = data[key];
     const up = b.rate >= 0;
     const dist = key === 'moon'
-      ? `${num(Math.round(b.dist * AU_KM).toLocaleString('fr-FR'), locale)} ${t.km}`
+      ? `${num(Math.round(b.dist * AU_KM).toLocaleString(locale === 'en' ? 'en-US' : 'fr-FR'), locale)} ${t.km}`
       : `${num(b.dist.toFixed(2), locale)} ${t.ua}`;
     return (
       <div className={`sky-readout sky-readout-${side} sky-readout-${key}`} dir="ltr" lang={locale}>

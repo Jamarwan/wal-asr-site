@@ -5,8 +5,8 @@ import { BANNER_BG5_SVG_LIGHT } from '@/shared/banners/bannerBg5Svg';
 import type { CurrentWeather } from '@/shared/weatherService';
 import type { Locale } from '@/i18n/config';
 import DashboardBanner from '@/components/dashboard/DashboardBanner';
+import { BANNER_LIVE_TXT } from '@/i18n/uaq';
 
-const LIVE = { fr: 'Direct', en: 'Live', ar: 'مباشر' } as const;
 
 /**
  * Bannière de la Kaaba (même moteur que celle du tableau de bord).
@@ -53,7 +53,7 @@ export default function KaabaBanner({
         <div className="uaq-simtag">
           <b>{simulation.title}</b>
           <span>{simulation.subtitle}</span>
-          <button type="button" onClick={onLive}>{LIVE[locale]}</button>
+          <button type="button" onClick={onLive}>{BANNER_LIVE_TXT[locale]}</button>
         </div>
       )}
     </DashboardBanner>
