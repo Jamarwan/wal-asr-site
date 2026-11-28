@@ -56,6 +56,7 @@ export default function PlacePicker({ lang, labels, onPick }: { lang: string; la
           country = g.countryName || undefined;
         } catch { /* sans pays : la méthode reste inchangée */ }
         const gpsAlt = pos.coords.altitude;
+        setQ(''); setList([]); setMsg(''); // la saisie précédente (ex. une ville) ne correspond plus au lieu choisi
         onPick({ name: labels.myLocation, lat, lon, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, country, countryCode, elevation: typeof gpsAlt === 'number' && Number.isFinite(gpsAlt) ? gpsAlt : undefined });
       },
       () => setMsg(labels.geoDenied),

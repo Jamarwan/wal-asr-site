@@ -8,6 +8,7 @@ import { todayIso, formatClock } from '@/lib/prayer';
 import UmmAlQuraSection from './uaq/UmmAlQuraSection';
 import NakedEyeVisibility from './uaq/NakedEyeVisibility';
 import CrescentSkyView from './uaq/CrescentSkyView';
+import PerspectiveInfo from './uaq/PerspectiveInfo';
 import { KAABA_COORDINATES } from '@/shared/compass/qiblaMath';
 import PlacePicker, { fetchElevation, type Place } from './PlacePicker';
 import { CALCULATOR_TXT } from '@/i18n/uaq';
@@ -140,6 +141,10 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
         </div>
       )}
       <p className="small muted" style={{ marginTop: 16 }}>{t.note}</p>
+      {/* .uaq : mêmes variables et styles d'accordéon que la section Oumm al-Qura */}
+      <div className="uaq" style={{ marginTop: 16 }}>
+        <PerspectiveInfo locale={locale} />
+      </div>
     </div>
   );
 }

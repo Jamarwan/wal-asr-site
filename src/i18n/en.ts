@@ -219,7 +219,7 @@ export const en: Dict = {
       { t: 'What stays on your device', d: 'Your settings, favourites, reading progress and prayer calculations stay on your phone.' },
       { t: 'Location', d: 'Your position is used to compute prayer times, the Qibla and the sky. Android asks for it, and you can enter a place by hand.' },
       { t: 'Online services', d: 'Depending on the features you use, the app queries public services: Open-Meteo (weather, geocoding, air quality), Aladhan, NASA (solar and Earth imagery), Esri (map tiles), gold-api.com and open.er-api.com (gold, silver, exchange rates for Zakat), EveryAyah and QuranEnc (Quran audio and translations).' },
-      { t: 'This website', d: 'The web tools compute in your browser. Only the city search sends the typed name to Open-Meteo. No advertising trackers are used.' },
+      { t: 'This website', d: 'The web tools compute in your browser. Calculations stay in your browser and the site never stores your location. Some features send coordinates to public services: the city search (typed name) and a place’s elevation (latitude and longitude) go to Open-Meteo; with “My location”, latitude and longitude go to BigDataCloud to find the country. The crescent tool asks for your location when it loads; you can refuse and pick a place by hand. No advertising trackers are used.' },
     ],
     updated: 'This page describes how things work at the date the site was published.',
   },

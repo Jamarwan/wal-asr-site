@@ -157,3 +157,14 @@ button.uaq-tr:hover { background: var(--tint); }
 .uaq-clockdot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
 .uaq-simnote { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid #19ffa3; background: rgba(25, 255, 163, .06); font-size: .82rem; color: var(--fg); }
 .uaq-simnote svg { flex: none; margin-top: 2px; color: #19ffa3; }
+
+/* Panneau « Perspective & Surface » */
+.uaq-persp { display: grid; gap: 10px; }
+.uaq-persp ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 8px; color: var(--text-secondary); line-height: 1.65; font-size: .9rem; }
+.uaq-persp li b { color: var(--fg); }
+.uaq-persp-h { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: .95rem; line-height: 1.4; }
+.uaq-persp-h svg { flex: none; margin-top: 3px; }
+.uaq-persp-h.is-ok { color: var(--ok); }
+.uaq-persp-h.is-gold { color: var(--gold-ink); }
+.uaq-persp-sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
+.uaq-persp-ex ul { margin-top: 6px; list-style: '– '; }

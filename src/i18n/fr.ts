@@ -217,7 +217,7 @@ export const fr = {
       { t: 'Ce qui reste sur votre appareil', d: 'Vos réglages, vos favoris, votre suivi de lecture et vos calculs de prière restent sur votre téléphone.' },
       { t: 'Localisation', d: 'La position sert à calculer les horaires, la Qibla et le ciel. Elle est demandée par Android et vous pouvez saisir un lieu à la main.' },
       { t: 'Services en ligne', d: 'Selon les fonctions utilisées, l’application interroge des services publics : Open-Meteo (météo, géocodage, qualité de l’air), Aladhan, NASA (imagerie solaire et terrestre), Esri (fonds de carte), gold-api.com et open.er-api.com (or, argent, change pour la Zakat), EveryAyah et QuranEnc (audio et traductions du Coran).' },
-      { t: 'Ce site web', d: 'Les outils web calculent sur votre navigateur. Seule la recherche de ville envoie le nom saisi à Open-Meteo. Aucun traceur publicitaire n’est utilisé.' },
+      { t: 'Ce site web', d: 'Les outils web calculent sur votre navigateur. Les calculs restent sur votre navigateur et votre position n’est jamais enregistrée par le site. Certaines fonctions envoient des coordonnées à des services publics : la recherche de ville (nom saisi) et l’altitude d’un lieu (latitude et longitude) vont à Open-Meteo ; avec « Ma position », la latitude et la longitude vont à BigDataCloud pour obtenir le pays. L’outil du croissant demande votre position au chargement ; vous pouvez refuser et choisir un lieu à la main. Aucun traceur publicitaire n’est utilisé.' },
     ],
     updated: 'Cette page décrit le fonctionnement à la date de publication du site.',
   },
