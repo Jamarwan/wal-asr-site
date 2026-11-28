@@ -4,6 +4,8 @@
 <br><br>
 <img src="public/brand/walasr-logo-petrol-header.png" width="320" alt="Logo Wal-Asr bleu pétrole" />
 
+<p align="center"><a href="README.en.md">English</a> · <a href="README.ar.md">العربية</a></p>
+
 </div>
 
 # Site web Wal-Asr
