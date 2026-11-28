@@ -222,7 +222,7 @@ export const fr = {
     updated: 'Cette page décrit le fonctionnement à la date de publication du site.',
   },
   footer: {
-    rights: 'Wal-Asr · Logiciel libre sous licence GNU GPLv3',
+    rights: '© {year} Jamarwan & Contributors · Wal-Asr · Logiciel libre sous licence GNU GPLv3',
   },
   common: { learnMore: 'En savoir plus', back: 'Retour', close: 'Fermer', loading: 'Chargement…', error: 'Une erreur est survenue.' },
 };

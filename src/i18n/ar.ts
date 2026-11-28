@@ -224,7 +224,7 @@ export const ar: Dict = {
     updated: 'تصف هذه الصفحة طريقة العمل في تاريخ نشر الموقع.',
   },
   footer: {
-    rights: 'العَصْر · برنامج حر برخصة GNU GPLv3',
+    rights: '© {year} Jamarwan & Contributors · العَصْر · برنامج حر برخصة GNU GPLv3',
   },
   common: { learnMore: 'اعرف المزيد', back: 'رجوع', close: 'إغلاق', loading: 'جارٍ التحميل…', error: 'حدث خطأ.' },
 };

@@ -224,7 +224,7 @@ export const en: Dict = {
     updated: 'This page describes how things work at the date the site was published.',
   },
   footer: {
-    rights: 'Wal-Asr · Free software under the GNU GPLv3 licence',
+    rights: '© {year} Jamarwan & Contributors · Wal-Asr · Free software under the GNU GPLv3 licence',
   },
   common: { learnMore: 'Learn more', back: 'Back', close: 'Close', loading: 'Loading…', error: 'Something went wrong.' },
 };
