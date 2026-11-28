@@ -1,0 +1,35 @@
+/* Panneau « Harmonisation des éphémérides et du Fiqh » (page Horaires de prière). Complète les styles .uaq-* partagés. */
+.cp-wrap { margin-top: 20px; }
+.cp-card { display: grid; gap: 14px; }
+.cp-h { margin: 0; font-size: .95rem; letter-spacing: .06em; text-transform: uppercase; }
+.cp-intro { color: var(--text-secondary); line-height: 1.6; font-size: .92rem; }
+.cp-badge { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--tint); border: 1px solid var(--line); font-size: .85rem; font-weight: 600; line-height: 1.5; }
+.cp-badge svg { flex: none; margin-top: 2px; color: var(--gold-ink); }
+.cp-rule { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cp-rule-head { display: flex; align-items: center; gap: 12px; }
+.cp-rule-head h4 { margin: 0; font-size: 1rem; line-height: 1.35; }
+.cp-num { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--tint); color: var(--gold-ink); font-weight: 800; }
+.cp-sub { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--tint); }
+.cp-sublabel { font-weight: 700; font-size: .88rem; margin-top: 6px; }
+.cp-sublabel:first-child { margin-top: 0; }
+.cp-sublabel.is-cyan { color: var(--cyan); }
+.cp-sublabel.is-ok { color: var(--ok); }
+.cp-body { color: var(--text-secondary); line-height: 1.65; font-size: .88rem; }
+.cp-table-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cp-table-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-ink); }
+.cp-live { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cp-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.cp-table { display: grid; }
+.cp-tr { display: grid; grid-template-columns: .8fr 1.1fr .7fr 1.6fr; gap: 10px; align-items: start; padding: 9px 4px; border-top: 1px solid var(--line); font-size: .85rem; }
+.cp-th { border-top: 0; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.cp-tr .is-cyan { color: var(--cyan); }
+.cp-tr .is-gold { color: var(--gold-ink); font-weight: 800; }
+.cp-th .is-gold { color: var(--gold-ink); }
+.cp-rule-txt { color: var(--text-secondary); line-height: 1.5; }
+.cp-tr.is-next { background: var(--tint); border-radius: 10px; }
+@media (max-width: 640px) {
+  .cp-th { display: none; }
+  .cp-tr { grid-template-columns: 1fr 1fr; row-gap: 4px; padding: 10px 8px; }
+  .cp-tr b { grid-column: 1 / -1; font-size: .95rem; }
+  .cp-rule-txt { grid-column: 1 / -1; }
+}

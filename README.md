@@ -1,12 +1,23 @@
+<div align="center">
+
+<img src="public/brand/01_walasr.png" width="112" alt="Icône de Wal-Asr" />
+<br><br>
+<img src="public/brand/walasr-logo-petrol-header.png" width="320" alt="Logo Wal-Asr bleu pétrole" />
+
+</div>
+
 # Site web Wal-Asr
 
 Site web de l'application Android Wal-Asr (horaires de prière, calendrier hégirien, observation du croissant, ciel, météo, Zakat). Il est en français, anglais et arabe (RTL), construit avec Next.js (App Router) et déployé sur Vercel. Licence GPLv3.
+
+Dépôt de l'application : [github.com/Jamarwan/wal-asr](https://github.com/Jamarwan/wal-asr)
 
 ## Ce que propose le site
 
 - **Tableau de bord** (page d'accueil) : bandeau de ciel dynamique, horaires de prière (jour, semaine, mois, année), calendrier hégirien avec saisie d'une date précise et conversion inverse, observation du croissant, météo et Lune.
 - **Outils web** (`/tools`) : horaires de prière, observation du croissant et calculateur de Zakat.
 - **Observation du croissant** (`/tools/crescent`) : reprend la section « Calcul du mois lunaire · Oumm al-Qura » de l'application, puis un calculateur de visibilité pour n'importe quel lieu. Détails dans la section « Observation du croissant » plus bas.
+- **Horaires de prière** (`/tools/prayer-times`) : en plus du tableau, panneau « Harmonisation des éphémérides et du Fiqh » calculé en direct pour le lieu, la méthode, le madhhab et la date choisis (`src/components/prayer/ConcordancePanel.tsx`, textes dans `src/i18n/concordance.ts`). Le panneau « La Ste Kaaba · point de référence » de la page croissant vient de `src/i18n/kaabaRef.ts`.
 - **Zakat** (`/tools/zakat`) : même calcul que l'application (nissâb or ou argent, carats, liquidités, créances, stock, placements, dettes, hawl), avec les cours de l'or, de l'argent et des devises en direct.
 - **Pages de contenu** : télécharger (dernière version via GitHub, badge Obtainium), nouveautés, documentation (avec les études en PDF par langue), ciel, météo, communauté, à propos, confidentialité.
 - **Thème** : clair par défaut, sombre avec fond émeraude, ou automatique selon le système (bouton dans l'en-tête, choix mémorisé).

@@ -5,6 +5,7 @@ import type { Locale } from '@/i18n/config';
 import { num } from '@/i18n/config';
 import { METHOD_KEYS, PRAYER_KEYS, computePrayerTimes, formatClock, todayIso, type MethodKey } from '@/lib/prayer';
 import PlacePicker, { type Place } from './PlacePicker';
+import ConcordancePanel from './prayer/ConcordancePanel';
 
 const MAKKAH: Place = { name: 'Makkah', lat: 21.4225, lon: 39.8262, timeZone: 'Asia/Riyadh' };
 
@@ -81,6 +82,9 @@ export default function PrayerTool({ locale, d }: { locale: Locale; d: Dict }) {
             {t.qibla} : <strong><span className="ltr">{num(out.qiblaDeg.toFixed(1), locale)}</span>{t.qiblaUnit}</strong>
           </p>
         </div>
+      )}
+      {out && (
+        <ConcordancePanel locale={locale} place={place} method={method} madhab={madhab} dateIso={date} times={out.times} methodFallback={t.methods[method]} />
       )}
       <p className="small muted" style={{ marginTop: 16 }}>{d.tools.disclaimer}</p>
     </div>

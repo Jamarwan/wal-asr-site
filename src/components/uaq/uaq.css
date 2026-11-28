@@ -168,3 +168,22 @@ button.uaq-tr:hover { background: var(--tint); }
 .uaq-persp-h.is-gold { color: var(--gold-ink); }
 .uaq-persp-sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
 .uaq-persp-ex ul { margin-top: 6px; list-style: '– '; }
+
+/* Panneau « La Ste Kaaba · point de référence » */
+.uaq-kref { display: grid; gap: 14px; }
+.uaq-kref-head { margin: 0; font-size: .85rem; letter-spacing: .05em; line-height: 1.5; }
+.uaq-kref-lead { margin: 0; font-weight: 700; line-height: 1.6; }
+.uaq-kref-sub { margin: 0; color: var(--text-secondary); line-height: 1.65; font-size: .92rem; }
+.uaq-kref-sec { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.uaq-kref-title { display: flex; align-items: center; gap: 12px; }
+.uaq-kref-title h4 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.uaq-kref-ico { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--tint); color: var(--gold-ink); }
+.uaq-kref-verse { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--tint); border: 1px solid var(--line); text-align: center; display: grid; gap: 4px; }
+.uaq-kref-ar { margin: 0; font-family: var(--font-quran); font-size: 1.3rem; line-height: 2.1; }
+.uaq-kref-tr { margin: 0; font-style: italic; color: var(--text-secondary); line-height: 1.6; font-size: .9rem; }
+.uaq-kref-ref { margin: 0; color: var(--gold-ink); font-weight: 700; font-size: .78rem; }
+.uaq-kref-leadin { margin: 0; font-weight: 700; font-size: .9rem; }
+.uaq-kref ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 8px; color: var(--text-secondary); line-height: 1.65; font-size: .9rem; }
+.uaq-kref li b { color: var(--fg); }
+.uaq-kref-sum { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--tint); }
+.uaq-kref-sum h4 { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--gold-ink); font-size: .8rem; letter-spacing: .05em; }

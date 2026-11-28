@@ -9,6 +9,7 @@ import UmmAlQuraSection from './uaq/UmmAlQuraSection';
 import NakedEyeVisibility from './uaq/NakedEyeVisibility';
 import CrescentSkyView from './uaq/CrescentSkyView';
 import PerspectiveInfo from './uaq/PerspectiveInfo';
+import KaabaReference from './uaq/KaabaReference';
 import { KAABA_COORDINATES } from '@/shared/compass/qiblaMath';
 import PlacePicker, { fetchElevation, type Place } from './PlacePicker';
 import { CALCULATOR_TXT } from '@/i18n/uaq';
@@ -144,6 +145,7 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
       {/* .uaq : mêmes variables et styles d'accordéon que la section Oumm al-Qura */}
       <div className="uaq" style={{ marginTop: 16 }}>
         <PerspectiveInfo locale={locale} />
+        <div style={{ marginTop: 16 }}><KaabaReference locale={locale} /></div>
       </div>
     </div>
   );
