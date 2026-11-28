@@ -1698,13 +1698,23 @@ table.times tr.next td {
 
 @media (max-width: 640px) {
   .sky-times-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  .sky-times-grid > * {
+    min-width: 0;
   }
 
   .sky-times-card {
     padding: 12px 12px;
     gap: 10px;
+  }
+
+  /* Libellés longs (ex. « Gibbeuse décroissante ») : retour à la ligne au lieu de déborder de la carte */
+  .sky-times-card-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .sky-times-card-value {
@@ -1891,8 +1901,19 @@ table.times tr.next td {
 /* ── Mini-cartes thermiques ──────────────────────────────────────────────── */
 .weather-hero-thermal-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.weather-hero-thermal-row > * {
+  min-width: 0;
+}
+
+/* Petits écrans : une carte par ligne, sinon « Température du sol » + valeur débordent de la carte */
+@media (max-width: 480px) {
+  .weather-hero-thermal-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .weather-hero-thermal-card {

@@ -2,6 +2,8 @@
   width: min(1120px, 100% - 24px);
   margin: 16px auto 56px;
   display: grid;
+  /* Une seule colonne qui ne s'élargit pas au-delà de l'écran (sinon un contenu large pousse tout hors du cadre sur mobile). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
