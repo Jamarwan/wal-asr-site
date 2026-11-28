@@ -212,9 +212,9 @@ export const CONC_TXT = { fr: CONC_FR, en: CONC_EN, ar: CONC_AR } as const;
 
 /** Petits libellés fixes (hors contexte de calcul). */
 export const CONC_UI = {
-  fr: { live: 'Heure du lieu', shadow1: 'Ombre = 1x', shadow2: 'Ombre = 2x', next: 'Prochaine prière', loading: 'Calcul en cours…', unavailable: 'Calcul indisponible pour ce lieu et cette date.' },
-  en: { live: 'Local time', shadow1: 'Shadow = 1x', shadow2: 'Shadow = 2x', next: 'Next prayer', loading: 'Computing…', unavailable: 'Calculation unavailable for this place and date.' },
-  ar: { live: 'التوقيت المحلي', shadow1: 'الظل = ١×', shadow2: 'الظل = ٢×', next: 'الصلاة القادمة', loading: 'جارٍ الحساب…', unavailable: 'الحساب غير متاح لهذا المكان وهذا التاريخ.' },
+  fr: { live: 'Heure du lieu', shadow1: 'Ombre = 1x', shadow2: 'Ombre = 2x', next: 'Prochaine prière', unavailable: 'Calcul indisponible pour ce lieu et cette date.' },
+  en: { live: 'Local time', shadow1: 'Shadow = 1x', shadow2: 'Shadow = 2x', next: 'Next prayer', unavailable: 'Calculation unavailable for this place and date.' },
+  ar: { live: 'التوقيت المحلي', shadow1: 'الظل = ١×', shadow2: 'الظل = ٢×', next: 'الصلاة القادمة', unavailable: 'الحساب غير متاح لهذا المكان وهذا التاريخ.' },
 } as const;
 
 /** Libellés de méthode (identiques à l'application). */

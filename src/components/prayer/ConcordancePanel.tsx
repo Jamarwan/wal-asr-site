@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as Astronomy from 'astronomy-engine';
 import CalculationMethod from '@shared/adhan/CalculationMethod';
+import type CalculationParameters from '@shared/adhan/CalculationParameters';
 import { getLocationCalendarDate } from '@shared/timeZoneUtils';
 import type { Locale } from '@/i18n/config';
 import { toArabicDigits } from '@/shared/i18n/translations';
@@ -44,13 +45,13 @@ export default function ConcordancePanel({ locale, place, method, madhab, dateIs
   }, [open]);
 
   const params = useMemo(() => {
-    const factory = (CalculationMethod as unknown as Record<string, () => any>)[method];
+    const factory = (CalculationMethod as unknown as Record<string, (() => CalculationParameters) | undefined>)[method];
     const p = (factory ?? CalculationMethod.MuslimWorldLeague)();
     return {
-      fajrAngle: (p.fajrAngle as number) || 18,
-      ishaAngle: (p.ishaAngle as number) || 17,
-      ishaInterval: (p.ishaInterval as number) || 0,
-      dhuhrBufferMin: (((p.methodAdjustments?.dhuhr as number) || 0) + ((p.adjustments?.dhuhr as number) || 0)) || 1,
+      fajrAngle: p.fajrAngle || 18,
+      ishaAngle: p.ishaAngle || 17,
+      ishaInterval: p.ishaInterval || 0,
+      dhuhrBufferMin: ((p.methodAdjustments?.dhuhr || 0) + (p.adjustments?.dhuhr || 0)) || 1,
     };
   }, [method]);
 
