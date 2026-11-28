@@ -285,34 +285,3 @@
     display: none;
   }
 }
-
-/* Outils web : mode sombre uniquement */
-[data-theme='dark'] .dash-tools-card .card h3 {
-  color: var(--cream) !important;
-}
-
-[data-theme='dark'] .dash-tools-card .card .btn-accent {
-  background: linear-gradient(var(--emerald), var(--emerald)) padding-box, var(--gold) border-box !important;
-  color: var(--cream) !important;
-  border: 1.5px solid transparent !important;
-}
-
-[data-theme='dark'] .dash-tools-card .card .btn-accent:hover {
-  filter: brightness(1.15);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .dash-tools-card .card h3 {
-    color: var(--cream) !important;
-  }
-
-  :root:not([data-theme='light']) .dash-tools-card .card .btn-accent {
-    background: linear-gradient(var(--emerald), var(--emerald)) padding-box, var(--gold) border-box !important;
-    color: var(--cream) !important;
-    border: 1.5px solid transparent !important;
-  }
-
-  :root:not([data-theme='light']) .dash-tools-card .card .btn-accent:hover {
-    filter: brightness(1.15);
-  }
-}

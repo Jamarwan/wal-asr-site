@@ -1,0 +1,30 @@
+/* Page « Outils web » : cartes en mode sombre */
+[data-theme='dark'] .tools-index .card h3 {
+  color: var(--cream) !important;
+}
+
+[data-theme='dark'] .tools-index .card .btn-accent {
+  background: linear-gradient(var(--emerald), var(--emerald)) padding-box, var(--gold) border-box !important;
+  color: var(--cream) !important;
+  border: 1.5px solid transparent !important;
+}
+
+[data-theme='dark'] .tools-index .card .btn-accent:hover {
+  filter: brightness(1.15);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tools-index .card h3 {
+    color: var(--cream) !important;
+  }
+
+  :root:not([data-theme='light']) .tools-index .card .btn-accent {
+    background: linear-gradient(var(--emerald), var(--emerald)) padding-box, var(--gold) border-box !important;
+    color: var(--cream) !important;
+    border: 1.5px solid transparent !important;
+  }
+
+  :root:not([data-theme='light']) .tools-index .card .btn-accent:hover {
+    filter: brightness(1.15);
+  }
+}

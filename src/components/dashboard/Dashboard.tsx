@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { Dict } from '@/i18n';
 import type { Locale } from '@/i18n/config';
@@ -19,7 +18,6 @@ import PlacePicker, { type Place } from '../PlacePicker';
 import DashboardBanner from './DashboardBanner';
 import CalendarSection from './CalendarSection';
 import PrayerSection from './PrayerSection';
-import { ZAKAT_PAGE } from '@/i18n/zakat';
 import SkyTimesPanel from '@/components/SkyTimesPanel';
 import WeatherCardBlock from '@/components/WeatherCardBlock';
 import { LottieIcon, type AstroLottieName } from '@/components/LottieIcon';
@@ -270,41 +268,6 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
           timeZone={place.timeZone}
           unit={unit}
         />
-      </section>
-
-      <section className="card gold dash-ephem-card dash-tools-card" style={{ marginTop: 24 }}>
-        <div className="sky-times-section-header" style={{ marginBottom: 16 }}>
-          <h2 className="sky-times-title">{d.tools.title}</h2>
-          <span className="sky-times-section-line" aria-hidden />
-        </div>
-        <p className="muted" style={{ marginTop: 0, marginBottom: 20 }}>{d.tools.lead}</p>
-        <div className="grid c3">
-          {[
-            { href: 'prayer-times', ...d.tools.prayer },
-            { href: 'crescent', ...d.tools.crescent },
-            { href: 'zakat', ...ZAKAT_PAGE[locale].card },
-          ].map((c) => (
-            <Link
-              key={c.href}
-              href={`/${locale}/tools/${c.href}`}
-              className="card gold"
-              style={{
-                textDecoration: 'none',
-                color: 'inherit',
-                display: 'flex',
-                flexDirection: 'column',
-                height: '100%',
-              }}
-            >
-              <h3 style={{ marginTop: 0 }}>{c.t}</h3>
-              <p className="muted" style={{ flex: 1, marginBottom: 20 }}>{c.d}</p>
-              <span className="btn btn-accent" style={{ alignSelf: 'flex-start', marginTop: 'auto' }}>
-                {d.tools.open}
-              </span>
-            </Link>
-          ))}
-        </div>
-        <p className="small muted" style={{ marginTop: 20, marginBottom: 0 }}>{d.tools.disclaimer}</p>
       </section>
     </div>
   );
