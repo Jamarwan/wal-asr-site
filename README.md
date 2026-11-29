@@ -16,7 +16,7 @@ Dépôt de l'application : [github.com/Jamarwan/wal-asr](https://github.com/Jama
 
 ## Ce que propose le site
 
-- **Tableau de bord** (page d'accueil) : bandeau de ciel dynamique, horaires de prière (jour, semaine, mois, année), calendrier hégirien avec saisie d'une date précise et conversion inverse, observation du croissant, météo et Lune.
+- **Tableau de bord** (page d'accueil) : bandeau de ciel dynamique, horaires de prière (jour, semaine, mois, année), calendrier hégirien avec saisie d'une date précise et conversion inverse, observation du croissant, météo et Lune. Alerte de prière facultative (fenêtre au style carte Wal-Asr et 2 bips) tant que la page est ouverte : `src/components/dashboard/PrayerAlert.tsx`.
 - **Outils web** (`/tools`) : horaires de prière, observation du croissant et calculateur de Zakat.
 - **Observation du croissant** (`/tools/crescent`) : reprend la section « Calcul du mois lunaire · Oumm al-Qura » de l'application, puis un calculateur de visibilité pour n'importe quel lieu. Détails dans la section « Observation du croissant » plus bas.
 - **Horaires de prière** (`/tools/prayer-times`) : en plus du tableau, panneau « Harmonisation des éphémérides et du Fiqh » calculé en direct pour le lieu, la méthode, le madhhab et la date choisis (`src/components/prayer/ConcordancePanel.tsx`, textes dans `src/i18n/concordance.ts`). Le panneau « La Ste Kaaba · point de référence » de la page croissant vient de `src/i18n/kaabaRef.ts`.

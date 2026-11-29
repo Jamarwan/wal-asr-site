@@ -16,7 +16,7 @@ App repository: [github.com/Jamarwan/wal-asr](https://github.com/Jamarwan/wal-as
 
 ## What the site offers
 
-- **Dashboard** (home page): dynamic sky banner, prayer times (day, week, month, year), Hijri calendar with exact-date entry and reverse conversion, crescent observation, weather and Moon.
+- **Dashboard** (home page): dynamic sky banner, prayer times (day, week, month, year), Hijri calendar with exact-date entry and reverse conversion, crescent observation, weather and Moon. Optional prayer alert (Wal-Asr card-style pop-up and 2 beeps) while the page is open: `src/components/dashboard/PrayerAlert.tsx`.
 - **Web tools** (`/tools`): prayer times, crescent observation and Zakat calculator.
 - **Crescent observation** (`/tools/crescent`): reuses the app's "Lunar month calculation · Umm al-Qura" section, then a visibility calculator for any place. Details in the "Crescent observation" section below.
 - **Prayer times** (`/tools/prayer-times`): besides the table, an "Astronomical & Fiqh Concordance" panel computed live for the chosen place, method, madhhab and date (`src/components/prayer/ConcordancePanel.tsx`, texts in `src/i18n/concordance.ts`). The "The Holy Kaaba · reference point" panel of the crescent page comes from `src/i18n/kaabaRef.ts`.

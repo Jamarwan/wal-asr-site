@@ -17,6 +17,7 @@ import { HOME_BANNERS, type HomeBannerKey } from '@/shared/banners/bannersCatalo
 import PlacePicker, { type Place } from '../PlacePicker';
 import DashboardBanner from './DashboardBanner';
 import CalendarSection from './CalendarSection';
+import PrayerAlert from './PrayerAlert';
 import PrayerSection from './PrayerSection';
 import SkyTimesPanel from '@/components/SkyTimesPanel';
 import { localizePlaceName } from '@/lib/placeName';
@@ -160,9 +161,12 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
         <span style={{ fontSize: '0.98rem', color: 'var(--fg)' }}>
           {t.placeLabel} : <strong style={{ color: 'var(--accent)', fontWeight: 600 }}>{localizePlaceName(place.name, locale)}</strong> · {dateLine} · <span style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>{hijriLine}</span>
         </span>
-        <button className="btn btn-ghost dash-btn" type="button" onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
-          {editing ? t.close : `${t.change} · ${t.settings}`}
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <PrayerAlert locale={locale} prev={schedule?.prev ?? null} now={now} placeName={localizePlaceName(place.name, locale)} timeLabel={clock(schedule?.prev?.at)} isDark={isDark} />
+          <button className="btn btn-ghost dash-btn" type="button" onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
+            {editing ? t.close : `${t.change} · ${t.settings}`}
+          </button>
+        </div>
       </div>
 
       {editing && (
