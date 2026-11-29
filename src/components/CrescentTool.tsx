@@ -13,6 +13,7 @@ import KaabaReference from './uaq/KaabaReference';
 import { KAABA_COORDINATES } from '@/shared/compass/qiblaMath';
 import PlacePicker, { fetchElevation, type Place } from './PlacePicker';
 import { CALCULATOR_TXT } from '@/i18n/uaq';
+import { localizePlaceName } from '@/lib/placeName';
 
 
 export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict }) {
@@ -111,7 +112,7 @@ export default function CrescentTool({ locale, d }: { locale: Locale; d: Dict })
             onPick={(p) => { touched.current = true; setPlace(p); setRes(null); void withElevation(p).then((full) => setPlace((cur) => (cur === p ? full : cur))); }}
             labels={{ city: t.city, placeholder: d.prayer.cityPlaceholder, search: d.prayer.search, myLocation: d.prayer.myLocation, locating: d.prayer.locating, geoDenied: d.prayer.geoDenied, searching: d.prayer.searching, noResult: d.prayer.noResult }}
           />
-          {place && <p className="small muted">{place.name}{typeof place.elevation === 'number' ? ` · ${CALCULATOR_TXT[locale].alt} ${Math.round(place.elevation)} m` : ''}</p>}
+          {place && <p className="small muted">{localizePlaceName(place.name, locale)}{typeof place.elevation === 'number' ? ` · ${CALCULATOR_TXT[locale].alt} ${num(Math.round(place.elevation), locale)} ${locale === 'ar' ? 'م' : 'm'}` : ''}</p>}
         </div>
       )}
 

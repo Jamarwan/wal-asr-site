@@ -6,6 +6,7 @@ import { num } from '@/i18n/config';
 import { METHOD_KEYS, PRAYER_KEYS, computePrayerTimes, formatClock, todayIso, type MethodKey } from '@/lib/prayer';
 import PlacePicker, { type Place } from './PlacePicker';
 import ConcordancePanel from './prayer/ConcordancePanel';
+import { localizePlaceName } from '@/lib/placeName';
 
 const MAKKAH: Place = { name: 'Makkah', lat: 21.4225, lon: 39.8262, timeZone: 'Asia/Riyadh' };
 
@@ -66,7 +67,7 @@ export default function PrayerTool({ locale, d }: { locale: Locale; d: Dict }) {
 
       {out && (
         <div className="card gold" style={{ marginTop: 24 }}>
-          <h2 style={{ fontSize: '1.3rem' }}>{place.name}</h2>
+          <h2 style={{ fontSize: '1.3rem' }}>{localizePlaceName(place.name, locale)}</h2>
           <p className="small muted">{t.timezone} : <span className="ltr">{place.timeZone}</span></p>
           <table className="times">
             <tbody>
@@ -84,7 +85,7 @@ export default function PrayerTool({ locale, d }: { locale: Locale; d: Dict }) {
         </div>
       )}
       {out && (
-        <ConcordancePanel locale={locale} place={place} method={method} madhab={madhab} dateIso={date} times={out.times} methodFallback={t.methods[method]} />
+        <ConcordancePanel locale={locale} place={{ ...place, name: localizePlaceName(place.name, locale) }} method={method} madhab={madhab} dateIso={date} times={out.times} methodFallback={t.methods[method]} />
       )}
       <p className="small muted" style={{ marginTop: 16 }}>{d.tools.disclaimer}</p>
     </div>

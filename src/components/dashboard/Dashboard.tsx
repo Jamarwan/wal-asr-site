@@ -19,6 +19,7 @@ import DashboardBanner from './DashboardBanner';
 import CalendarSection from './CalendarSection';
 import PrayerSection from './PrayerSection';
 import SkyTimesPanel from '@/components/SkyTimesPanel';
+import { localizePlaceName } from '@/lib/placeName';
 import WeatherCardBlock from '@/components/WeatherCardBlock';
 import { LottieIcon, type AstroLottieName } from '@/components/LottieIcon';
 import { useIsDark } from '@/lib/theme';
@@ -157,7 +158,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
 
       <div className="dash-bar">
         <span style={{ fontSize: '0.98rem', color: 'var(--fg)' }}>
-          {t.placeLabel} : <strong style={{ color: 'var(--accent)', fontWeight: 600 }}>{place.name}</strong> · {dateLine} · <span style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>{hijriLine}</span>
+          {t.placeLabel} : <strong style={{ color: 'var(--accent)', fontWeight: 600 }}>{localizePlaceName(place.name, locale)}</strong> · {dateLine} · <span style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>{hijriLine}</span>
         </span>
         <button className="btn btn-ghost dash-btn" type="button" onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
           {editing ? t.close : `${t.change} · ${t.settings}`}
@@ -251,7 +252,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
           locale={locale}
           lat={place.lat}
           lon={place.lon}
-          cityName={place.name}
+          cityName={localizePlaceName(place.name, locale)}
           hideHeader={false}
           hideCitySelector={true}
           hideDate={true}
@@ -264,7 +265,7 @@ export default function Dashboard({ locale, d }: { locale: Locale; d: Dict }) {
           lat={place.lat}
           lon={place.lon}
           locale={locale}
-          cityName={place.name}
+          cityName={localizePlaceName(place.name, locale)}
           timeZone={place.timeZone}
           unit={unit}
         />

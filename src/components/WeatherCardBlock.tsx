@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { WeatherLottieIcon } from '@/components/WeatherLottieIcon';
 import type { SupportedLocale } from '@/components/DynamicSkyBanner';
+import { getWindDir } from '@/lib/windDir';
 import { calculateTides, type TidesData } from '@/shared/tidesService';
 import { getTranslation, toArabicDigits, getWeatherConditionDesc } from '@/shared/i18n/translations';
 import { fetchCurrentWeather, convertTemperature } from '@/shared/weatherService';
@@ -91,7 +92,7 @@ const I18N = {
     cloudCover: 'الغطاء السحابي',
     rain: 'احتمال المطر',
     kmh: 'كم/س',
-    hPa: 'هPa',
+    hPa: 'هكتوباسكال',
     km: 'كم',
     m: 'م',
     loading: 'جارٍ التحميل…',
@@ -308,11 +309,6 @@ function ThermometerIcon({ size = 14 }: { size?: number }) {
   );
 }
 
-function getWindDir(deg: number): string {
-  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
-  return dirs[Math.round(deg / 45) % 8] ?? 'N';
-}
-
 function getDewPointComfort(dewC: number, locale: SupportedLocale): string {
   if (locale === 'ar') {
     if (dewC < 10) return 'جاف ومنعش';
@@ -343,7 +339,10 @@ function getCloudCoverLabel(pct: number, locale: SupportedLocale): string {
 }
 
 export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone, unit = 'C' }: WeatherCardBlockProps) {
-  const tc = (c: number) => Math.round(convertTemperature(c, unit));
+  // Chiffres indo-arabes et unités en arabe, comme les autres cartes (marées, etc.)
+  const dg = (v: number | string) => (locale === 'ar' ? toArabicDigits(String(v)) : String(v));
+  const tc = (c: number) => dg(Math.round(convertTemperature(c, unit)));
+  const unitLabel = locale === 'ar' ? (unit === 'F' ? 'ف' : 'م') : unit;
   const t = I18N[locale];
   const appT = useMemo(() => getTranslation(locale), [locale]);
   const isRTL = locale === 'ar';
@@ -447,13 +446,13 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone,
         <div className="weather-hero-main">
           <div className="weather-hero-left">
             <div className="weather-hero-temp-row">
-              <span className="weather-hero-temp">{tc(weather.tempC)}°{unit === 'F' ? 'F' : ''}</span>
+              <span className="weather-hero-temp">{tc(weather.tempC)}°{unit === 'F' ? unitLabel : ''}</span>
               <div className="weather-hero-desc-wrap">
                 <span className="weather-hero-desc">{weather.description}</span>
-                <span className="weather-hero-feels">{t.feelsLike} {tc(weather.feelsLikeC)}°{unit}</span>
+                <span className="weather-hero-feels">{t.feelsLike} <bdi dir="ltr">{tc(weather.feelsLikeC)}°{unitLabel}</bdi></span>
                 {weather.minTempC !== undefined && weather.maxTempC !== undefined && (
                   <span className="weather-hero-minmax">
-                    ↓ {tc(weather.minTempC)}° / ↑ {tc(weather.maxTempC)}°
+                    <bdi dir="ltr">↓ {tc(weather.minTempC)}° / ↑ {tc(weather.maxTempC)}°</bdi>
                   </span>
                 )}
               </div>
@@ -488,7 +487,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone,
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
               <span className="weather-thermal-val" style={{ fontSize: '1.05rem', fontWeight: 700 }}>
-                {tc(weather.dewPointC)}°{unit}
+                {tc(weather.dewPointC)}°{unitLabel}
               </span>
               <span className="weather-thermal-sub" style={{ fontSize: '0.82rem', color: 'var(--ok)', fontWeight: 600 }}>
                 · {getDewPointComfort(weather.dewPointC, locale)}
@@ -513,7 +512,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone,
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
               <span className="weather-thermal-val" style={{ fontSize: '1.05rem', fontWeight: 700 }}>
-                {weather.soilTemp0cmC !== undefined ? `${tc(weather.soilTemp0cmC)}°${unit}` : '—'}
+                {weather.soilTemp0cmC !== undefined ? `${tc(weather.soilTemp0cmC)}°${unitLabel}` : '—'}
               </span>
               <span className="weather-thermal-sub" style={{ fontSize: '0.82rem', color: 'var(--muted)', fontWeight: 500 }}>
                 · {t.soilSub}
@@ -533,8 +532,8 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone,
             </span>
             <span className="metric-label">{t.wind}</span>
           </div>
-          <span className="metric-value">{weather.windKph} {t.kmh}</span>
-          <span className="metric-sub">{getWindDir(weather.windDirDeg)}</span>
+          <span className="metric-value">{dg(weather.windKph)} {t.kmh}</span>
+          <span className="metric-sub">{getWindDir(weather.windDirDeg, locale)}</span>
         </div>
 
         {/* 2. Humidité */}
@@ -543,7 +542,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone,
             <span style={{ fontSize: '0.95rem' }}>💧</span>
             <span className="metric-label">{t.humidity}</span>
           </div>
-          <span className="metric-value">{weather.humidity}%</span>
+          <span className="metric-value">{dg(weather.humidity)}%</span>
           <span className="metric-sub">{getDewPointComfort(weather.dewPointC, locale)}</span>
         </div>
 
@@ -553,10 +552,10 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone,
             <span style={{ fontSize: '0.95rem' }}>🌧️</span>
             <span className="metric-label">{t.rain}</span>
           </div>
-          <span className="metric-value">{weather.precipitationProbabilityPct}%</span>
+          <span className="metric-value">{dg(weather.precipitationProbabilityPct)}%</span>
           <span className="metric-sub">
             {weather.precipitationMm > 0
-              ? `${weather.precipitationMm} mm/h`
+              ? `${dg(weather.precipitationMm)} ${isRTL ? 'مم/س' : 'mm/h'}`
               : weather.precipitationProbabilityPct > 20
               ? (locale === 'ar' ? 'احتمال هطول' : locale === 'en' ? 'Shower risk' : 'Risque d\'averse')
               : (locale === 'ar' ? 'لا أمطار' : locale === 'en' ? 'No rain' : 'Pas de pluie')}
@@ -569,7 +568,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone,
             <span style={{ fontSize: '0.95rem' }}>☁️</span>
             <span className="metric-label">{t.cloudCover}</span>
           </div>
-          <span className="metric-value">{weather.cloudCoverPct}%</span>
+          <span className="metric-value">{dg(weather.cloudCoverPct)}%</span>
           <span className="metric-sub">{getCloudCoverLabel(weather.cloudCoverPct, locale)}</span>
         </div>
 
@@ -579,7 +578,7 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone,
             <span style={{ fontSize: '0.95rem' }}>🌡️</span>
             <span className="metric-label">{t.pressure}</span>
           </div>
-          <span className="metric-value">{weather.pressureHpa} {t.hPa}</span>
+          <span className="metric-value">{dg(weather.pressureHpa)} {t.hPa}</span>
           <span className="metric-sub">
             {weather.pressureHpa > 1013
               ? (locale === 'ar' ? 'مرتفع' : locale === 'en' ? 'High' : 'Élevé')
@@ -595,8 +594,8 @@ export default function WeatherCardBlock({ lat, lon, locale, cityName, timeZone,
           </div>
           <span className="metric-value">
             {weather.visibilityM >= 1000
-              ? `${(weather.visibilityM / 1000).toFixed(1)} ${t.km}`
-              : `${weather.visibilityM} ${t.m}`}
+              ? `${dg((weather.visibilityM / 1000).toFixed(1))} ${t.km}`
+              : `${dg(weather.visibilityM)} ${t.m}`}
           </span>
           <span className="metric-sub">
             {weather.visibilityM >= 10000

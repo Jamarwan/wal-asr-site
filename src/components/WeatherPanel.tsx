@@ -8,6 +8,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { WeatherLottieIcon } from '@/components/WeatherLottieIcon';
+import { getWindDir } from '@/lib/windDir';
 import { POPULAR_CITIES, type CityPreset, type SupportedLocale } from '@/components/DynamicSkyBanner';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -208,11 +209,6 @@ function getDayName(dateStr: string, locale: SupportedLocale): string {
   if (locale === 'ar') return DAY_NAMES_AR[idx] ?? '';
   if (locale === 'en') return DAY_NAMES_EN[idx] ?? '';
   return DAY_NAMES_FR[idx] ?? '';
-}
-
-function getWindDir(deg: number): string {
-  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
-  return dirs[Math.round(deg / 45) % 8] ?? 'N';
 }
 
 function getDewPointComfort(dewC: number, locale: SupportedLocale): string {
@@ -568,7 +564,7 @@ export function WeatherPanel({ locale }: WeatherPanelProps) {
               icon="💨"
               label={t.wind}
               value={`${weather.windKph} ${t.kmh}`}
-              sub={getWindDir(weather.windDirDeg)}
+              sub={getWindDir(weather.windDirDeg, locale)}
             />
             <MetricCard
               icon="💧"
