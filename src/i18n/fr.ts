@@ -12,7 +12,7 @@ export const fr = {
     community: 'Open source', privacy: 'Confidentialité', menu: 'Menu', language: 'Langue',
   },
   home: {
-    tagline: 'Un compagnon islamique qui réunit horaires de prière, lecture du St Coran et outils d’observation du ciel.',
+    tagline: 'Un compagnon islamique pour pratiquer et comprendre : horaires de prière, lecture du St Coran, calendrier hégirien et observation du ciel, chacun expliqué par ses sources coraniques et son fiqh.',
     ctaDownload: 'Télécharger l’APK',
     ctaFeatures: 'Découvrir',
     freeNote: 'Gratuit, libre (GPLv3), sans compte ni publicité.',

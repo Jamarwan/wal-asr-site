@@ -14,7 +14,7 @@ export const en: Dict = {
     community: 'Open source', privacy: 'Privacy', menu: 'Menu', language: 'Language',
   },
   home: {
-    tagline: 'An Islamic companion that brings together prayer times, Quran reading and sky observation tools.',
+    tagline: 'An Islamic companion to practise and understand: prayer times, reading of the Holy Quran, the Hijri calendar and sky observation, each explained through its Quranic sources and its fiqh.',
     ctaDownload: 'Download the APK',
     ctaFeatures: 'Discover',
     freeNote: 'Free, open source (GPLv3), no account, no ads.',
