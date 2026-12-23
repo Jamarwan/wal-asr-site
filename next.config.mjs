@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  allowedDevOrigins: ['169.254.83.107'],
   images: { formats: ['image/avif', 'image/webp'] },
   // Le site est un dépôt autonome : sa racine est ce dossier.
   turbopack: {
