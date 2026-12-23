@@ -111,10 +111,10 @@ pnpm build
 ```
 scripts/sync.mjs          النسخ من التطبيق (انظر أعلاه)
 src/proxy.ts              إعادة التوجيه إلى /fr أو /en أو /ar حسب Accept-Language
-src/i18n/                 النصوص: fr.ts (المرجع)، en.ts، ar.ts، zakat.ts، uaq.ts (أداة الهلال)، concordance.ts، kaabaRef.ts، config.ts
+src/i18n/                 النصوص: fr.ts (المرجع)، en.ts، ar.ts، zakat.ts، uaq.ts (أداة الهلال)، concordance.ts، kaabaRef.ts، prayerAlert.ts، config.ts
 src/app/[lang]/           الصفحات (الرئيسية، الأدوات، التنزيل، المستجدات، التوثيق، السماء، الطقس، المجتمع، حول، الخصوصية)
 src/app/api/              مسارات الخادم (zakat-rates)
-src/components/           الترويسة، التذييل، أدوات الويب، المعارض، ZakatTool، StudiesList…
+src/components/           الترويسة، التذييل، ToolsIndex، المعارض، ZakatTool، StudiesList…
 src/components/dashboard/ لوحة المعلومات: الشريط، التقويم، مواقيت الصلاة
 src/components/prayer/    صفحة مواقيت الصلاة: لوحة التوافق الفلكي والشرعي
 src/components/uaq/       أداة الهلال: قسم أم القرى، شريط الكعبة، منظر السماء، الرؤية بالعين المجردة

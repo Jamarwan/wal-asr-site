@@ -109,10 +109,10 @@ The texts of these components are in `src/i18n/uaq.ts` (FR, EN, AR). The compone
 ```
 scripts/sync.mjs          copies from the app (see above)
 src/proxy.ts              redirects to /fr, /en or /ar based on Accept-Language
-src/i18n/                 texts: fr.ts (reference), en.ts, ar.ts, zakat.ts, uaq.ts (crescent tool), concordance.ts, kaabaRef.ts, config.ts
+src/i18n/                 texts: fr.ts (reference), en.ts, ar.ts, zakat.ts, uaq.ts (crescent tool), concordance.ts, kaabaRef.ts, prayerAlert.ts, config.ts
 src/app/[lang]/           pages (home, tools, download, changelog, docs, sky, weather, community, about, privacy)
 src/app/api/              server routes (zakat-rates)
-src/components/           header, footer, web tools, galleries, ZakatTool, StudiesList…
+src/components/           header, footer, ToolsIndex, galleries, ZakatTool, StudiesList…
 src/components/dashboard/ dashboard: banner, calendar, prayer times
 src/components/prayer/    prayer-times page: astronomy and fiqh concordance panel
 src/components/uaq/       crescent tool: Umm al-Qura section, Kaaba banner, sky view, naked-eye visibility
